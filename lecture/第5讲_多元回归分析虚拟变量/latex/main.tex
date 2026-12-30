@@ -1,0 +1,516 @@
+% !TeX program = xelatex
+% ==============================================================================
+% 计量经济学 · 第 5 讲 讲义
+% 多元回归分析：虚拟变量（Multiple Regression Analysis with Dummy Variables）
+%
+% 版式来源：瑞士现代主义网格系统模板（H:\Latex\Model\新苏黎世网格）
+% 排版原则：90% 学术蓝 #01008A + 10% 先锋品红 #FF0086
+% 编译方式：xelatex main.tex （三遍，以生成目录与交叉引用）
+% ==============================================================================
+
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[a4paper,11pt,UTF8,fontset=windows]{ctexart}
+
+% ------------------------------------------------------------------------------
+% 核心宏包加载
+% ------------------------------------------------------------------------------
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{microtype}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning,shapes.geometric,arrows.meta}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\usepackage{xltabular}          % 长表格（自动跨页），讲义表格较多
+\usepackage{amsmath,amssymb}
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{caption}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{newunicodechar}    % 处理原稿中的符号字（❌ / ⚠️ 等）
+
+% 逐帧动画（animate 宏包）—— 必须写在 hyperref 之前，否则报 Option clash / 控件不出现
+\usepackage{animate}
+
+% ------------------------------------------------------------------------------
+% 色彩架构规范
+% ------------------------------------------------------------------------------
+\definecolor{AcadBlue}{HTML}{01008A}
+\definecolor{VibrantMagenta}{HTML}{FF0086}
+\definecolor{DarkSlate}{HTML}{212529}
+\definecolor{LightNeutral}{HTML}{F8F9FA}
+\definecolor{BorderGray}{HTML}{E5E7EB}
+\definecolor{SubTextGray}{HTML}{6B7280}
+\definecolor{SolutionBlue}{HTML}{EEF1F9}
+\definecolor{CodeGreen}{HTML}{166534}
+\definecolor{CodeBlue}{HTML}{01008A}
+\definecolor{CodePurple}{HTML}{7E22CE}
+
+% ------------------------------------------------------------------------------
+% 字体配置
+% ------------------------------------------------------------------------------
+\setmainfont{Times New Roman}[
+    BoldFont=Times New Roman Bold,
+    ItalicFont=Times New Roman Italic
+]
+\setsansfont{Arial}[
+    BoldFont=Arial Bold
+]
+\setmonofont{Consolas}[
+    Scale=0.92
+]
+
+% ------------------------------------------------------------------------------
+% 版面几何与行距
+% ------------------------------------------------------------------------------
+\geometry{
+    a4paper,
+    top=2.6cm,
+    bottom=2.6cm,
+    left=2.5cm,
+    right=2.5cm,
+    headheight=24pt,
+    headsep=16pt,
+    footskip=25pt
+}
+\setstretch{1.18}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{2pt}
+
+% 正文字体主色统一为炭黑
+\AtBeginDocument{\color{DarkSlate}}
+
+% 项目符号网格化定制
+\renewcommand{\labelitemi}{\textcolor{VibrantMagenta}{\rule[0.8pt]{3.2pt}{3.2pt}}}
+\renewcommand{\labelitemii}{\textcolor{AcadBlue}{\rule[1pt]{2.6pt}{2.6pt}}}
+\renewcommand{\labelitemiii}{\textcolor{SubTextGray}{\rule[1.2pt]{2.2pt}{2.2pt}}}
+
+% 允许长公式跨页
+\allowdisplaybreaks[2]
+
+% 中文段落中含长内联公式时，给排版器额外的应急伸缩量，避免溢出边界
+\emergencystretch=3em
+
+% ------------------------------------------------------------------------------
+% 原稿符号字映射（Times New Roman / SimSun 无对应字形，改用矢量符号呈现）
+% ------------------------------------------------------------------------------
+\newunicodechar{❌}{\textcolor{VibrantMagenta}{\ensuremath{\boldsymbol{\times}}}}   % U+274C
+\newunicodechar{⚠}{\textcolor{VibrantMagenta}{\ensuremath{\blacktriangle}}}        % U+26A0
+\newunicodechar{️}{}                                                               % U+FE0F 变体选择符，忽略
+
+% ------------------------------------------------------------------------------
+% 数学公式标准化：分数统一大号 / 算子正上正下方 / 统计算子 Blackboard Bold 空心体
+% 讲义正文使用 \E \Var \Cov \Corr \Prob
+% ------------------------------------------------------------------------------
+\let\oldfrac\frac
+\renewcommand{\frac}{\dfrac}
+\let\oldsum\sum     \renewcommand{\sum}{\oldsum\limits}
+\let\oldprod\prod   \renewcommand{\prod}{\oldprod\limits}
+\let\oldmin\min     \renewcommand{\min}{\oldmin\limits}
+\let\oldmax\max     \renewcommand{\max}{\oldmax\limits}
+\let\oldlim\lim     \renewcommand{\lim}{\oldlim\limits}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\mathbb{V}\mathrm{ar}}
+\newcommand{\Cov}{\mathbb{C}\mathrm{ov}}
+\newcommand{\Corr}{\mathbb{C}\mathrm{orr}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\MSE}{\operatorname{\mathbb{MSE}}}
+\newcommand{\Bias}{\operatorname{\mathbb{B}ias}}
+\newcommand{\SE}{\operatorname{\mathbb{SE}}}
+
+% ------------------------------------------------------------------------------
+% 元数据配置区
+% ------------------------------------------------------------------------------
+\newcommand{\reportTitle}{多元回归分析：虚拟变量}
+\newcommand{\reportSubtitle}{Multiple Regression Analysis with Dummy Variables\quad|\quad Wooldridge Chapter 7 (7.1--7.6)}
+\newcommand{\reportCourseTitle}{计量经济学}
+\newcommand{\reportCourseCode}{ECON}
+\newcommand{\reportTerm}{2026 年秋季学期}
+\newcommand{\reportAuthor}{ChatGPT, Gemini, DeepSeek, GLM}
+\newcommand{\reportCoopMode}{多智能体协作撰写}
+% 注：封面不再保留学生姓名/学号/学院/班级/指导教师等个人信息
+\newcommand{\reportDate}{2026 年 11 月 28 日}
+\newcommand{\reportVersion}{VER 2026.1}
+
+% ------------------------------------------------------------------------------
+% 章节标题样式（瑞士现代主义网格）
+% ------------------------------------------------------------------------------
+\titleformat{\section}[block]
+  {\normalfont\Large\bfseries\color{AcadBlue}\linespread{1.1}\selectfont}
+  {{\color{VibrantMagenta}\rule[-2pt]{3.5pt}{14pt}}\hspace{7pt}{\color{AcadBlue}\thesection}}
+  {0.8em}
+  {}
+  [\vspace{3pt}{\color{AcadBlue}\rule{\dimexpr\linewidth-36pt\relax}{0.8pt}}{\color{VibrantMagenta}\rule{36pt}{1.2pt}}]
+\titlespacing*{\section}{0pt}{18pt plus 3pt minus 2pt}{10pt plus 2pt minus 2pt}
+
+\titleformat{\subsection}[block]
+  {\normalfont\large\bfseries\color{DarkSlate}\linespread{1.1}\selectfont}
+  {{\color{AcadBlue}\rule[-1.5pt]{2.5pt}{11pt}}\hspace{6pt}{\color{AcadBlue}\thesubsection}}
+  {0.8em}
+  {}
+\titlespacing*{\subsection}{0pt}{12pt plus 2pt minus 2pt}{6pt plus 1pt minus 1pt}
+
+\titleformat{\subsubsection}[block]
+  {\normalfont\normalsize\bfseries\color{DarkSlate}\linespread{1.1}\selectfont}
+  {{\color{VibrantMagenta}\rule{3.2pt}{3.2pt}}\hspace{6pt}{\color{DarkSlate}\thesubsubsection}}
+  {0.8em}
+  {}
+\titlespacing*{\subsubsection}{0pt}{8pt plus 1pt minus 1pt}{4pt plus 1pt minus 1pt}
+
+% ------------------------------------------------------------------------------
+% 页眉与页脚
+% ------------------------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+
+\fancyhead[L]{%
+  \textcolor{SubTextGray}{\small\sffamily\nouppercase{\leftmark}}%
+}
+\fancyhead[R]{%
+  \textcolor{AcadBlue}{\small\sffamily\bfseries\reportCourseCode}\hspace{5pt}%
+  {\color{VibrantMagenta}\rule[-1pt]{2.5pt}{9pt}}%
+}
+\renewcommand{\headrule}{%
+  \vspace{3pt}%
+  \noindent\hbox to \textwidth{%
+    {\color{AcadBlue}\leaders\hrule height 0.6pt\hfill}%
+    {\color{VibrantMagenta}\vrule width 36pt height 0.8pt}%
+  }%
+  \vspace{-3pt}%
+}
+
+\fancyfoot[L]{%
+  \textcolor{SubTextGray}{\footnotesize\sffamily\reportCourseTitle\ \textcolor{VibrantMagenta}{\textbullet}\ \reportTerm}%
+}
+\fancyfoot[R]{%
+  \textcolor{SubTextGray}{\footnotesize\sffamily PAGE}\hspace{3pt}%
+  \textbf{\textcolor{VibrantMagenta}{\footnotesize\sffamily\thepage}}\hspace{3pt}%
+  \textcolor{BorderGray}{\footnotesize\sffamily/}\hspace{3pt}%
+  \textcolor{SubTextGray}{\footnotesize\sffamily\pageref{LastPage}}%
+}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\headrule}{}
+  \fancyfoot[L]{%
+    \textcolor{SubTextGray}{\footnotesize\sffamily\reportCourseTitle\ \textcolor{VibrantMagenta}{\textbullet}\ \reportTerm}%
+  }
+  \fancyfoot[R]{%
+    \textcolor{SubTextGray}{\footnotesize\sffamily PAGE}\hspace{3pt}%
+    \textbf{\textcolor{VibrantMagenta}{\footnotesize\sffamily\thepage}}%
+  }
+}
+
+% ------------------------------------------------------------------------------
+% 目录定制
+% ------------------------------------------------------------------------------
+\titlecontents{section}[0em]
+  {\vspace{8pt}\sffamily\bfseries\large}
+  {\textcolor{AcadBlue}{\thecontentslabel}\hspace{1em}\color{DarkSlate}}
+  {\color{DarkSlate}}
+  {\hfill\textcolor{VibrantMagenta}{\contentspage}}
+  [\vspace{3pt}{\color{BorderGray}\rule{\dimexpr\linewidth-24pt\relax}{0.3pt}}{\color{VibrantMagenta}\rule{24pt}{0.6pt}}]
+
+\titlecontents{subsection}[1.8em]
+  {\vspace{4pt}\sffamily\normalsize}
+  {\color{DarkSlate}\thecontentslabel\hspace{0.8em}\color{DarkSlate}}
+  {}
+  {\titlerule*[0.9pc]{\color{BorderGray}.}\hspace{0.5em}\textcolor{SubTextGray}{\contentspage}}
+  []
+
+\titlecontents{subsubsection}[3.8em]
+  {\vspace{2pt}\sffamily\small}
+  {\color{SubTextGray}\thecontentslabel\hspace{0.6em}\color{SubTextGray}}
+  {}
+  {\titlerule*[0.9pc]{\color{BorderGray}.}\hspace{0.5em}\textcolor{SubTextGray}{\contentspage}}
+  []
+
+% ------------------------------------------------------------------------------
+% 信息卡片与环境定制
+% ------------------------------------------------------------------------------
+% 讲义沿用模板的学术定义 / 定理 / 提示三个环境名，便于与模板一致
+\newtcolorbox{academicDef}[1][]{
+  enhanced, breakable, sharp corners,
+  colback=LightNeutral, colframe=AcadBlue, boxrule=0pt,
+  borderline west={2.5pt}{0pt}{AcadBlue},
+  left=12pt, right=12pt, top=9pt, bottom=9pt,
+  fonttitle=\sffamily\bfseries\color{AcadBlue},
+  title={\if\relax\detokenize{#1}\relax\else{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}#1\fi},
+  attach title to upper={\par\vspace{4pt}},
+  after skip=10pt, before skip=10pt
+}
+
+\newtcolorbox{academicThm}[1][]{
+  enhanced, breakable, sharp corners,
+  colback=white, colframe=AcadBlue, boxrule=0pt,
+  borderline west={2.5pt}{0pt}{AcadBlue},
+  borderline south={0.4pt}{0pt}{BorderGray},
+  borderline north={0.4pt}{0pt}{BorderGray},
+  borderline east={0.4pt}{0pt}{BorderGray},
+  left=12pt, right=12pt, top=9pt, bottom=9pt,
+  fonttitle=\sffamily\bfseries\color{AcadBlue},
+  title={\if\relax\detokenize{#1}\relax\else{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}#1\fi},
+  attach title to upper={\par\vspace{4pt}},
+  after skip=10pt, before skip=10pt
+}
+
+\newtcolorbox{academicNote}[1][]{
+  enhanced, breakable, sharp corners,
+  colback=LightNeutral, colframe=VibrantMagenta, boxrule=0pt,
+  borderline west={2.5pt}{0pt}{VibrantMagenta},
+  left=12pt, right=12pt, top=9pt, bottom=9pt,
+  fonttitle=\sffamily\bfseries\color{VibrantMagenta},
+  title={\if\relax\detokenize{#1}\relax\else{\color{AcadBlue}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}#1\fi},
+  attach title to upper={\par\vspace{4pt}},
+  after skip=10pt, before skip=10pt
+}
+
+% 讲义正文关键提示框（蓝色系，用于"金句 / 考试小技巧 / 提问 / 原题回顾"）
+\newtcolorbox{keyBox}[1][]{
+  enhanced, breakable, sharp corners,
+  colback=SolutionBlue, colframe=AcadBlue, boxrule=0pt,
+  borderline west={3pt}{0pt}{AcadBlue},
+  borderline north={0.4pt}{0pt}{BorderGray},
+  borderline east={0.4pt}{0pt}{BorderGray},
+  borderline south={0.4pt}{0pt}{BorderGray},
+  left=12pt, right=12pt, top=10pt, bottom=10pt,
+  fonttitle=\sffamily\bfseries\color{AcadBlue},
+  title={\if\relax\detokenize{#1}\relax{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}\textbf{重点提示}\else{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}#1\fi},
+  attach title to upper={\par\vspace{4pt}},
+  after skip=11pt, before skip=11pt
+}
+
+% 折叠答案框（品红系，对应 Markdown 中的 <details> 折叠块）
+\newtcolorbox{answerBox}[1][]{
+  enhanced, breakable, sharp corners,
+  colback=white, colframe=VibrantMagenta, boxrule=0pt,
+  borderline west={3pt}{0pt}{VibrantMagenta},
+  borderline north={0.4pt}{0pt}{BorderGray},
+  borderline east={0.4pt}{0pt}{BorderGray},
+  borderline south={0.4pt}{0pt}{BorderGray},
+  left=12pt, right=12pt, top=10pt, bottom=10pt,
+  fonttitle=\sffamily\bfseries\color{VibrantMagenta},
+  title={\if\relax\detokenize{#1}\relax{\color{AcadBlue}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}\textbf{参考答案与避坑解析}\else{\color{AcadBlue}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}#1\fi},
+  attach title to upper={\par\vspace{4pt}},
+  after skip=11pt, before skip=11pt
+}
+
+% ------------------------------------------------------------------------------
+% 代码块样式
+% ------------------------------------------------------------------------------
+\lstset{
+    language=Python,
+    backgroundcolor=\color{LightNeutral},
+    basicstyle=\ttfamily\footnotesize\color{DarkSlate},
+    keywordstyle=\color{CodeBlue}\bfseries,
+    commentstyle=\color{SubTextGray}\kaishu,
+    stringstyle=\color{CodeGreen},
+    numberstyle=\tiny\color{SubTextGray}\ttfamily,
+    numbers=left,
+    numbersep=9pt,
+    frame=single,
+    framerule=0.5pt,
+    rulecolor=\color{BorderGray},
+    framesep=7pt,
+    xleftmargin=16pt,
+    framexleftmargin=12pt,
+    breaklines=true,
+    breakatwhitespace=false,
+    showstringspaces=false,
+    tabsize=4,
+    captionpos=b,
+    keepspaces=true,
+    emph={self, True, False, None, int, float, str, bytes, List, Optional, dict},
+    emphstyle=\color{VibrantMagenta}
+}
+
+% ------------------------------------------------------------------------------
+% 表格美化
+% ------------------------------------------------------------------------------
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.25}
+\arrayrulecolor{AcadBlue}
+
+% ------------------------------------------------------------------------------
+% 图表题注
+% ------------------------------------------------------------------------------
+\captionsetup{
+    font={small,stretch=1.1},
+    labelfont={bf,color=AcadBlue},
+    textfont={color=DarkSlate},
+    labelsep=quad,
+    skip=7pt
+}
+
+\renewcommand{\lstlistingname}{代码清单}
+\captionsetup[lstlisting]{
+    font={small,stretch=1.1},
+    labelfont={bf,color=AcadBlue},
+    textfont={color=DarkSlate},
+    labelsep=quad,
+    skip=7pt
+}
+
+\renewcommand{\contentsname}{目\hspace{0.5em}录\quad{\normalfont\small\sffamily\bfseries\color{SubTextGray}TABLE OF CONTENTS}}
+
+% ------------------------------------------------------------------------------
+% 超链接配置（放最后）
+% ------------------------------------------------------------------------------
+\usepackage[
+    colorlinks=true,
+    linkcolor=AcadBlue,
+    urlcolor=VibrantMagenta,
+    citecolor=VibrantMagenta,
+    bookmarksnumbered=true
+]{hyperref}
+
+% PDF 元数据（作者为协作智能体，不含个人信息）
+\hypersetup{pdftitle={计量经济学 第5讲 多元回归分析：虚拟变量},pdfauthor={\reportAuthor}}
+
+% ==============================================================================
+% 正文开始
+% ==============================================================================
+\begin{document}
+
+% ------------------------------------------------------------------------------
+% 封面
+% ------------------------------------------------------------------------------
+\begin{titlepage}
+\thispagestyle{empty}
+
+\noindent
+\begin{minipage}[t]{0.72\textwidth}
+  \vspace{0pt}%
+  \textsf{%
+    {\color{VibrantMagenta}\rule[-2pt]{3pt}{10pt}}\hspace{6pt}%
+    \textbf{\color{AcadBlue}\reportCourseCode}\hspace{6pt}%
+    \textcolor{BorderGray}{\textbar}\hspace{6pt}%
+    \textcolor{SubTextGray}{\small\textbf{\reportCourseTitle\ ·\ 讲义}}%
+  }
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.28\textwidth}
+  \vspace{0pt}%
+  \raggedleft
+  \textsf{\small\textcolor{SubTextGray}{\textbf{\reportTerm}}}
+\end{minipage}
+
+\vspace{12pt}
+\noindent
+{\color{AcadBlue}\rule{\dimexpr\linewidth-64pt\relax}{2pt}}%
+{\color{VibrantMagenta}\rule{64pt}{2pt}}
+
+\vspace{34pt}
+
+\noindent
+{\fontsize{15pt}{19pt}\selectfont\sffamily\bfseries\color{VibrantMagenta}第 5 讲\quad 精讲讲义}
+
+\vspace{10pt}
+\noindent
+{\fontsize{25pt}{31pt}\selectfont\sffamily\bfseries\color{AcadBlue}\reportTitle}
+
+\vspace{12pt}
+\noindent
+{\fontsize{10pt}{14pt}\selectfont\rmfamily\textcolor{SubTextGray}{\reportSubtitle}}
+
+\vspace{20pt}
+\noindent
+{\color{BorderGray}\rule{\linewidth}{0.6pt}}
+
+\vspace{24pt}
+
+\noindent
+\begin{tcolorbox}[
+  enhanced,
+  sharp corners,
+  colback=LightNeutral,
+  boxrule=0pt,
+  borderline west={3pt}{0pt}{AcadBlue},
+  left=14pt, right=14pt, top=12pt, bottom=12pt
+]
+  \textsf{{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{9pt}}\hspace{5pt}\textbf{\color{AcadBlue}\small 本讲导航 // ABSTRACT}}
+  \par\vspace{6pt}
+  \small\textcolor{DarkSlate}{
+    本讲围绕“如何把离散的类别信息装进回归方程”展开。先用一只“电灯开关”建立虚拟变量的几何直觉——它只平移截距、不动斜率；随即拆穿“虚拟变量陷阱”的共线性本质，并比较截距重置与无截距回归两条出路。随后进入对数因变量的百分比密码、多类别与序数变量的 \(g-1\) 个开关法则、交互项带来的斜率分叉，以及判断两组数据能否共用同一方程的邹至庄检验；最后处理因变量本身为 \(0/1\) 的线性概率模型，并用因果拆解公式揭示自选择偏误的来源。全讲配 10 组视觉资产、8 人职场迷你实验班与教材作业逐题精解。
+  }
+  \par\vspace{6pt}
+  \textsf{\footnotesize\textbf{\color{VibrantMagenta}关键词：}\textcolor{DarkSlate}{虚拟变量 \textbullet\ 虚拟变量陷阱 \textbullet\ 基组 \textbullet\ 对数百分比读法 \textbullet\ 交互项 \textbullet\ 邹至庄检验 \textbullet\ 线性概率模型 \textbullet\ 自选择偏误}}
+\end{tcolorbox}
+
+\vfill
+
+\noindent
+\begin{minipage}[b]{0.48\textwidth}
+  \textsf{\small{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}\textbf{\color{AcadBlue}作者与身份标识 // IDENTIFICATION}}
+  \par\vspace{4pt}
+  {\color{AcadBlue}\rule{24pt}{1pt}}{\color{VibrantMagenta}\rule{14pt}{1pt}}{\color{BorderGray}\rule{\dimexpr\linewidth-38pt\relax}{0.4pt}}
+  \vspace{8pt}
+
+  \begin{tabularx}{\linewidth}{@{}l X@{}}
+    \textsf{\footnotesize\color{SubTextGray}讲义作者} & \textbf{\reportAuthor} \\
+    \textsf{\footnotesize\color{SubTextGray}协作方式} & \reportCoopMode \\
+    \textsf{\footnotesize\color{SubTextGray}版本编号} & \textsf{\textbf{\reportVersion}} \\
+    \textsf{\footnotesize\color{SubTextGray}编制日期} & \reportDate \\
+  \end{tabularx}
+\end{minipage}%
+\hfill
+\begin{minipage}[b]{0.48\textwidth}
+  \textsf{\small{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}\textbf{\color{AcadBlue}课程与审查信息 // EXAMINATION}}
+  \par\vspace{4pt}
+  {\color{AcadBlue}\rule{24pt}{1pt}}{\color{VibrantMagenta}\rule{14pt}{1pt}}{\color{BorderGray}\rule{\dimexpr\linewidth-38pt\relax}{0.4pt}}
+  \vspace{8pt}
+
+  \begin{tabularx}{\linewidth}{@{}l X@{}}
+    \textsf{\footnotesize\color{SubTextGray}课程名称} & \reportCourseTitle \\
+    \textsf{\footnotesize\color{SubTextGray}对应教材} & Wooldridge 第 7 章 \\
+    \textsf{\footnotesize\color{SubTextGray}适用学期} & \reportTerm \\
+    \textsf{\footnotesize\color{SubTextGray}编写日期} & \reportDate \\
+  \end{tabularx}
+\end{minipage}
+
+\vspace{30pt}
+
+\noindent
+{\color{BorderGray}\rule{\linewidth}{0.4pt}}
+\vspace{6pt}
+
+\noindent
+\textsf{\scriptsize\textcolor{SubTextGray}{ECONOMETRICS LECTURE NOTES \textbullet\ SWISS GRID TYPESETTING}}
+\hfill
+\textsf{\scriptsize\textbf{\color{VibrantMagenta}[\hspace{2pt}\reportVersion\ \textbullet\ SWISS GRID SPEC\hspace{2pt}]}}
+
+\end{titlepage}
+
+% ------------------------------------------------------------------------------
+% 目录页
+% ------------------------------------------------------------------------------
+\newpage
+\thispagestyle{plain}
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\tableofcontents
+
+\clearpage
+\pagestyle{fancy}
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ------------------------------------------------------------------------------
+% 正文（由 md2tex.py 自动转换生成）
+% ------------------------------------------------------------------------------
+\input{body.tex}
+
+\end{document}

@@ -1,0 +1,467 @@
+% !TeX program = xelatex
+% ==============================================================================
+% 计量经济学 · 第 6 讲  简单面板数据方法  精讲讲义
+% 版式：瑞士现代主义网格系统（Swiss Modernist Grid）
+% 依据模板 H:\Latex\Model\新苏黎世网格\新苏黎世网格.tex 改造
+% 正文由 md2tex.py 从「第6讲_简单面板数据方法_精讲文案.md」生成
+% ==============================================================================
+
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[a4paper,11pt,UTF8,fontset=windows]{ctexart}
+
+% ------------------------------------------------------------------------------
+% 核心宏包
+% ------------------------------------------------------------------------------
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{microtype}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning,shapes.geometric,arrows.meta}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xltabular}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+% animate 必须在 hyperref 之前加载，否则动画控件不出现或报 Option clash
+\usepackage{animate}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{caption}
+
+% ------------------------------------------------------------------------------
+% 色彩架构
+% ------------------------------------------------------------------------------
+\definecolor{AcadBlue}{HTML}{01008A}
+\definecolor{VibrantMagenta}{HTML}{FF0086}
+\definecolor{DarkSlate}{HTML}{212529}
+\definecolor{LightNeutral}{HTML}{F8F9FA}
+\definecolor{BorderGray}{HTML}{E5E7EB}
+\definecolor{SubTextGray}{HTML}{6B7280}
+\definecolor{CodeGreen}{HTML}{166534}
+\definecolor{CodeBlue}{HTML}{01008A}
+\definecolor{CodePurple}{HTML}{7E22CE}
+\definecolor{EmeraldGreen}{HTML}{0B7A57}
+\definecolor{AmberGold}{HTML}{B45309}
+
+% ------------------------------------------------------------------------------
+% 字体
+% ------------------------------------------------------------------------------
+\setmainfont{Times New Roman}[
+    BoldFont=Times New Roman Bold,
+    ItalicFont=Times New Roman Italic
+]
+\setsansfont{Arial}[
+    BoldFont=Arial Bold
+]
+\setmonofont{Consolas}[
+    Scale=0.92
+]
+
+% ------------------------------------------------------------------------------
+% 版面几何与行距
+% ------------------------------------------------------------------------------
+\geometry{
+    a4paper,
+    top=2.6cm,
+    bottom=2.6cm,
+    left=2.5cm,
+    right=2.5cm,
+    headheight=24pt,
+    headsep=16pt,
+    footskip=25pt
+}
+\setstretch{1.18}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{2pt}
+% 中文断行宽容度：允许行末额外拉伸，消除长行溢出
+\setlength{\emergencystretch}{3.5em}
+\allowdisplaybreaks
+
+\AtBeginDocument{\color{DarkSlate}}
+
+% 项目符号网格化定制
+\renewcommand{\labelitemi}{\textcolor{VibrantMagenta}{\rule[0.8pt]{3.2pt}{3.2pt}}}
+\renewcommand{\labelitemii}{\textcolor{AcadBlue}{\rule[1pt]{2.6pt}{2.6pt}}}
+\renewcommand{\labelitemiii}{\textcolor{EmeraldGreen}{\rule[1pt]{2.6pt}{2.6pt}}}
+\setlist{topsep=2pt,itemsep=1.5pt,parsep=0pt,leftmargin=1.9em}
+\setlist[enumerate,1]{label=\arabic*.,leftmargin=2.1em}
+\setlist[itemize,2]{leftmargin=1.6em}
+
+% ------------------------------------------------------------------------------
+% 数学排版规范（标量/向量/矩阵、大号分数、上下标定位、空心统计算子）
+% ------------------------------------------------------------------------------
+\renewcommand{\frac}[2]{\dfrac{#1}{#2}}
+\let\oldsum\sum \renewcommand{\sum}{\oldsum\limits}
+\let\oldprod\prod \renewcommand{\prod}{\oldprod\limits}
+\let\oldmin\min \renewcommand{\min}{\oldmin\limits}
+\let\oldmax\max \renewcommand{\max}{\oldmax\limits}
+\let\oldlim\lim \renewcommand{\lim}{\oldlim\limits}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\mathbb{V}\mathrm{ar}}
+\newcommand{\Cov}{\mathbb{C}\mathrm{ov}}
+\newcommand{\Corr}{\mathbb{C}\mathrm{orr}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\MSE}{\operatorname{\mathbb{MSE}}}
+\newcommand{\Bias}{\operatorname{\mathbb{B}ias}}
+\newcommand{\SE}{\operatorname{\mathbb{SE}}}
+\newcommand{\Avar}{\operatorname{\mathbb{A}var}}
+\newcommand{\plim}{\operatorname{plim}}
+
+% ------------------------------------------------------------------------------
+% 元数据
+% ------------------------------------------------------------------------------
+\newcommand{\reportTitle}{简单面板数据方法}
+\newcommand{\reportSubtitle}{Simple Panel Data Methods\ \textbullet\ 从“单张街拍”到“跨期追踪”的因果破案指南}
+\newcommand{\reportCourseTitle}{计量经济学}
+\newcommand{\reportCourseCode}{ECON}
+\newcommand{\reportTerm}{2026 年秋季学期}
+\newcommand{\reportAuthor}{ChatGPT, Gemini, DeepSeek, GLM}
+\newcommand{\reportCoopMode}{多智能体协作撰写}
+% 注：封面不再保留学生姓名/学号/学院/班级/指导教师等个人信息
+\newcommand{\reportDate}{2026年12月15日}
+\newcommand{\reportVersion}{VER 2026.1}
+\newcommand{\reportLecture}{第 6 讲}
+
+% ------------------------------------------------------------------------------
+% 章节标题样式（全部采用无编号式，编号依讲义原稿自带）
+% ------------------------------------------------------------------------------
+\titleformat{name=\section,numberless}[block]
+  {\normalfont\Large\bfseries\color{AcadBlue}\linespread{1.1}\selectfont}
+  {{\color{VibrantMagenta}\rule[-2pt]{3.5pt}{14pt}}}
+  {0.6em}
+  {}
+  [\vspace{3pt}{\color{AcadBlue}\rule{\dimexpr\linewidth-36pt\relax}{0.8pt}}{\color{VibrantMagenta}\rule{36pt}{1.2pt}}]
+\titlespacing*{name=\section,numberless}{0pt}{18pt plus 3pt minus 2pt}{10pt plus 2pt minus 2pt}
+
+\titleformat{name=\subsection,numberless}[block]
+  {\normalfont\large\bfseries\color{DarkSlate}\linespread{1.1}\selectfont}
+  {{\color{AcadBlue}\rule[-1.5pt]{2.5pt}{11pt}}}
+  {0.55em}
+  {}
+\titlespacing*{name=\subsection,numberless}{0pt}{12pt plus 2pt minus 2pt}{6pt plus 1pt minus 1pt}
+
+\titleformat{name=\subsubsection,numberless}[block]
+  {\normalfont\normalsize\bfseries\color{DarkSlate}\linespread{1.1}\selectfont}
+  {{\color{VibrantMagenta}\rule{3.2pt}{3.2pt}}}
+  {0.55em}
+  {}
+\titlespacing*{name=\subsubsection,numberless}{0pt}{9pt plus 1pt minus 1pt}{4pt plus 1pt minus 1pt}
+
+% 兼容带编号形式（本文件不使用，保留以免报错）
+\titleformat{\section}[block]
+  {\normalfont\Large\bfseries\color{AcadBlue}\linespread{1.1}\selectfont}
+  {{\color{VibrantMagenta}\rule[-2pt]{3.5pt}{14pt}}\hspace{7pt}{\color{AcadBlue}\thesection}}{0.8em}{}
+\titleformat{\subsection}[block]
+  {\normalfont\large\bfseries\color{DarkSlate}\linespread{1.1}\selectfont}
+  {{\color{AcadBlue}\rule[-1.5pt]{2.5pt}{11pt}}\hspace{6pt}{\color{AcadBlue}\thesubsection}}{0.8em}{}
+\titleformat{\subsubsection}[block]
+  {\normalfont\normalsize\bfseries\color{DarkSlate}\linespread{1.1}\selectfont}
+  {{\color{VibrantMagenta}\rule{3.2pt}{3.2pt}}\hspace{6pt}{\color{DarkSlate}\thesubsubsection}}{0.8em}{}
+
+% ------------------------------------------------------------------------------
+% 页眉页脚
+% ------------------------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+
+\fancyhead[L]{%
+  \textcolor{SubTextGray}{\small\sffamily\reportLecture\ \textbullet\ \nouppercase{\leftmark}}%
+}
+\fancyhead[R]{%
+  \textcolor{AcadBlue}{\small\sffamily\bfseries\reportCourseCode}\hspace{5pt}%
+  {\color{VibrantMagenta}\rule[-1pt]{2.5pt}{9pt}}%
+}
+
+\renewcommand{\headrule}{%
+  \vspace{3pt}%
+  \noindent\hbox to \textwidth{%
+    {\color{AcadBlue}\leaders\hrule height 0.6pt\hfill}%
+    {\color{VibrantMagenta}\vrule width 36pt height 0.8pt}%
+  }%
+  \vspace{-3pt}%
+}
+
+\fancyfoot[L]{%
+  \textcolor{SubTextGray}{\footnotesize\sffamily\reportCourseTitle\ \textcolor{VibrantMagenta}{\textbullet}\ \reportTerm}%
+}
+\fancyfoot[R]{%
+  \textcolor{SubTextGray}{\footnotesize\sffamily PAGE}\hspace{3pt}%
+  \textbf{\textcolor{VibrantMagenta}{\footnotesize\sffamily\thepage}}\hspace{3pt}%
+  \textcolor{BorderGray}{\footnotesize\sffamily/}\hspace{3pt}%
+  \textcolor{SubTextGray}{\footnotesize\sffamily\pageref{LastPage}}%
+}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\headrule}{}
+  \fancyfoot[L]{%
+    \textcolor{SubTextGray}{\footnotesize\sffamily\reportCourseTitle\ \textcolor{VibrantMagenta}{\textbullet}\ \reportTerm}%
+  }
+  \fancyfoot[R]{%
+    \textcolor{SubTextGray}{\footnotesize\sffamily PAGE}\hspace{3pt}%
+    \textbf{\textcolor{VibrantMagenta}{\footnotesize\sffamily\thepage}}%
+  }
+}
+
+% ------------------------------------------------------------------------------
+% 目录样式
+% ------------------------------------------------------------------------------
+\titlecontents{section}[0em]
+  {\vspace{7pt}\sffamily\bfseries\large}
+  {\color{DarkSlate}}
+  {}
+  {\hfill\textcolor{VibrantMagenta}{\contentspage}}
+  [\vspace{3pt}{\color{BorderGray}\rule{\dimexpr\linewidth-24pt\relax}{0.3pt}}{\color{VibrantMagenta}\rule{24pt}{0.6pt}}]
+
+\titlecontents{subsection}[1.6em]
+  {\vspace{3pt}\sffamily\normalsize}
+  {\color{DarkSlate}}
+  {}
+  {\titlerule*[0.9pc]{\color{BorderGray}.}\hspace{0.5em}\textcolor{SubTextGray}{\contentspage}}
+  []
+
+% ------------------------------------------------------------------------------
+% 信息卡片环境
+% ------------------------------------------------------------------------------
+\newtcolorbox{academicDef}[1][]{
+  enhanced, breakable, sharp corners,
+  colback=LightNeutral, colframe=AcadBlue, boxrule=0pt,
+  borderline west={2.5pt}{0pt}{AcadBlue},
+  left=12pt, right=12pt, top=9pt, bottom=9pt,
+  fonttitle=\sffamily\bfseries\color{AcadBlue},
+  title={\if\relax\detokenize{#1}\relax\else{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}#1\fi},
+  attach title to upper={\par\vspace{4pt}},
+  after skip=10pt, before skip=10pt
+}
+
+\newtcolorbox{academicThm}[1][]{
+  enhanced, breakable, sharp corners,
+  colback=white, colframe=AcadBlue, boxrule=0pt,
+  borderline west={2.5pt}{0pt}{AcadBlue},
+  borderline south={0.4pt}{0pt}{BorderGray},
+  borderline north={0.4pt}{0pt}{BorderGray},
+  borderline east={0.4pt}{0pt}{BorderGray},
+  left=12pt, right=12pt, top=9pt, bottom=9pt,
+  fonttitle=\sffamily\bfseries\color{AcadBlue},
+  title={\if\relax\detokenize{#1}\relax\else{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}#1\fi},
+  attach title to upper={\par\vspace{4pt}},
+  after skip=10pt, before skip=10pt
+}
+
+\newtcolorbox{academicNote}[1][]{
+  enhanced, breakable, sharp corners,
+  colback=LightNeutral, colframe=VibrantMagenta, boxrule=0pt,
+  borderline west={2.5pt}{0pt}{VibrantMagenta},
+  left=12pt, right=12pt, top=9pt, bottom=9pt,
+  fonttitle=\sffamily\bfseries\color{VibrantMagenta},
+  title={\if\relax\detokenize{#1}\relax\else{\color{AcadBlue}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}#1\fi},
+  attach title to upper={\par\vspace{4pt}},
+  after skip=10pt, before skip=10pt
+}
+
+% 自测 / 考题答案箱
+\newtcolorbox{solbox}[1][]{
+  enhanced, breakable, sharp corners,
+  colback=LightNeutral, colframe=BorderGray, boxrule=0pt,
+  borderline west={2.5pt}{0pt}{VibrantMagenta},
+  borderline north={0.4pt}{0pt}{BorderGray},
+  borderline south={0.4pt}{0pt}{BorderGray},
+  borderline east={0.4pt}{0pt}{BorderGray},
+  left=12pt, right=12pt, top=9pt, bottom=9pt,
+  fonttitle=\sffamily\bfseries\color{VibrantMagenta},
+  coltitle=VibrantMagenta,
+  title={\if\relax\detokenize{#1}\relax\else#1\fi},
+  attach title to upper={\par\vspace{4pt}},
+  after skip=10pt, before skip=10pt
+}
+
+% 旁注（灰色小字斜体）
+\newcommand{\mdaside}[1]{\par\vspace{1pt}{\small\itshape\color{SubTextGray}\noindent #1\par}\vspace{3pt}}
+
+% 表格列型
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+
+% 图表题注
+\captionsetup{
+    font={small,stretch=1.1},
+    labelfont={bf,color=AcadBlue},
+    textfont={color=DarkSlate},
+    labelsep=quad,
+    skip=7pt
+}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{6pt}
+\arrayrulecolor{AcadBlue}
+\setlength{\aboverulesep}{0.35ex}
+\setlength{\belowrulesep}{0.35ex}
+
+\renewcommand{\contentsname}{目\hspace{0.5em}录\quad{\normalfont\small\sffamily\bfseries\color{SubTextGray}TABLE OF CONTENTS}}
+
+% ------------------------------------------------------------------------------
+% 超链接（放最后）
+% ------------------------------------------------------------------------------
+\usepackage[
+    colorlinks=true,
+    linkcolor=AcadBlue,
+    urlcolor=VibrantMagenta,
+    citecolor=VibrantMagenta,
+    bookmarksnumbered=false
+]{hyperref}
+\hypersetup{pdftitle={计量经济学 第6讲 简单面板数据方法},pdfauthor={\reportAuthor}}
+
+% ==============================================================================
+\begin{document}
+
+% ------------------------------ 封面 ------------------------------
+\begin{titlepage}
+\thispagestyle{empty}
+
+\noindent
+\begin{minipage}[t]{0.75\textwidth}
+  \vspace{0pt}%
+  \textsf{%
+    {\color{VibrantMagenta}\rule[-2pt]{3pt}{10pt}}\hspace{6pt}%
+    \textbf{\color{AcadBlue}\reportCourseCode}\hspace{6pt}%
+    \textcolor{BorderGray}{\textbar}\hspace{6pt}%
+    \textcolor{SubTextGray}{\small\textbf{\reportCourseTitle\ 讲义}}%
+  }
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.25\textwidth}
+  \vspace{0pt}%
+  \raggedleft
+  \textsf{\small\textcolor{SubTextGray}{\textbf{\reportTerm}}}
+\end{minipage}
+
+\vspace{12pt}
+\noindent
+{\color{AcadBlue}\rule{\dimexpr\linewidth-64pt\relax}{2pt}}%
+{\color{VibrantMagenta}\rule{64pt}{2pt}}
+
+\vspace{18pt}
+
+\noindent
+{\fontsize{14pt}{18pt}\selectfont\sffamily\bfseries\color{VibrantMagenta}\reportLecture\ \textbullet\ 面板数据专题}
+
+\vspace{10pt}
+\noindent
+{\fontsize{25pt}{32pt}\selectfont\sffamily\bfseries\color{AcadBlue}\reportTitle}
+
+\vspace{12pt}
+\noindent
+{\fontsize{11pt}{15pt}\selectfont\rmfamily\textcolor{SubTextGray}{\reportSubtitle}}
+
+\vspace{13pt}
+\noindent
+{\color{BorderGray}\rule{\linewidth}{0.6pt}}
+
+\vspace{13pt}
+
+\noindent
+\begin{tcolorbox}[
+  enhanced, sharp corners, colback=LightNeutral, boxrule=0pt,
+  borderline west={3pt}{0pt}{AcadBlue},
+  left=14pt, right=14pt, top=9pt, bottom=9pt
+]
+  \textsf{{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{9pt}}\hspace{5pt}\textbf{\color{AcadBlue}\small 摘要导读 // ABSTRACT}}
+  \par\vspace{6pt}
+  {\small\textcolor{DarkSlate}{
+    本讲义对应原课件第 6 讲（Wooldridge《计量经济学导论：现代观点》第 13、14 章）。当城市或个体身上那些“不随时间变化的底子” $a_i$ 被漏在误差项里时，单一横截面 OLS 往往把斜率算歪甚至算反。本讲从\textbf{独立混合横截面}出发，经\textbf{双重差分（DID）}、\textbf{两期与多期一阶差分（FD）}，一路讲到\textbf{固定效应（FE）}：看面板数据如何靠“自己减自己”或“减去自己的均值”把 $a_i$ 连根拔除。全文沿“生活画面 $\to$ 几何直觉 $\to$ 严密公式”展开，并附四大考点作业精解与考前速查卡。
+  }}
+  \par\vspace{6pt}
+  \textsf{\footnotesize\textbf{\color{VibrantMagenta}关键词：}\textcolor{DarkSlate}{独立混合横截面 \textbullet\ 双重差分 \textbullet\ 一阶差分 \textbullet\ 固定效应 \textbullet\ 非观测效应 \textbullet\ 平行趋势 \textbullet\ 聚类稳健标准误}}
+\end{tcolorbox}
+
+\vspace{10pt}
+
+\noindent
+\begin{tcolorbox}[
+  enhanced, sharp corners, colback=white, boxrule=0pt,
+  borderline west={3pt}{0pt}{VibrantMagenta},
+  borderline north={0.4pt}{0pt}{BorderGray},
+  borderline south={0.4pt}{0pt}{BorderGray},
+  borderline east={0.4pt}{0pt}{BorderGray},
+  left=14pt, right=14pt, top=8pt, bottom=8pt
+]
+  \textsf{{\color{AcadBlue}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}\textbf{\color{VibrantMagenta}\small 学习目标 // OBJECTIVES}}
+  \par\vspace{5pt}
+  {\small\textcolor{DarkSlate}{
+  读完这一讲，哪怕基础不够扎实，也应稳稳做到三件事：
+  \begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em,topsep=2pt,itemsep=1pt]
+    \item \textbf{看得见画面}：画出混合横截面年度平移、DID 反事实平移、FD 去台阶、FE 去均值与相邻差分负相关的几何图像；
+    \item \textbf{辨得清边界}：说清平行趋势、严格外生性、$T=2$ 时 FD $=$ FE、$T\ge 3$ 时的分叉及 $-0.5$ 序列负相关；
+    \item \textbf{算得对考题}：手算跨期 Chow 检验、四格 DID、FD/FE 自由度与变换，独立完成 13.6、14.5、C13.3、C13.4。
+  \end{enumerate}
+  }}
+\end{tcolorbox}
+
+\vfill
+
+\noindent
+\begin{minipage}[b]{0.48\textwidth}
+  \textsf{\small{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}\textbf{\color{AcadBlue}作者与身份标识 // IDENTIFICATION}}
+  \par\vspace{4pt}
+  {\color{AcadBlue}\rule{24pt}{1pt}}{\color{VibrantMagenta}\rule{14pt}{1pt}}{\color{BorderGray}\rule{\dimexpr\linewidth-38pt\relax}{0.4pt}}
+  \vspace{6pt}
+  \begin{tabularx}{\linewidth}{@{}l X@{}}
+    \textsf{\footnotesize\color{SubTextGray}讲义作者} & \textbf{\reportAuthor} \\
+    \textsf{\footnotesize\color{SubTextGray}协作方式} & \reportCoopMode \\
+    \textsf{\footnotesize\color{SubTextGray}版本编号} & \textsf{\textbf{\reportVersion}} \\
+    \textsf{\footnotesize\color{SubTextGray}编制日期} & \reportDate \\
+  \end{tabularx}
+\end{minipage}%
+\hfill
+\begin{minipage}[b]{0.48\textwidth}
+  \textsf{\small{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}\textbf{\color{AcadBlue}课程与审查信息 // EXAMINATION}}
+  \par\vspace{4pt}
+  {\color{AcadBlue}\rule{24pt}{1pt}}{\color{VibrantMagenta}\rule{14pt}{1pt}}{\color{BorderGray}\rule{\dimexpr\linewidth-38pt\relax}{0.4pt}}
+  \vspace{6pt}
+  \begin{tabularx}{\linewidth}{@{}l X@{}}
+    \textsf{\footnotesize\color{SubTextGray}课程名称} & \reportCourseTitle \\
+    \textsf{\footnotesize\color{SubTextGray}讲义编号} & \textsf{\textbf{\reportLecture}} \\
+    \textsf{\footnotesize\color{SubTextGray}适用学期} & \reportTerm \\
+    \textsf{\footnotesize\color{SubTextGray}修订日期} & \reportDate \\
+  \end{tabularx}
+\end{minipage}
+
+\vspace{10pt}
+
+\noindent
+{\color{BorderGray}\rule{\linewidth}{0.4pt}}
+\vspace{4pt}
+
+\noindent
+\textsf{\scriptsize\textcolor{SubTextGray}{ECONOMETRICS LECTURE NOTES \textbullet\ SIMPLE PANEL DATA METHODS}}
+\hfill
+\textsf{\scriptsize\textbf{\color{VibrantMagenta}[\hspace{2pt}\reportVersion\ \textbullet\ SWISS GRID SPEC\hspace{2pt}]}}
+
+\end{titlepage}
+
+% ------------------------------ 目录 ------------------------------
+\newpage
+\thispagestyle{plain}
+\pagenumbering{roman}
+\setcounter{page}{1}
+\tableofcontents
+
+\clearpage
+\pagestyle{fancy}
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ------------------------------ 正文 ------------------------------
+\input{body}
+
+\end{document}

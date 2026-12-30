@@ -1,0 +1,42 @@
+% !TeX program = xelatex
+% 宽度探针：测量《考前速查卡总表》第 2 列各公式在 \scriptsize 下的实际盒宽，
+% 用于判断该列需要多宽才能容下无法断行的 \dfrac。仅测量，不产出交付物。
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[a4paper,11pt,UTF8]{ctexart}
+\usepackage{geometry}
+\geometry{a4paper,top=2.6cm,bottom=2.6cm,left=2.5cm,right=2.5cm}
+\usepackage{amsmath,amssymb}
+\usepackage{xltabular,booktabs,array}
+\setmainfont{Times New Roman}[BoldFont=Times New Roman Bold,ItalicFont=Times New Roman Italic]
+\setsansfont{Arial}[BoldFont=Arial Bold]
+\setmonofont{Consolas}[Scale=0.92]
+\newcommand{\Prob}{\operatorname{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\E}{\mathbb{E}}
+
+\newlength{\PW}
+\newcommand{\probe}[2]{\begingroup\scriptsize\settowidth{\PW}{#2}%
+  \typeout{PROBE [#1] = \the\PW}\endgroup}
+
+\begin{document}
+\typeout{PROBE ==== 列宽参考 ====}
+\typeout{PROBE linewidth(data) = 455.24pt}
+\typeout{PROBE col2(1.03) = 108.98pt ; col2(1.20) = 126.97pt ; col2(1.32) = 139.67pt ; col2(1.44) = 152.37pt}
+
+\probe{A dfrac 原样}{$F = \dfrac{[SSR_P - (SSR_1+SSR_2)]/(k+1)}{(SSR_1+SSR_2)/(n - 2k - 2)}$}
+\probe{B frac 文本式}{$F = \frac{[SSR_P - (SSR_1+SSR_2)]/(k+1)}{(SSR_1+SSR_2)/(n - 2k - 2)}$}
+\probe{C 仅 dfrac 无 F=}{$\dfrac{[SSR_P - (SSR_1+SSR_2)]/(k+1)}{(SSR_1+SSR_2)/(n - 2k - 2)}$}
+\probe{D 虚拟×连续交互}{$\delta_0 d + \delta_1 de = (\delta_0+c\delta_1)d + \delta_1 d(e-c)$}
+\probe{E 四格差}{$(\mu_{11}-\mu_{10}) - (\mu_{01}-\mu_{00}) = \hat b_{dm}$}
+\probe{F 对数百分比}{$\% \Delta \hat G = 100[\exp(\hat\delta) - 1]$}
+\probe{G 序数编码混排}{互斥 $\mathbf{1}\{CR=j\}$ vs 累积 $\mathbf{1}\{CR\ge j\}$}
+\probe{H 陷阱恒等式}{$\mathbf{1} = d_1 + d_2 + \cdots + d_g$}
+\probe{I 单虚拟}{$y = \beta_0 + \delta_0 d + \beta_1 x + u$}
+\probe{J LPM 第一行}{$\Prob(y=1\mid x) = \beta_0 + \sum \beta_j x_j$}
+\probe{K Var 行}{$\Var(y\mid x) = p(x)[1-p(x)]$}
+\probe{L 自选择}{$\Delta \bar y = \beta_1 + [\E(u\mid d=1) - \E(u\mid d=0)]$}
+\probe{M 第1列 最长标题}{\textbf{虚拟 × 连续交互与中心化}}
+\probe{N 第1列 LPM}{\textbf{线性概率模型（LPM）}}
+\probe{O 第1列 Chow}{\textbf{邹至庄检验（Chow）}}
+
+\end{document}

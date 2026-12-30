@@ -1,0 +1,2208 @@
+\begin{keyBox}[如何使用这份讲义]
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \textbf{专为“打通直觉、看懂几何、稳稳拿分”而写}：我们故意放慢了每句话的节奏，尽量一句话只讲清一件事。先搭生活画面和几何图形，再推数学公式和做题模板。
+\item \textbf{内置“视觉资产”说明书}：文中穿插了 \textbf{\texttt{【视觉资产 5-X】} 标注框}，详细描述了后续将搭配绘制的静态高清图、多联对比图与交互动画；即便现在只看文字描述，你也可以在脑海里清晰拼出画面。
+\item \textbf{双层例题贯通 + 原材严谨校对}：我们用一套能心算的 \textbf{“8 人职场迷你实验班”} 跑通核心直觉，再原汁原味还原课本全部实证例子（\texttt{WAGE1}、\texttt{GPA1}、\texttt{GPA3}、\texttt{MROZ}、\texttt{JTRAIN} 等），并温和纠正了原课件转录稿中的几处符号、自由度与显著性笔误。
+\item \textbf{对应教材范围}：本讲对应教材《计量经济学导论：现代观点》（Wooldridge）\textbf{第 7 章（7.1–7.6 节）}，包含课后指定作业 \textbf{7.2、7.4、7.8、7.10} 的逐小题精解与考场强化训练营。
+\end{enumerate}
+
+\end{keyBox}
+
+\clearpage
+\section*{开篇导读：数字世界怎么装下“男和女”“买没买”？}
+\addcontentsline{toc}{section}{开篇导读：数字世界怎么装下“男和女”“买没买”？}
+
+在前面两讲里，我们放进多元回归方程里的变量，全都是可以拿尺子量、用秤称的\textbf{定量变量}：
+
+\[ y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \cdots + \beta_k x_k + u \]
+
+比如小时工资（美元）、受教育年数（年）、股票市值（万元）、SAT 分数（分）。它们天生是数字，塞进方程里直接就能做加减乘除。
+
+\textbf{可现实中的经济学问题，到处都是没法直接称重量的“贴标签”信息：}
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 一个人的\textbf{性别}（男 vs 女）、\textbf{婚姻状况}（已婚 vs 单身）；
+\item 一套房子的\textbf{建筑风格}（殖民地式 vs 现代式）；
+\item 一家企业的\textbf{所在地区}（东、中、西部）或\textbf{是否拿到了政府补贴}（拿到 vs 没拿到）；
+\item 甚至研究的结果 $y$ 本身也是一个“是或否”的标签：一位女性\textbf{是否出去工作}、一位贷款人\textbf{是否获批房贷}。
+\end{itemize}
+
+电脑和回归公式都不认识汉字“男”或“已婚”。要想让线性回归处理这些定性信息，我们只需要发明一个极其聪明的小零件——\textbf{虚拟变量（Dummy Variable）}，也就是一只\textbf{非 0 即 1 的电子开关}。
+
+别小看这枚只有 \texttt{0} 和 \texttt{1} 两个刻度的开关。这一章全部的技巧，说白了就是看它在方程里\textbf{摆在什么位置}：
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 摆在\textbf{单独一项}：它像电梯一样，把整条回归线\textbf{上下平移}（U1–U3）；
+\item 和别的变量\textbf{乘在一起（交互项）}：它能把原本平行的两条线\textbf{掰成剪刀}，让不同群体的差距随着学历或婚姻改变（U4–U5）；
+\item 摆到等号左边的\textbf{因变量 $y$} 上：它摇身一变，让回归方程直接预测事件发生的\textbf{概率}（U6）；
+\item 把它当成\textbf{政策开关}：我们还得擦亮眼睛，分清两组差异到底是政策真有效，还是参与者“自己选进来的”假象（U7）。
+\end{itemize}
+
+\subsection*{本讲知识地图（7 个核心单元 + 做题实战营）}
+\addcontentsline{toc}{subsection}{本讲知识地图（7 个核心单元 + 做题实战营）}
+
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.18}
+\noindent\begin{xltabular}{\linewidth}{>{\hsize=0.92\hsize\raggedright\arraybackslash}X>{\hsize=1.04\hsize\raggedright\arraybackslash}X>{\hsize=1.04\hsize\raggedright\arraybackslash}X}
+\toprule
+单元 & 核心问题 & 学完你能做到什么 \\
+\midrule
+\endfirsthead
+\toprule
+单元 & 核心问题 & 学完你能做到什么 \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\textbf{第 0 节｜起步补给站} & 学第 5 讲前要备好哪 4 样顺手工具？ & 掌握 \texttt{0/1} 开关直觉、回忆常数列 $\mathbf{1}$、线性组合标准误、认识“8 人实验班” \\
+\textbf{U1｜二值自变量与陷阱} & 如何用一条方程装下两组人？为何不能“全放”？ & 读懂基组与截距移动；避开虚拟变量陷阱与无截距虚高 $R_0^2$ \\
+\textbf{U2｜对数 $y$ 的百分比密码} & 回归表里的 \texttt{-0.297} 到底代表工资差百分之几？ & 区分近似读数与精确公式 $100(e^{\hat{\delta}}-1)\%$，换方向时重算分母 \\
+\textbf{U3｜多类别与序数变量} & 4 个组只放 3 个开关，怎么比较任意两组？ & 熟练换基组做组间检验；区分互斥编码 $\mathbf{1}\{CR=j\}$ 与累积阈值编码 \\
+\textbf{U4｜交互项的魔法} & 组间差距会随婚姻或教育改变吗？ & 画出 2×2 四格表算差中之差；理解斜率分叉与“中心化搬尺子”魔法 \\
+\textbf{U5｜邹至庄检验（Chow）} & 两组人能共用同一张回归方程吗？ & 写出完全交互 $F$ 检验与分样本 $SSR$ 版 Chow 公式，数准自由度 \\
+\textbf{U6｜线性概率模型（LPM）} & 结果 $y$ 只有 0 和 1 时，OLS 系数代表什么？ & 从条件期望推出响应概率，换算百分点，识破越界与必然的伯努利异方差 \\
+\textbf{U7｜政策评估与内生性} & 拿了补贴/上了培训成绩更好，是政策的功劳吗？ & 用因果拆解公式写出自选择偏误，判断何时只是相关、何时才算因果 \\
+\textbf{做题实战营} & 知识怎么稳稳变成卷面分数？ & 逐题吃透教材作业 \textbf{7.2、7.4、7.8、7.10} + 5 道考场高分模拟 + 考前速查卡 \\
+\end{xltabular}
+\endgroup
+
+\clearpage
+\section*{第 0 节｜起步补给站：4 件小工具 + 贯穿迷你实验班}
+\addcontentsline{toc}{section}{第 0 节｜起步补给站：4 件小工具 + 贯穿迷你实验班}
+
+在正式推门进去之前，我们先花 3 分钟，把前面第 3 讲、第 4 讲里最关键的四件趁手工具拿出来擦亮。基础不太牢的同学，把这一节看熟，后面就再也不会卡壳。
+
+\subsection*{工具 1：把虚拟变量当成一只“电灯开关”}
+\addcontentsline{toc}{subsection}{工具 1：把虚拟变量当成一只“电灯开关”}
+
+假设我们定义虚拟变量 $d$：
+
+\[ d = \begin{cases} 1, & \text{属于某个特定类别（开关打开）} \\ 0, & \text{不属于该类别（开关关上）} \end{cases} \]
+
+它在公式里干什么用？记住这一条铁律：\textbf{任何一项前面乘了 $d$，当 $d=0$ 时这一整项直接消失；当 $d=1$ 时这一整项原封不动地激活生效。}
+
+就像客厅吊灯的开关：
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 开关按到 \texttt{0}：额外灯光 $= \delta_0 \times 0 = 0$（屋里只有基础亮度 $\beta_0$）。
+\item 开关按到 \texttt{1}：额外灯光 $= \delta_0 \times 1 = \delta_0$（屋里亮度变成 $\beta_0 + \delta_0$）。
+\end{itemize}
+
+\subsection*{工具 2：回看设计矩阵里的“隐形全 1 列”（衔接第 3 讲）}
+\addcontentsline{toc}{subsection}{工具 2：回看设计矩阵里的“隐形全 1 列”（衔接第 3 讲）}
+
+我们在第 3 讲学过，多元回归模型 $y_i = \beta_0 + \beta_1 x_{i1} + \cdots + \beta_k x_{ik} + u_i$ 的背后，其实藏着一张大表格（设计矩阵）。
+
+截距 $\beta_0$ 看起来光秃秃的，后面没跟变量。但真正在矩阵里，它后面悄悄乘着一列\textbf{全都是 1 的常数向量}：
+
+\[ \mathbf{1} = \begin{pmatrix} 1 \\ 1 \\ \vdots \\ 1 \end{pmatrix} \]
+
+记住这根“隐形的全 1 柱子”。等会儿学\textbf{虚拟变量陷阱}时，你会一眼看穿它的魔术。
+
+\subsection*{工具 3：两把检验尺子（衔接第 4 讲）}
+\addcontentsline{toc}{subsection}{工具 3：两把检验尺子（衔接第 4 讲）}
+
+第 5 讲的做题灵魂，全建立在第 4 讲的两把老尺子上：
+
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \textbf{两个估计系数相加减时，标准误怎么算？}
+假设用同一份样本算出了两个随机估计量 $A$ 和 $B$，$c$ 是一个已知常数（比如教育年限 $12.5$）。那么组合量 $A + cB$ 的方差是：
+\[ \Var(A + cB) = \Var(A) + c^2\,\Var(B) + 2c\,\Cov(A, B) \]
+千万别把最后那项协方差 $+2c\,\Cov(A,B)$ 漏掉！因此，如果题目只给了 $A$ 和 $B$ 各自的标准误，\textbf{没给协方差矩阵}，你就不能硬算线性组合的标准误。
+\item \textbf{同时检验 $q$ 个等式约束的 $F$ 检验公式}：
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{用残差平方和（$SSR$）算}（万能公式，哪怕两组分开跑回归也能用）：
+\[ F = \frac{(SSR_r - SSR_{ur}) / q}{SSR_{ur} / (n - k_{ur} - 1)} \]
+\item \textbf{用拟合优度（$R^2$）算}（前提：受约束和不受约束模型\textbf{必须针对同一个样本、同一个因变量 $y$}，且都包含截距）：
+\[ F = \frac{(R_{ur}^2 - R_r^2) / q}{(1 - R_{ur}^2) / (n - k_{ur} - 1)} \]
+\end{itemize}
+
+\end{enumerate}
+
+其中，$k_{ur}$ 是\textbf{不受约束模型（大模型）}里解释变量的总个数（不含截距项），$n - k_{ur} - 1$ 是大模型的残差自由度，$q$ 是原假设 $H_0$ 里写了几个等号。
+
+\subsection*{工具 4：认识我们的“8 人职场薪资迷你实验班”}
+\addcontentsline{toc}{subsection}{工具 4：认识我们的“8 人职场薪资迷你实验班”}
+
+为了让你摸得着每一行数字的体温，我们先请出 8 位虚构的打工人。他们只有 4 个特征：小时工资 $wage$、性别虚拟变量 $female$（男 $=0$，女 $=1$）、互补虚拟变量 $male$（男 $=1$，女 $=0$），以及受教育年数 $educ$（只有高中 $12$ 年和本科 $16$ 年两档）。
+
+\begingroup
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.18}
+\noindent\begin{xltabular}{\linewidth}{rlrrr>{\hsize=1.00\hsize\raggedright\arraybackslash}X}
+\toprule
+编号 $i$ & 性别 & $male$ & $female$ & 教育 $educ$（年） & 小时工资 $wage$（美元） \\
+\midrule
+\endfirsthead
+\toprule
+编号 $i$ & 性别 & $male$ & $female$ & 教育 $educ$（年） & 小时工资 $wage$（美元） \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+1 & 男 & 1 & 0 & 12 & 29 \\
+2 & 男 & 1 & 0 & 12 & 31 \\
+3 & 男 & 1 & 0 & 16 & 37 \\
+4 & 男 & 1 & 0 & 16 & 39 \\
+5 & 女 & 0 & 1 & 12 & 25 \\
+6 & 女 & 0 & 1 & 12 & 27 \\
+7 & 女 & 0 & 1 & 16 & 33 \\
+8 & 女 & 0 & 1 & 16 & 35 \\
+\end{xltabular}
+\endgroup
+
+闭着眼睛也能先心算出这 8 人的规律：
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{高中男（$educ=12$）}：$29$ 和 $31$，均值为 \textbf{$30$} 美元；
+\item \textbf{本科男（$educ=16$）}：$37$ 和 $39$，均值为 \textbf{$38$} 美元（多读 $4$ 年涨 $8$ 美元 $\implies$ 斜率 \textbf{$+2$ 美元/年}）；
+\item \textbf{高中女（$educ=12$）}：$25$ 和 $27$，均值为 \textbf{$26$} 美元（比同等男性低 \textbf{$4$ 美元}）；
+\item \textbf{本科女（$educ=16$）}：$33$ 和 $35$，均值为 \textbf{$34$} 美元（比同等男性也低 \textbf{$4$ 美元}，多读 $4$ 年也涨 $8$ 美元 $\implies$ 斜率同样是 \textbf{$+2$}）。
+\end{itemize}
+
+记住这几个干净的整数：\textbf{斜率 $+2$，男女落差 $-4$，男性延伸到 $0$ 年的起点是 $30 - 2\times 12 = 6$}。下一节一跑回归，你会亲眼看到 OLS 是怎么把它们精确抓出来的！
+
+\clearpage
+\section{第一单元（U1）：一个虚拟自变量——“开关”如何平移整条回归线？}
+
+\subsection{怎么把一条虚拟变量写进方程？}
+
+先看最简单的情形：模型里有一个连续变量 $x$（比如受教育年数 $educ$）和\textbf{一个}虚拟变量 $d$（取 $0$ 或 $1$）：
+
+\[ y = \beta_0 + \delta_0 d + \beta_1 x + u \]
+
+注意计量经济学里的\textbf{写符号小习惯}：我们常常用 $\delta_0$（读作 \emph{delta-zero}）来标虚拟变量的系数，用 $\beta_1$ 来标连续变量的系数。这样一眼就能分清谁管“平移”，谁管“倾斜”。
+
+把 $d$ 的两个可能取值分别代进去，一条方程瞬间变出两条平行线：
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{当 $d = 0$ 时}（比如男性）：
+\[ y = \beta_0 + \delta_0 \cdot 0 + \beta_1 x + u = \beta_0 + \beta_1 x + u \]
+\item \textbf{当 $d = 1$ 时}（比如女性）：
+\[ y = \beta_0 + \delta_0 \cdot 1 + \beta_1 x + u = (\beta_0 + \delta_0) + \beta_1 x + u \]
+\end{itemize}
+
+对比上面两行，核心秘密一目了然：
+
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \textbf{$d = 0$ 这一组，叫作“基组”或“基准组”（Base / Benchmark Group）}。它好比比赛的起跑线，或者海拔测量的“海平面”。
+\item \textbf{两组直线的斜率一模一样，都是 $\beta_1$}。意味着无论 $x$ 取多少，多增加 1 单位 $x$ 带来的变化完全相同。
+\item \textbf{唯一不同的是截距}。基组（$d=0$）的截距是 $\beta_0$；另一组（$d=1$）的截距是 $\beta_0 + \delta_0$。
+\item \textbf{$\delta_0$ 的精确含义}：在\textbf{保持 $x$（以及其他所有控制变量）不变}的条件下，$d=1$ 组相对于基组（$d=0$）在\textbf{$y$ 的条件均值上的差值}！写成数学语言（假定零条件均值 $\E(u \mid d, x) = 0$ 成立）：
+\[ \delta_0 = \E(y \mid d = 1, x) - \E(y \mid d = 0, x) \]
+
+\end{enumerate}
+
+用我们的“8 人迷你实验班”用 OLS 跑一下 \texttt{wage} 对 \texttt{female} 和 \texttt{educ} 的回归（结果已通过脚本精确验证）：
+
+\[ \widehat{wage} = 6 - 4\, female + 2\, educ \]
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 总截距 $\hat\beta_0 = 6$：这是\textbf{基组（男性 $female=0$）}的起点；
+\item 教育斜率 $\hat\beta_1 = 2$：男女都一样，每多读 1 年书，预测时薪涨 2 美元；
+\item 开关系数 $\hat\delta_0 = -4$：保持学历相同，女性的平均时薪比男性低 4 美元（即女性截距 $= 6 + (-4) = 2$）。
+\item 这 8 人样本的残差平方和 $SSR = 8$，标准误 $\mathrm{se}(\hat\delta_0) \approx 0.894$，$t = -4 / 0.894 \approx -4.47$，说明两组的高度差非常显著！
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}{\sffamily\bfseries\color{AcadBlue}视觉资产 5-1\enspace 0/1 开关的几何本质：一条直线上下坐电梯}\par
+\vspace{2pt}
+{\footnotesize\sffamily\color{SubTextGray}（静态双联图 + 交互平移演示）}\par
+\vspace{8pt}
+\animategraphics[autoplay,loop,controls,width=0.94\linewidth]{8}{figs/anim/anim51}{1}{20}
+\par\vspace{3pt}
+{\footnotesize\sffamily\color{VibrantMagenta}$\blacktriangleright$ PDF 内嵌逐帧动画：需 Adobe Acrobat / PDF-XChange 播放，点底部控制条播放、暂停或单步步进；其他阅读器只显示首帧。}\par
+\vspace{4pt}
+\vspace{2pt}
+{\small\itshape 教学目的：让读者在 3 秒内看懂“虚拟变量＝截距移动（Intercept Shift）”，而不是斜率转动。}\par
+\vspace{6pt}
+\par\vspace{5pt}
+{\footnotesize\color{SubTextGray}图注：给模型放进一个 0/1 虚拟自变量，相当于给回归线装上一部垂直升降电梯：斜率 $\beta_1$ 锁死不变，开关打开时，整条线平平地向上或向下移动 $\delta_0$ 个单位。}
+\end{figure}
+
+
+\subsection{必考大坑：什么是“虚拟变量陷阱”？}
+
+既然可以用 $female$ 表示女性，那我干脆一碗水端平，把男性 $male$ 和女性 $female$ \textbf{两个开关一起放进有截距的方程里}，行不行？
+
+\[ wage = \beta_0 + \beta_1\, male + \beta_2\, female + \beta_3\, educ + u \]
+
+\textbf{绝对不行！软件会当场报错并踢掉其中一个变量。} 这就是著名的\textbf{虚拟变量陷阱（Dummy Variable Trap）}。
+
+\subsubsection{为什么会踩坑？看一眼 8 人表格就懂了}
+
+请回忆第 0 节的工具 2：方程里的总截距 $\beta_0$，背后偷偷乘着一列\textbf{全都是 \texttt{1}} 的常数柱子。现在我们把 8 人表里的三列并排摆在桌上：
+
+\begingroup
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.18}
+\noindent\begin{xltabular}{\linewidth}{>{\hsize=0.94\hsize\raggedright\arraybackslash}Xrr>{\hsize=1.06\hsize\raggedright\arraybackslash}X}
+\toprule
+截距列 $\mathbf{1}$ & $male$ 列 & $female$ 列 & 检查：$male + female$ \\
+\midrule
+\endfirsthead
+\toprule
+截距列 $\mathbf{1}$ & $male$ 列 & $female$ 列 & 检查：$male + female$ \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+1 & 1 & 0 & $1 + 0 = 1$ \\
+1 & 1 & 0 & $1 + 0 = 1$ \\
+$\vdots$ & $\vdots$ & $\vdots$ & $\vdots$ \\
+1 & 0 & 1 & $0 + 1 = 1$ \\
+\end{xltabular}
+\endgroup
+
+惊人的事发生了！因为每个样本\textbf{不是男就是女}（两类互斥且穷尽），所以对表格里的每一行，永远满足：
+
+\[ male + female = 1 \]
+
+这意味着\textbf{截距列 $\mathbf{1}$ 根本不是独立的新信息}，它恰好等于 $male$ 列与 $female$ 列的和！用第 3 讲学过的术语来说，三个解释列之间出现了\textbf{完全多重共线性（Perfect Multicollinearity）}，违反了假定 \textbf{MLR.3}！
+
+我们可以从直觉上证明为什么参数算不出来：哪怕随便加一个数字 $100$，方程右边也完全不变——
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 设总截距 $+100$，同时把 $male$ 系数 $-100$、把 $female$ 系数 $-100$；
+\item 因为 $100 - 100\, male - 100\, female = 100(1 - male - female) = 0$，\textbf{所有人的预测工资分毫不差！}
+\item 既然有无穷多组 $(\beta_0, \beta_1, \beta_2)$ 能给出完全一模一样的拟合线，OLS 就彻底找不到唯一解了。
+\end{itemize}
+
+\subsubsection{躲开陷阱的两种办法（以及第二种的“两个隐形缺陷”）}
+
+要想解除完全共线性，必须从“截距列、$male$、$female$”这三根柱子里\textbf{砍掉一根}（在每组都有样本、其余变量也线性无关的前提下）：
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{做法 A（标准主力做法）：保留总截距 $\beta_0$，只放 1 个虚拟变量}（比如放 $female$，把 $male$ 留作基组）。
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 好处：总截距 $\beta_0$ 就是男性基准，$\delta_0$ 直接就是男女差距，看一眼 $\delta_0$ 的 $t$ 值就知道两组差得显不显著！
+\end{itemize}
+
+\item \textbf{做法 B（替代做法）：砍掉总截距 $\beta_0$，同时放入 $male$ 和 $female$}。
+\[ wage = \gamma_1\, male + \gamma_2\, female + \beta_3\, educ + u \]
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 用 8 人班算一遍，软件不会报错，且算出来：$\widehat{wage} = 6\, male + 2\, female + 2\, educ$。你会发现 $\hat\gamma_1 = 6$ 正好是男性的截距，$\hat\gamma_2 = 2$ 正好是女性的截距，每一个样本的\textbf{拟合值和残差都跟做法 A 一模一样}！
+\end{itemize}
+
+\end{itemize}
+
+既然拟合结果一模一样，为什么教科书和论文很少用“去截距的做法 B”？因为做法 B 有\textbf{两个非常讨厌的实战缺陷}：
+
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \textbf{检验“两组截距有没有差”变麻烦了}：在做法 A 里，检验两组差异就是检验 $H_0: \delta_0 = 0$，回归表自带 $t$ 统计量直接出答案；而在做法 B 里，你必须额外做一次线性组合检验 $H_0: \gamma_1 = \gamma_2$（即 $\gamma_1 - \gamma_2 = 0$），麻烦了一步。
+\item \textbf{软件算出来的 $R^2$ 会虚高骗人（未中心化 $R_0^2$ 陷阱！）}：
+只要方程里\textbf{没有显式的截距项}，绝大多数统计软件（包括 Stata 默认模式）算 $R^2$ 时，会把分母上的中心化总平方和 $SST = \sum (y_i - \bar y)^2$，偷偷替换成\textbf{未中心化总平方和} $SST_0 = \sum y_i^2$！
+\[ R_0^2 = 1 - \frac{SSR}{\sum_{i=1}^n y_i^2} \]
+因为样本均值 $\bar y$ 通常远大于 $0$，所以 $\sum y_i^2$ 比 $\sum (y_i - \bar y)^2$ 大得多得多！结果就是：\textbf{哪怕模型本质上完全没变，$R_0^2$ 会吓人地虚高}。
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 在我们的 8 人实验班里，真实中心化 $R^2 = 1 - 8/168 \approx 0.952$；一旦去掉截距，未中心化 $R_0^2 = 1 - 8/8360 \approx 0.999$！
+\item 在后面要讲的 \texttt{WAGE1} 真实工资数据（式 7.11）中，真实 $R^2 = 0.461$；一旦去掉截距放四个群体虚拟变量，软件默认吐出的 $R_0^2$ 居然高达 \textbf{$0.948$}！（除非你在软件里专门勾选“强制计算中心化 $R^2$”选项。）
+\end{itemize}
+
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}{\sffamily\bfseries\color{AcadBlue}视觉资产 5-2\enspace 虚拟变量陷阱的几何真相，与去截距 $R_0^2$ 的虚高假象}\par
+\vspace{2pt}
+{\footnotesize\sffamily\color{SubTextGray}（几何向量图 + 条形对比图）}\par
+\vspace{8pt}
+\includegraphics[width=\linewidth]{figs/5-2.pdf}
+\vspace{2pt}
+{\small\itshape 教学目的：把“完全共线性”和“未中心化 $R_0^2$”两大高频考点一次图解透。}\par
+\vspace{6pt}
+\par\vspace{5pt}
+{\footnotesize\color{SubTextGray}图注：去掉截距放入全部 $g$ 个互斥虚拟变量虽能避开共线性，但不仅让组间对比变繁琐，还会使默认报告的未中心化 $R_0^2$ 因分母暴涨而严重虚高。}
+\end{figure}
+
+
+\subsection{三个真实案例精读：只看一个开关，能读出多少故事？}
+
+下面看原课件里的三个经典实例。为了让你做题时\textbf{一眼对齐系数和标准误}，我们把回归表按「变量｜系数｜标准误｜$t$ 值」排得清清楚楚。
+
+\subsubsection{案例 1（例 7.1）：劳动力市场上存在性别歧视吗？（\texttt{WAGE1.DTA}，$n = 526$）}
+
+先看\textbf{不控制任何其他因素}的简单回归（只有截距和 \texttt{female}）：
+
+\[ \widehat{wage} = 7.10 - 2.51\, female, \qquad n = 526,\; R^2 = 0.116 \]
+
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.18}
+\noindent\begin{xltabular}{\linewidth}{>{\hsize=0.82\hsize\raggedright\arraybackslash}Xrrr>{\hsize=1.18\hsize\raggedright\arraybackslash}X}
+\toprule
+变量 & 估计系数 & 报告标准误 & $t$ 统计量 & 含义直译 \\
+\midrule
+\endfirsthead
+\toprule
+变量 & 估计系数 & 报告标准误 & $t$ 统计量 & 含义直译 \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+截距（基组：男性） & $7.10$ & $0.21$ & $33.81$ & 样本中\textbf{男性的平均小时工资}为 $\$7.10$ \\
+\texttt{female} & $-2.51$ & $0.30$ & $-8.28$ & 女性平均时薪比男性低 $\$2.51$（即女性均薪 $\$4.59$） \\
+\end{xltabular}
+\endgroup
+
+\begin{keyBox}[考试小技巧]
+记住这个重要性质！\textbf{“$y$ 对常数和单个虚拟变量 $d$ 做简单回归” $\Longleftrightarrow$ “直接比较两组样本均值是否相等的 $t$ 检验”！} 截距是 $d=0$ 组的样本均值，虚拟变量系数是两组样本均值之差。（常规 $t$ 检验有效的前提是两组总体方差相同。）
+
+\end{keyBox}
+
+可问题是：$\$2.51$ 的原始差距，全都是雇主歧视造成的吗？万一当时女性的平均受教育年数、工作年限也低于男性呢？
+
+于是，我们把受教育年数 \texttt{educ}、工作经历 \texttt{exper} 和现职任期 \texttt{tenure} 请进方程，跑多元回归：
+
+\[ \widehat{wage} = -1.57 - 1.81\, female + 0.572\, educ + 0.025\, exper + 0.141\, tenure, \qquad n = 526,\; R^2 = 0.364 \]
+
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.18}
+\noindent\begin{xltabular}{\linewidth}{lrrr>{\hsize=1.00\hsize\raggedright\arraybackslash}X}
+\toprule
+变量 & 估计系数 & 报告标准误 & 近似 $t$ 值 & 一句话读懂它 \\
+\midrule
+\endfirsthead
+\toprule
+变量 & 估计系数 & 报告标准误 & 近似 $t$ 值 & 一句话读懂它 \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+截距项 & $-1.57$ & $0.72$ & $-2.16$ & 所有变量取 0 时的数学起点（无实际意义） \\
+\texttt{female} & \textbf{$-1.81$} & $0.26$ & \textbf{$-6.96$} & 控制相同教育、经历、任期后，女性时薪仍低 $\$1.81$ \\
+\texttt{educ} & $0.572$ & $0.049$ & $11.67$ & 多读 1 年书，小时工资涨约 $\$0.57$ \\
+\texttt{exper} & $0.025$ & $0.012$ & $2.08$ & 多 1 年总经历，时薪涨约 $\$0.025$ \\
+\texttt{tenure} & $0.141$ & $0.021$ & $6.71$ & 在现单位多干 1 年，时薪涨约 $\$0.141$ \\
+\end{xltabular}
+\endgroup
+
+\emph{(注：按表格四舍五入展示值算 $-1.81/0.26 \approx -6.96$，若用未舍入原始数据精度算为 $-1.8109/0.2648 \approx -6.84$；两种口径下 $|t|$ 均远超 $2.58$，在 $1\%$ 水平上极度显著。)}
+
+\textbf{对比两张表，你能读出极精彩的经济学洞察}：
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 不控制其他条件时，男女工资差是 $-2.51$ 美元；
+\item 控制了 \texttt{educ}、\texttt{exper}、\texttt{tenure} 之后，差距缩水成 $-1.81$ 美元；
+\item \textbf{那消失掉的 $0.70$ 美元去了哪里？} 它们实际上是因为这批样本里，男性的平均教育、经历、任期本来就比女性略高，那部分差距被“工作特征差异”解释掉了。
+\item \textbf{剩下的 $-1.81$ 美元说明了一定是“性别歧视”吗？} 谨慎！我们只能严谨地说：即使在教育、经历、任期相同的条件下，女性仍少挣 $\$1.81$；至于它是不是纯粹的歧视，还得看误差项里是否还藏着未控制的生产力或岗位选择因素（U7 会专门揭晓）。
+\end{itemize}
+
+\subsubsection{案例 2（例 7.2）：拥有电脑会提高大学 GPA 吗？（\texttt{GPA1.DTA}，$n = 141$）}
+
+研究者设模型 $colGPA = \beta_0 + \delta_0\, PC + \beta_1\, hsGPA + \beta_2\, ACT + u$，其中拥有个人电脑 $PC = 1$，没有电脑 $PC = 0$：
+
+\[ \widehat{colGPA} = 1.26 + 0.157\, PC + 0.447\, hsGPA + 0.0087\, ACT, \qquad n = 141,\; R^2 = 0.219 \]
+
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.18}
+\noindent\begin{xltabular}{\linewidth}{lrrr>{\hsize=1.00\hsize\raggedright\arraybackslash}X}
+\toprule
+变量 & 估计系数 & 报告标准误 & $t$ 统计量 & 解读 \\
+\midrule
+\endfirsthead
+\toprule
+变量 & 估计系数 & 报告标准误 & $t$ 统计量 & 解读 \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+截距项 & $1.26$ & $0.33$ & $3.79$ & 数学截距（基组：无电脑 $PC=0$） \\
+\textbf{\texttt{PC}} & \textbf{$0.157$} & $0.057$ & \textbf{$2.75$} & 控制高中成绩和 ACT 分数后，有电脑的同学大学 GPA 高 \textbf{$0.157$ 分} \\
+\texttt{hsGPA} & $0.447$ & $0.094$ & $4.78$ & 高中 GPA 每高 1 分，大学 GPA 预计高 $0.447$ 分 \\
+\texttt{ACT} & $0.0087$ & $0.0105$ & $0.82$ & 控制 \texttt{hsGPA} 和 \texttt{PC} 后，ACT 单独影响不显著 \\
+\end{xltabular}
+\endgroup
+
+\textbf{计算验证与审慎思考}：$t_{PC} = 0.157 / 0.057 = 2.75$（残差自由度 $df = 141 - 3 - 1 = 137$，$1\%$ 双侧临界值约 $2.61$），所以在 $1\%$ 水平上显著。\textbf{但千万别急着冲去买电脑}——电脑是学生（和家长）自己决定买不买的，如果家境更好、学习更上心的学生更倾向于拥有电脑，那么 $0.157$ 分里可能混进了未观测的家庭背景与学习动力。
+
+\subsubsection{案例 3（例 7.3）：政府给培训津贴，企业真的多培训员工了吗？（\texttt{JTRAIN.DTA}，$n = 105$）}
+
+\[ \widehat{hrsemp} = 46.67 + 26.25\, grant - 0.98\, \log(sales) - 6.071\, \log(employ), \qquad n = 105,\; R^2 = 0.237 \]
+
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.18}
+\noindent\begin{xltabular}{\linewidth}{lrrr>{\hsize=1.00\hsize\raggedright\arraybackslash}X}
+\toprule
+变量 & 估计系数 & 报告标准误 & $t$ 统计量 & 解读 \\
+\midrule
+\endfirsthead
+\toprule
+变量 & 估计系数 & 报告标准误 & $t$ 统计量 & 解读 \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+截距项 & $46.67$ & $43.41$ & $1.08$ & 数学截距（基组：未获津贴 $grant=0$） \\
+\textbf{\texttt{grant}} & \textbf{$26.25$} & $5.59$ & \textbf{$4.70$} & 同等销售额与员工规模下，获津贴企业平均每名员工多受训 \textbf{$26.25$ 小时} \\
+\texttt{log(sales)} & $-0.98$ & $3.54$ & $-0.28$ & 企业销售额对每员工培训时长不显著 \\
+\texttt{log(employ)} & $-6.071$ & $3.88$ & $-1.56$ & 员工人数规模的控制项 \\
+\end{xltabular}
+\endgroup
+
+\begin{keyBox}[本单元收官金句]
+看到虚拟变量系数高度显著时，先学会\textbf{精准汇报它“描述性的条件组差”}（注意带全控制条件和原本的单位，如 GPA 分、小时/人）；至于这算不算\textbf{因果效应}，必须永远追问一句——“$d=1$ 和 $d=0$ 是随机分的吗？还有没有关键因素躲在误差项 $u$ 里？”
+
+\end{keyBox}
+
+\clearpage
+\section{第二单元（U2）：当因变量是 $\log(y)$ 时——读懂虚拟变量的“百分比密码”}
+
+在实际计量报告里，像工资、房价、销售额这类变量，几乎都会先取自然对数 $\log(y)$ 再做回归。
+
+一旦等号左边变成了 $\log(y)$，右边虚拟变量系数 $\hat\delta_0$ 的读法就从“\textbf{涨多少美元}”，彻底升级为“\textbf{涨了百分之几}”。但这里藏着两个期末考试最爱扣分的细节：\textbf{近似 vs 精确}，以及\textbf{比较方向（谁作分母）}。
+
+\subsection{从房价方程看小系数的“近似百分比读法”}
+
+看一个预测房价的经典回归（教材式 7.5）：
+
+\begin{equation}
+\begin{gathered}
+\widehat{\log(price)} = 5.56 + 0.168\,\log(lotsize) + 0.707\,\log(sqft) + 0.027\, bdrms + 0.054\, colonial \\ n = 88,\; R^2 = 0.649
+\end{gathered}
+\tag{7.5}
+\end{equation}
+
+\emph{(符号小提醒：写预测值时推荐戴整顶帽子 $\widehat{\log(price)}$，明确提醒自己预测的是“对数房价”，而不是先预测出房价再取对数。)}
+
+这里 \texttt{colonial} 是个虚拟变量：如果是殖民地风格老建筑，取 $1$；否则取 $0$。它的系数是 $0.054$。
+
+在保持地块面积（\texttt{lotsize}）、房屋面积（\texttt{sqft}）和卧室数（\texttt{bdrms}）相同的情况下：
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{口头快速近似}：把系数乘以 $100\%$，即 $0.054 \times 100\% = +5.4\%$。所以殖民地风格的房子卖价大约贵 \textbf{$5.4\%$}。
+\item \textbf{微积分为什么允许这样近似？} 因为当变化幅度 $\Delta$ 很小时，我们有泰勒近似 $\Delta \log(y) \approx \frac{\Delta y}{y}$。$0.054$ 很小，近似几乎没有误差。
+\end{itemize}
+
+\subsection{当系数比较大时，为什么“乘以 100\%”不准了？}
+
+再来看对数小时工资方程（教材式 7.6）：
+
+\begin{equation}
+\begin{gathered}
+\widehat{\log(wage)} = 0.417 - 0.297\, female + 0.080\, educ + 0.029\, exper - 0.00058\, exper^2 \\ {}+ 0.032\, tenure - 0.00059\, tenure^2 \\ n = 526,\; R^2 = 0.441
+\end{gathered}
+\tag{7.6}
+\end{equation}
+
+如果直接拿 \texttt{-0.297} 乘以 $100\%$，你会口头说出：“女性工资比同等男性低 $29.7\%$。”
+
+\textbf{等一下！$0.297$ 已经接近 $0.3$ 了，不算“微小变化”了！}
+
+我们来老老实实做一次还原。设对于任意一套给定的控制变量 $x$（同样的教育、经历、任期）：
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 记基组（男性 $d=0$）的拟合对数工资为 $m_0(x) = \widehat{\log(wage)}\big|_{d=0}$；
+\item 记比较组（女性 $d=1$）的拟合对数工资为 $m_1(x) = m_0(x) + \hat\delta_0$。
+\end{itemize}
+
+两组的拟合对数差是：
+
+\[ m_1(x) - m_0(x) = \hat\delta_0 = -0.297 \]
+
+现在我们把两边同时放回 $\exp(\cdot)$ 里，求两组\textbf{指数化拟合工资} $G_d(x) = \exp[m_d(x)]$ 的真实比值：
+
+\[ \frac{G_1(x)}{G_0(x)} = \frac{\exp[m_1(x)]}{\exp[m_0(x)]} = \exp\bigl[m_1(x) - m_0(x)\bigr] = e^{\hat\delta_0} \]
+
+用 $G_1$ 减去 $G_0$ 再除以作为参照分母的基组 $G_0$，立刻得到\textbf{精确相对变化公式}：
+
+\[ \frac{G_1(x) - G_0(x)}{G_0(x)} = \frac{G_1(x)}{G_0(x)} - 1 = \exp(\hat\delta_0) - 1 \]
+
+把 $\hat\delta_0 = -0.297$ 丢进计算器（注意\textbf{千万保留负号}！）：
+
+\[ \exp(-0.297) - 1 \approx 0.7430 - 1 = -0.2570 \implies \mathbf{-25.7\%} \]
+
+看！精确算出来是\textbf{低 $25.7\%$}，而不是近似值的 $29.7\%$——足足差了 $4$ 个百分点！
+
+再回头验算一下刚刚房子那个小系数 $0.054$：$\exp(0.054) - 1 \approx +0.0555$（$+5.55\%$），跟近似值 $+5.4\%$ 只差 $0.15$ 个百分点；可一旦到了后面例 7.8 的顶级法学院系数 $+0.700$，如果口头说“高 $70\%$”就错得离谱了——因为 $\exp(0.700) - 1 \approx \mathbf{+101.4\%}$，真实高出了一倍还多！
+
+\begin{keyBox}
+\emph{(原课件 L110 笔误小修正：原课件写成了“当 $\log(y)$ 变到 $\log(y_0 + \Delta\log(y))$”，不小心把对数差塞进了原始水平 $y_0$ 的括号里；实际上直接写成对数尺度上的平移 $\Delta \widehat{\log(y)} = m_1(x) - m_0(x) = \hat\delta_0$，然后两边同时取指数，逻辑就无懈可击了。)}
+
+\end{keyBox}
+
+\subsection{最阴险的考题陷阱：把“谁比谁”的顺序颠倒一下！}
+
+考试选择题最喜欢在这里挖坑：
+
+\begin{keyBox}[提问]
+已知在式 (7.6) 中 \texttt{female} 系数是 $-0.297$。那么请问：\textbf{一个男性比一个同等条件下的女性，预测工资高出百分之多少？}
+
+\end{keyBox}
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{错解}：刚算出女性比男性低 $25.7\%$，那男性不就比女性高 $25.7\%$ 吗？
+\item \textbf{大错特错！因为分母换人了！}
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 女性比男性低：用\textbf{男性}作分母：$\dfrac{G_F - G_M}{G_M} = e^{-0.297} - 1 \approx -25.7\%$；
+\item 男性比女性高：现在用\textbf{女性}作分母！$\dfrac{G_M - G_F}{G_F} = \dfrac{G_M}{G_F} - 1 = e^{+0.297} - 1 \approx \mathbf{+34.6\%}$！
+\item 比如男性挣 $100$ 元，女性挣 $74.3$ 元。$74.3$ 比 $100$ 少 $25.7\%$；但反过来，$100$ 比 $74.3$ 多了 $(100 - 74.3)/74.3 \approx 34.6\%$！
+\item \textbf{顺带发现一个小美学}：粗略近似数 $29.7\%$，恰好稳稳地夹在 $-25.7\%$ 和 $+34.6\%$ 两个精确值的正中间！
+\end{itemize}
+
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}{\sffamily\bfseries\color{AcadBlue}视觉资产 5-3\enspace 对数尺度的“等距平移”，如何变成原始尺度的“喇叭口等比缩放”？}\par
+\vspace{2pt}
+{\footnotesize\sffamily\color{SubTextGray}（双空间对偶对比图 + 动态变形动画）}\par
+\vspace{8pt}
+\animategraphics[autoplay,loop,controls,width=0.94\linewidth]{8}{figs/anim/anim53}{1}{20}
+\par\vspace{3pt}
+{\footnotesize\sffamily\color{VibrantMagenta}$\blacktriangleright$ PDF 内嵌逐帧动画：需 Adobe Acrobat / PDF-XChange 播放，点底部控制条播放、暂停或单步步进；其他阅读器只显示首帧。}\par
+\vspace{4pt}
+\vspace{2pt}
+{\small\itshape 教学目的：从几何上打通为什么 $\log(y)$ 里的固定竖直移位 $\delta_0$，还原成原变量 $y$ 后会变成乘以 $e^{\delta_0}$ 的等比张开；并直观展现“换谁做分母”的百分比差异。}\par
+\vspace{6pt}
+\par\vspace{5pt}
+{\footnotesize\color{SubTextGray}图注：对数平面上的‘等距平行平移’，还原回原始金额平面后会变形成‘固定倍数的等比张开’；汇报精确百分比时，务必先看清谁在分母上。}
+\end{figure}
+
+
+\begin{keyBox}[严谨加分贴士（高分边界提醒）]
+上面算出来的 $-25.7\%$，严格来说是“\textbf{指数化拟合值} $\exp(\widehat{\log y})$”的相对差（大致对应条件中位数/几何均值之比）。如果想要它严格等于条件算术均值 $\E(wage \mid x, d)$ 的相对差，还需要假定两组误差项的指数期望比率 $\frac{\E(e^u \mid x, d=1)}{\E(e^u \mid x, d=0)} = 1$（比如误差 $u$ 独立于 $d$）。在本科常规解题中，写出“近似约 $-29.7\%$，精确指数换算约 $-25.7\%$”就是标准满分答案。
+
+\end{keyBox}
+
+\clearpage
+\section{第三单元（U3）：多类别与序数信息——只用 $g-1$ 个开关，怎么比遍任意两组？}
+
+如果分类不只两个，比如“东、中、西部”三个地区，或者“单身男、已婚男、单身女、已婚女”四个群体，或者“0 到 4 级”五个信用等级，该怎么写进回归里？
+
+\subsection{黄金法则：$g$ 个群体，配 $g - 1$ 个虚拟变量（＋1 个总截距）}
+
+记住这条全章通用的编码铁律：
+
+\begin{keyBox}
+\textbf{如果回归模型要让 $g$ 个互斥且穷尽的类别拥有各自不同的截距，就在保留总截距 $\beta_0$ 的前提下，放入 $g - 1$ 个虚拟变量！}
+
+\end{keyBox}
+
+被你故意落下的那 1 个类别，就是\textbf{基组（参照海平面）}：
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 总截距 $\beta_0$ $\longrightarrow$ 代表\textbf{基组}的截距；
+\item 其余每个虚拟变量 $d_j$ 前面的系数 $\delta_j$ $\longrightarrow$ 代表\textbf{第 $j$ 组减去基组}的高度差！
+\end{itemize}
+
+\subsection{四组比拼与“换基组魔法”（例 7.6，彻底纠偏原课件笔误）}
+
+我们把人群按性别（男/女）和婚姻（已婚/单身）细分成 \textbf{4 个互斥群体}：已婚男性、已婚女性、单身男性、单身女性。
+
+选\textbf{单身男性}作基组（海平面 $0$ 米），定义剩下的 $4 - 1 = 3$ 个开关：\texttt{marrmal}（已婚男）、\texttt{marrfem}（已婚女）、\texttt{singfem}（单身女）。用 \texttt{WAGE1.DTA}（$n=526$）估计得到式 (7.11)：
+
+\begin{equation}
+\begin{gathered}
+\widehat{\log(wage)} = 0.321 + 0.213\, marrmal - 0.198\, marrfem - 0.110\, singfem \\ \qquad + 0.079\, educ + 0.027\, exper - 0.00054\, exper^2 + 0.029\, tenure - 0.00053\, tenure^2 \\ n = 526,\; R^2 = 0.461
+\end{gathered}
+\tag{7.11}
+\end{equation}
+
+\emph{(注：原课件 L137 末项 \texttt{tenursq} 系数 \texttt{-0.00023} 系把标准误 \texttt{0.00023} 错看为系数，实际系数为 \texttt{-0.00053}，这里已按原数据核准订正，核心截距项完全一致。)}
+
+现在怎么读这几个系数？全都拿\textbf{单身男性}当靶子：
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{已婚男性}：比同等单身男性高 $0.213$ 个对数点（近似高 $21.3\%$，精确 $e^{0.213}-1 \approx +23.7\%$）。
+\item \textbf{已婚女性}：比同等单身男性低 $0.198$ 个对数点（精确 $e^{-0.198}-1 \approx -18.0\%$）。
+\item \textbf{单身女性}：比同等单身男性低 $0.110$ 个对数点（精确 $e^{-0.110}-1 \approx -10.4\%$）。
+\end{itemize}
+
+\subsubsection{做题高频卡点：如果考官偏偏问“两个非基组”怎么比？}
+
+比如考官问：\textbf{单身女性和已婚女性比，工资差多少？这个差异在统计上显著吗？}
+
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \textbf{算差值很简单（一眼出点估计）}：
+既然她们都量到了同一个海平面（单身男性）的高度，直接相减就行！
+\[ \text{单身女} - \text{已婚女} = (-0.110) - (-0.198) = \mathbf{+0.088} \]
+也就是说，在同等教育、经历、任期下，单身女性比已婚女性对数工资高约 $0.088$（约 $8.8\%$，精确 $e^{0.088}-1 \approx +9.2\%$）。
+\item \textbf{可是显著吗？（标准误怎么算？）}
+手头表里只给了各自相对单身男性的标准误，\textbf{没给它们的协方差}！所以不能硬算 $\mathrm{se}(\hat\delta_{\text{singfem}} - \hat\delta_{\text{marrfem}})$。
+\textbf{最聪明的考场/实战操作：换基组！}
+把原本的基组“单身男 (\texttt{singmal})”请进方程，同时把你想对比的那一方“\textbf{已婚女 (\texttt{marrfem})}”踢出去当新的海平面，再跑一次完全同数据的 OLS 回归！
+换基组后的准确结果如下（已用 \texttt{WAGE1.DTA} 核对并\textbf{修正原课件 L142 的笔误}）：
+\[
+\begin{gathered}
+\widehat{\log(wage)} = 0.123 + 0.411\, marrmal + 0.198\, singmal + 0.088\, singfem + \text{相同控制项} \\ \text{其中 }\mathrm{se}(singfem) = 0.052,\quad t_{singfem} = \frac{0.088}{0.052} \approx 1.69
+\end{gathered}
+\]
+看一眼新系数，全是旧系数集体平移了 $+0.198$（相当于把海平面下沉了 $0.198$）：
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 新总截距：$0.321 + (-0.198) = 0.123$（已婚女性的截距）；
+\item 新 \texttt{marrmal}：$0.213 - (-0.198) = 0.411$；
+\item 新 \texttt{singmal}：$0 - (-0.198) = 0.198$；
+\item 新 \texttt{singfem}：$-0.110 - (-0.198) = 0.088$（跟刚才手减的一模一样，还白送一个标准误 $0.052$！）。
+\end{itemize}
+
+\end{enumerate}
+
+\textbf{【重要勘误｜务必避坑】}：原课件 L145 曾写“单身女人与已婚女人之间的差异在 10\% 水平上\textbf{不显著}”，这是\textbf{错判}！ 我们核对自由度：$n = 526$，解释变量 $8$ 个（$3$ 个群体 $+ 5$ 个连续控制项）$+ 1$ 个截距，残差自由度 $df = 526 - 9 = 517$。 在 $df = 517$ 下：
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{10\% 双侧临界值}约为 \textbf{$1.648$}；
+\item \textbf{5\% 双侧临界值}约为 \textbf{$1.965$}。
+\end{itemize}
+
+这里的 $|t| \approx 1.69$（用未舍入数据算是 $1.679$，双侧 $p \approx 0.091 \sim 0.094$）。因为 $1.69 > 1.648$ 且 $p < 0.10$，所以在 \textbf{10\% 的显著性水平上是显著的（拒绝无差异）}，只是在 \textbf{5\% 的显著性水平上不显著}！
+
+\subsection{序数信息怎么放进模型？（信用等级案例与“两种编码”大辨析）}
+
+有时我们拿到的不是无序标签，而是\textbf{带大小顺序的评级（序数变量，Ordinal Variable）}。
+
+比如评级机构给地方政府债券打信用分 $CR \in \{0, 1, 2, 3, 4\}$（$0$ 最差，$4$ 最好），拿去解释市政债券利率 $MBR$。
+
+\subsubsection{做法一：偷懒直接把 $CR$ 当数字放进方程}
+
+\[ MBR = \beta_0 + \beta_1\, CR + \text{其他因素} \]
+
+\textbf{毛病在哪儿？} 这样写等于强行逼着模型承认：\textbf{从 0 级升到 1 级降多少利率，就必须跟从 3 级升到 4 级降得一模一样！} 现实中，“垃圾级刚及格”的利率暴跌往往比“优等生变特优生”剧烈得多，等距假设太死板了。
+
+\subsubsection{做法二：拆成虚拟变量（注意区分“互斥编码”和“累积阈值编码”！）}
+
+因为有 $5$ 个等级（$0, 1, 2, 3, 4$），以最差的 $0$ 级为基组，放进 $4$ 个虚拟变量：
+
+\[ MBR = \beta_0 + \delta_1\, CR_1 + \delta_2\, CR_2 + \delta_3\, CR_3 + \delta_4\, CR_4 + \text{其他因素} \]
+
+\textbf{【重大细节澄清｜审清原课件 L157 与 L161 的错位】}：放进 $CR_1, \dots, CR_4$ 时，业界有两种完全不同的定义法，系数含义截然不同！
+
+\begingroup
+\scriptsize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.18}
+\noindent\begin{xltabular}{\linewidth}{>{\hsize=1.00\hsize\raggedright\arraybackslash}X>{\hsize=1.00\hsize\raggedright\arraybackslash}X>{\hsize=1.00\hsize\raggedright\arraybackslash}X>{\hsize=1.00\hsize\raggedright\arraybackslash}X}
+\toprule
+编码方式 & 变量怎么定义？ & $\delta_j$ 的真实含义是什么？ & 第 $j$ 级相对第 $0$ 级的总差 \\
+\midrule
+\endfirsthead
+\toprule
+编码方式 & 变量怎么定义？ & $\delta_j$ 的真实含义是什么？ & 第 $j$ 级相对第 $0$ 级的总差 \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\textbf{互斥类别编码}\\ （教材式 7.12 标准法） & $CR_j = \mathbf{1}\{CR = j\}$\\ （\textbf{恰好}等于 $j$ 级时取 1，其余为 0） & \textbf{直接就是第 $j$ 级相对第 $0$ 级的总差距}！ & $\delta_j$ \\
+\textbf{累积阈值编码}\\ （原课件 L157 写法） & $CR_j = \mathbf{1}\{CR \ge j\}$\\ （\textbf{至少}达到 $j$ 级时取 1） & 是\textbf{第 $j$ 级相对于前一级（$j-1$ 级）的逐级边际台阶}！ & $\delta_1 + \delta_2 + \cdots + \delta_j$（必须累加！） \\
+\end{xltabular}
+\endgroup
+
+看懂这张表，你就瞬间识破了原课件的微妙之处：
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 如果你像原课件 L157 那样把 $CR_j$ 定义成 $CR \ge j$（比如等级为 $3$ 的城市，$CR_1=1, CR_2=1, CR_3=1, CR_4=0$ 全亮起来），那等级 3 的截距是 $\beta_0 + \delta_1 + \delta_2 + \delta_3$，所以 $\delta_3$ 衡量的是\textbf{第 3 级比第 2 级高出的那一个台阶}，而不是相对 0 级的总差距！
+\item 如果你像原课件 L161 那样希望“$\delta_j$ 直接度量第 $j$ 级和 0 级之间的差异”，那就必须定义成\textbf{互斥编码 $CR_j = \mathbf{1}\{CR = j\}$}！
+\end{itemize}
+
+\textbf{课堂思考题回答：两种方法谁更优？还能用统计检验吗？} 拆成虚拟变量显然\textbf{更优、更灵活}，因为它完全松开了“每级步长相等”的死板枷锁。而且，线性模型其实就是互斥虚拟变量模型的一个特例！只要检验下面这 $q = 3$ 条等距约束：
+
+\[ H_0: \delta_2 = 2\delta_1,\quad \delta_3 = 3\delta_1,\quad \delta_4 = 4\delta_1 \]
+
+把这三个式子代进 $MBR = \beta_0 + \delta_1 CR_1 + \cdots + \delta_4 CR_4$，一合并就是 $\beta_0 + \delta_1(CR_1 + 2CR_2 + 3CR_3 + 4CR_4) = \beta_0 + \delta_1 CR$——正好退化成做法一！拿不受约束的虚拟变量回归的 $R_{ur}^2$ 和线性回归的 $R_r^2$ 算一个 $q = 3$ 的 $F$ 检验，就能客观判决需不需要放宽成虚拟变量。
+
+\begin{figure}[htbp]
+\centering
+{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}{\sffamily\bfseries\color{AcadBlue}视觉资产 5-4\enspace 多类别换基组“重定海平面”，与序数变量的“等高楼梯 vs 自由台阶”}\par
+\vspace{2pt}
+{\footnotesize\sffamily\color{SubTextGray}（双图对比 + 动画）}\par
+\vspace{8pt}
+\animategraphics[autoplay,loop,controls,width=0.94\linewidth]{8}{figs/anim/anim54}{1}{20}
+\par\vspace{3pt}
+{\footnotesize\sffamily\color{VibrantMagenta}$\blacktriangleright$ PDF 内嵌逐帧动画：需 Adobe Acrobat / PDF-XChange 播放，点底部控制条播放、暂停或单步步进；其他阅读器只显示首帧。}\par
+\vspace{4pt}
+\vspace{2pt}
+{\small\itshape 教学目的：用“海平面重定零点”打通换基组的原理，并用“楼梯形状”一秒分清线性纳入、互斥虚拟编码和累积阈值编码的区别。}\par
+\vspace{6pt}
+\par\vspace{5pt}
+{\footnotesize\color{SubTextGray}图注：切换基组只是把测量海拔的零刻度线搬到另一层楼，楼与楼之间的相对落差纹丝不动；把序数拆成虚拟变量，则允许每一级台阶拥有自己的高度。}
+\end{figure}
+
+
+\subsection{两个精彩的序数与分级实证（例 7.7 \& 例 7.8）}
+
+\subsubsection{例 7.7：相貌吸引力对工资的影响（按性别分跑两张表）}
+
+研究者把样貌分成三档：\textbf{低于平均水平（\texttt{belavg}）}、\textbf{一般水平（基组）}、\textbf{高于平均水平（\texttt{abvavg}）}，控制教育、经历、任期、婚姻、种族等因素后，男女分别估计结果如下：
+
+\begingroup
+\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.18}
+\noindent\begin{xltabular}{\linewidth}{ll>{\hsize=1.16\hsize\raggedright\arraybackslash}Xll>{\hsize=0.84\hsize\raggedright\arraybackslash}X}
+\toprule
+样本组别 & \texttt{belavg} 系数 (SE) & \texttt{belavg} $t$ 值 & \texttt{abvavg} 系数 (SE) & \texttt{abvavg} $t$ 值 & $n$ 与 $R^2$ \\
+\midrule
+\endfirsthead
+\toprule
+样本组别 & \texttt{belavg} 系数 (SE) & \texttt{belavg} $t$ 值 & \texttt{abvavg} 系数 (SE) & \texttt{abvavg} $t$ 值 & $n$ 与 $R^2$ \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\textbf{男性} & \textbf{$-0.164$} $(0.046)$ & $-3.57$（1\% 显著） & $+0.016$ $(0.033)$ & $< 0.5$（不显著） & $n=700^*$，$R^2 = 0.403$ \\
+\textbf{女性} & \textbf{$-0.124$} $(0.066)$ & $-1.88$（10\% 显著，5\% 不显著） & $+0.035$ $(0.049)$ & $0.71$（不显著） & $n=409$，$R^2 = 0.330$ \\
+\end{xltabular}
+\endgroup
+
+\emph{(注：原课件 L173/179 抄写样本量为 $n=706, R^2=0.430$ 与 $R^2=0.350$，Wooldridge 原书第 4/6 版为男性 $n=700, R^2=0.403$、女性 \texttt{abvavg} 标准误 $0.049$、$R^2=0.330$；核心结论一致。)}
+
+\textbf{解答原课件思考题（女性组如何解读？有何启示？）：}
+
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \textbf{对数读数与精确换算}：与一般相貌的男性相比，相貌低于平均水平的男性少挣约 $16.4\%$（精确 $e^{-0.164}-1 \approx -15.1\%$），高度显著。对于女性，\texttt{belavg} 系数 $-0.124$ 表示约少挣 $12.4\%$（精确 $e^{-0.124}-1 \approx -11.7\%$），其 $t = -0.124/0.066 \approx -1.88$，双侧 $p \approx 0.061$，在 \textbf{10\% 水平上显著}（若做单侧检验 $H_1: \beta < 0$，则 $p \approx 0.030$，5\% 水平也显著），但在常规 5\% 双侧检验下刚过不拒绝边界。而两组帅哥美女（\texttt{abvavg}）的溢价都很小且统计上不显著——现实里似乎\textbf{“相貌劣势惩罚”比“颜值溢价”更明显}！
+\item \textbf{小心做题陷阱}：千万不能因为男性 \texttt{belavg} 的 $t = -3.57$ 过了 1\% 阈值、女性 $t = -1.88$ 没过 5\% 阈值，就直接下结论说“男性受到的相貌歧视比女性更严重”。因为样本量不同（$700$ vs $409$），真要检验男女的相貌惩罚是不是一样，必须像 U4/U5 那样把男女合并写进带有交互项的方程里直接检验系数差！
+\end{enumerate}
+
+\subsubsection{例 7.8：法学院排名分段（\texttt{LAWSCH85.DTA}，$n = 136$）}
+
+学校排名 \texttt{rank} 有 $1$ 到 $175$ 名，不可能设 $174$ 个虚拟变量。聪明做法是\textbf{切分成区间（分段虚拟变量）}：以排名 100 名以后为基组，设 \texttt{top10}、$r11\text{-}25$、$r26\text{-}40$、$r41\text{-}60$、$r61\text{-}100$ 五档：
+
+\begin{equation}
+\begin{gathered}
+\widehat{\log(salary)} = 9.17 + 0.700\, top10 + 0.594\, r11\text{-}25 + 0.375\, r26\text{-}40 \\ {}+ 0.263\, r41\text{-}60 + 0.132\, r61\text{-}100 + \text{控制项} \\ n = 136,\; R^2 = 0.911,\; \bar R^2 = 0.905
+\end{gathered}
+\tag{7.13}
+\end{equation}
+
+\emph{(注：控制项在原书与真实数据中为 $0.0057\, LSAT + 0.014\, GPA + 0.036\, \log(libvol) + 0.0008\, \log(cost)$；原课件 L193 误录作 $0.024\,GPA + 0.064\,\log(libvol) + 0.0006\,\log(cost)$。)}
+
+\textbf{这个案例必考的两个关键点：}
+
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \textbf{大系数必须走指数精确公式}：$r61\text{-}100$ 系数 $0.132$（约 $+13.2\%$，精确 $+14.1\%$）还算接近；但 \textbf{\texttt{top10} 系数高达 $0.700$}，如果只乘以 $100\%$ 说高 $70\%$ 就太低估了——精确计算是 $e^{0.700}-1 \approx \mathbf{+101.4\%}$，名校前 10 的起薪中位数比 100 名开外\textbf{翻倍还多}！
+\item \textbf{自由度与灵活性的较量}：如果直接把原始整数 \texttt{rank} 当一个变量塞进去，模型调整 $R^2$ 只有 $\bar R^2 = 0.836$；切成 5 个区间后，调整 $R^2$ 暴涨到 \textbf{$\bar R^2 = 0.905$}！说明法学院排名的起薪溢价是非线性的，切分段大大增强了拟合灵活性。而且因为这 5 档排名几乎已经浓缩了生源、图书馆藏书、学费等绝大部分名校声誉信息，剩下的 4 个控制变量在分档后变得不显著了（联合显著性 $p = 0.055$，5\% 水平不显著；而在未分档的原模型里这四个控制项联合 $p = 0.0000$，指舍入到四位小数为零）。
+\end{enumerate}
+
+\clearpage
+\section{第四单元（U4）：交互项——组间差距何时不再一成不变？}
+
+前面三个单元，开关永远是单独站在方程里的。不管你怎么增加教育年限、改变婚姻状态，两组人的两条回归线永远保持严格平行——\textbf{差距像一块铁板，死死焊在那里。}
+
+\textbf{但现实中，组间差距常常是“看人下菜碟”的：}
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 结婚给男性带来薪资红利，对女性也是红利吗？（还是反而是负担？）
+\item 同样多读一年大学，男性涨薪 $8.2\%$，女性也是涨 $8.2\%$ 吗？
+\end{itemize}
+
+要让模型学会“组间差距会跟着另一个变量改变”，我们就要把两个变量\textbf{乘在一起}，放进\textbf{交互项（Interaction Term）}！
+
+\subsection{交互第一种：虚拟变量 × 虚拟变量（2×2 四格表与“差中之差”）}
+
+回到例 7.6 的“性别 × 婚姻”。刚才我们建了 3 个组合虚拟变量，其实还有另一种完全等价、且洞察力更强的写法——分别放入 \texttt{female}、\texttt{married}，再加一个乘积交互项 \textbf{\texttt{female · married}}：
+
+\begin{equation}
+\begin{gathered}
+\widehat{\log(wage)} = 0.321 - 0.110\, female + 0.213\, married - 0.301\, female \cdot married + \text{控制项} \\ n = 526,\; R^2 = 0.461
+\end{gathered}
+\tag{7.14}
+\end{equation}
+
+\begingroup
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.18}
+\noindent\begin{xltabular}{\linewidth}{>{\hsize=1.00\hsize\raggedright\arraybackslash}Xrrr}
+\toprule
+变量 & 估计系数 & 报告标准误 & $t$ 统计量 \\
+\midrule
+\endfirsthead
+\toprule
+变量 & 估计系数 & 报告标准误 & $t$ 统计量 \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+截距项（$female=0,\; married=0$） & $0.321$ & $0.100$ & $3.21$ \\
+\texttt{female} & $-0.110$ & $0.056$ & $-1.98$ \\
+\texttt{married} & $0.213$ & $0.055$ & $3.84$ \\
+\textbf{\texttt{female · married}} & \textbf{$-0.301$} & $0.072$ & \textbf{$-4.19$} \\
+\end{xltabular}
+\endgroup
+
+\subsubsection{千万别急着套词！把 0 和 1 老老实实代进去填一张“2×2 四格表”}
+
+因为每次切换 \texttt{female} 和 \texttt{married} 时，乘积列 \texttt{female · married} \textbf{只有在两个开关同时按下（$1 \times 1 = 1$）时才亮起来}！让我们把 4 种组合的截距一张表填全（控制项都固定相同，比较时自动抵消）：
+
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.18}
+\noindent\begin{xltabular}{\linewidth}{lrrr>{\hsize=1.00\hsize\raggedright\arraybackslash}X}
+\toprule
+组别 & $female$ ($d$) & $married$ ($m$) & 交互项 $d \cdot m$ & 截距计算结果 \\
+\midrule
+\endfirsthead
+\toprule
+组别 & $female$ ($d$) & $married$ ($m$) & 交互项 $d \cdot m$ & 截距计算结果 \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\textbf{单身男性}（基组） & $0$ & $0$ & $0$ & \textbf{$0.321$} \\
+\textbf{已婚男性} & $0$ & $1$ & $0$ & $0.321 + 0.213 = \mathbf{0.534}$ \\
+\textbf{单身女性} & $1$ & $0$ & $0$ & $0.321 - 0.110 = \mathbf{0.211}$ \\
+\textbf{已婚女性} & $1$ & $1$ & \textbf{$1$} & $0.321 - 0.110 + 0.213 - 0.301 = \mathbf{0.123}$ \\
+\end{xltabular}
+\endgroup
+
+对比一下刚才式 (7.11) 算出的数字：单身男 $0.321$、已婚男 $0.534$（差 $+0.213$）、单身女 $0.211$（差 $-0.110$）、已婚女 $0.123$（差 $-0.198$）——\textbf{四组截距、$R^2=0.461$、残差平方和，全部一字不差！}
+
+\textbf{那多出来的交互项系数 \texttt{-0.301} 到底是什么含义？}
+
+看一眼这张四格表的横向与纵向减法（计量学里鼎鼎大名的\textbf{差中之差 Difference-in-Differences} 结构）：
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{在男性内部}，已婚减去单身：$0.534 - 0.321 = \mathbf{+0.213}$（男性结婚，工资显著上涨！）；
+\item \textbf{在女性内部}，已婚减去单身：$0.123 - 0.211 = \mathbf{-0.088}$（女性结婚后，工资反而在下降！）；
+\item \textbf{用女性的婚姻差，减去男性的婚姻差}：$(-0.088) - (+0.213) = \mathbf{-0.301}$！
+\end{itemize}
+
+写成一般字母公式更透彻：设 $\mu_{dm} = b_0 + b_d d + b_m m + b_{dm} (d\cdot m)$，则：
+
+\[ (\mu_{11} - \mu_{10}) - (\mu_{01} - \mu_{00}) = \bigl[(b_0 + b_d + b_m + b_{dm}) - (b_0 + b_d)\bigr] - \bigl[(b_0 + b_m) - b_0\bigr] = b_{dm} \]
+
+所以，\textbf{交互项系数 \texttt{-0.301} 度量的，就是“结婚对男女的影响有多不一样”}（等价于“婚姻状况让男女工资差距拉大了多少”）。而且这里 $|t| = 0.301 / 0.072 \approx 4.19$，说明性别与婚姻之间存在极其显著的交互作用！
+
+\begin{figure}[htbp]
+\centering
+{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}{\sffamily\bfseries\color{AcadBlue}视觉资产 5-5\enspace 性别 × 婚姻四格表：主效应与“差中之差”交互项}\par
+\vspace{2pt}
+{\footnotesize\sffamily\color{SubTextGray}（2×2 四格矩阵箭头图（对应蓝图 F3））}\par
+\vspace{8pt}
+\includegraphics[width=\linewidth]{figs/5-5.pdf}
+\vspace{2pt}
+{\small\itshape 教学目的：一眼看懂“主效应是另一开关为 0 时的差异”，“交互系数是两行差值再相减”。}\par
+\vspace{6pt}
+\par\vspace{5pt}
+{\footnotesize\color{SubTextGray}图注：有交互项时，主效应 \texttt{female} $(-0.110)$ 只代表单身时的性别差，而交互系数 \texttt{-0.301} 则是右下角格子独有的‘非加性扭曲量’。}
+\end{figure}
+
+
+\subsubsection{顺手迁移练一道：电脑使用对工资的影响（例 7.9）}
+
+\begin{equation}
+\begin{gathered}
+\widehat{\log(wage)} = \hat\beta_0 + 0.177\, compwork + 0.070\, comphome \\ {}+ 0.017\, compwork \cdot comphome + \text{其他因素} \\ \text{括号内报告标准误：}\; compwork\,(0.023),\; comphome\,(0.009),\; \text{交互项}\,(0.019)
+\end{gathered}
+\tag{7.15}
+\end{equation}
+
+用刚才的“四格表心法”，4 个问答瞬间秒出（注意回接 U2 的精确百分比公式！）：
+
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \textbf{基组是谁？} —— 工作中不用、家里也不用电脑的人（\texttt{compwork = 0, comphome = 0}）。
+\item \textbf{只在工作中使用（家里不用）}：$0.177$ $\implies$ 近似 $+17.7\%$，精确 $e^{0.177}-1 \approx \mathbf{+19.4\%}$。
+\item \textbf{只在家里使用（工作中不用）}：$0.070$ $\implies$ 近似 $+7.0\%$，精确 $e^{0.070}-1 \approx \mathbf{+7.25\%}$。
+\item \textbf{工作中和家里都使用}：三个开关全亮！$0.177 + 0.070 + 0.017 = \mathbf{0.264}$ $\implies$ 近似 $+26.4\%$，精确 $e^{0.264}-1 \approx \mathbf{+30.2\%}$。（而且交互项 $0.017/0.019 \approx 0.89$ 不显著，说明两处都用的叠加红利差不多就是两边单独作用的简单相加。）
+\end{enumerate}
+
+\subsection{交互第二种：虚拟变量 × 连续变量（不再平行，斜率开始分叉！）}
+
+虚拟变量和虚拟变量相乘，改变的还只是四个角落的\textbf{高度（截距）}，所有斜率依然相同。
+
+如果我们要让\textbf{教育年限（连续变量 $educ$）对工资的回报率在男女之间也不一样}，该怎么写？
+
+把开关 \texttt{female} 乘在 \texttt{educ} 上！
+
+\begin{equation}
+\log(wage) = (\beta_0 + \delta_0\, female) + (\beta_1 + \delta_1\, female) \cdot educ + u
+\tag{7.16}
+\end{equation}
+
+把括号拆开方便放进软件回归：
+
+\begin{equation}
+\log(wage) = \beta_0 + \delta_0\, female + \beta_1\, educ + \delta_1\, (female \cdot educ) + u
+\tag{7.17}
+\end{equation}
+
+不要被 $female \cdot educ$ 吓到。把它想成数据表里新加的一列数字：\textbf{对所有男性，这一列全是 $0$；对所有女性，这一列就等于她的受教育年数 $educ$。}
+
+把 $female = 0$ 和 $female = 1$ 分别代进 (7.16)，画出两条性格迥异的直线：
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{当 $female = 0$（男性组）}：截距是 $\beta_0$，教育斜率是 $\beta_1$；
+\item \textbf{当 $female = 1$（女性组）}：截距是 $\beta_0 + \delta_0$，教育斜率是 $\beta_1 + \delta_1$。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{figs/fig7_2_intercept_slope_shift.png}
+\par\vspace{5pt}
+{\footnotesize\color{SubTextGray}方程 (7.16) 的图示：(a) $\delta_0<0,\ \delta_1<0$；(b) $\delta_0<0,\ \delta_1>0$}
+\end{figure}
+
+看着上面的原课件图 7.2，抓住两个鲜明的几何形态：
+
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \textbf{图 (a) $\delta_0 < 0,\; \delta_1 < 0$}：女性不仅起点更低（$\delta_0 < 0$），而且每多读一年书涨得更慢（$\delta_1 < 0$）。两条线像张开的剪刀，学历越高，工资差距拉得越宽。
+\item \textbf{图 (b) $\delta_0 < 0,\; \delta_1 > 0$}：女性起点低（$\delta_0 < 0$），但每多读一年书回报率反而比男性更陡峭（$\delta_1 > 0$）。两条线越走越近，必定在某一个教育年限交汇并反超！
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 交点 $z^*$ 在哪里？令两条线高度相等：$\beta_0 + \beta_1 z^* = (\beta_0 + \delta_0) + (\beta_1 + \delta_1)z^*$，立刻解出：
+\[ z^* = -\frac{\delta_0}{\delta_1} \]
+\item \textbf{【可选拓展｜交点外推警告】}：哪怕数学上算出了交点 $z^*$，也一定要瞄一眼样本的实际范围！如果算出来的交点是“$educ = 25$ 年”（或者负数），而样本里最高学历只有 $18$ 年，那这个交点只是样本外线性外推的幻觉，现实中在观测区间内两组从未真正追平。
+\end{itemize}
+
+\end{enumerate}
+
+\subsection{例 7.10 精讲与全章最惊艳的魔术：“中心化搬尺子”}
+
+来看真实估计结果（式 7.18，\texttt{WAGE1.DTA}，$n=526$）：
+
+\begin{equation}
+\begin{gathered}
+\widehat{\log(wage)} = 0.389 - 0.227\, female + 0.082\, educ - 0.0056\, female \cdot educ + C(exper, tenure) \\ n = 526,\; R^2 = 0.441
+\end{gathered}
+\tag{7.18}
+\end{equation}
+
+其中共同控制项汇总为 $C(exper, tenure) = 0.029\, exper - 0.00058\, exper^2 + 0.032\, tenure - 0.00059\, tenure^2$。
+
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.18}
+\noindent\begin{xltabular}{\linewidth}{lrrr>{\hsize=1.00\hsize\raggedright\arraybackslash}X}
+\toprule
+变量 & 估计系数 & 报告标准误 & $t$ 统计量 & 含义 \\
+\midrule
+\endfirsthead
+\toprule
+变量 & 估计系数 & 报告标准误 & $t$ 统计量 & 含义 \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+截距项 & $0.389$ & $0.119$ & $3.28$ & $educ=0$ 时男性的起点 \\
+\texttt{female} & \textbf{$-0.227$} & \textbf{$0.168$} & \textbf{$-1.35$} & ⚠️ \textbf{仅仅是 $educ = 0$ 年时的性别差！} \\
+\texttt{educ} & $0.082$ & $0.0085$ & $9.73$ & 男性的教育回报率（约 $8.2\%$/年） \\
+\texttt{female · educ} & \textbf{$-0.0056$} & $0.0131$ & \textbf{$-0.43$} & 女性教育回报率与男性之差（$-0.56$ 个百分点） \\
+\end{xltabular}
+\endgroup
+
+\emph{(注：原课件 L262 将 \texttt{female} 的 $t$ 值记作 \texttt{-1.64}，经教材第 4/6 版及 \texttt{WAGE1.DTA} 原始数据复核，正确值为 \texttt{-0.227 / 0.168 = -1.35}，标准误膨胀约 $4.67$ 倍。)}
+
+\subsubsection{先用具体数字感受一下：两条线随教育年限怎么走？}
+
+为了画图和心算，我们暂时把工作经历和任期固定在 $exper = 5$、$tenure = 2$（此时共同控制项 $C(5,2) = 0.19214$，比较组差时它会完美抵消）。记 $m_0(e)$ 为男性拟合对数工资，$m_1(e)$ 为女性拟合对数工资：
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 男性：$m_0(e, 5, 2) = 0.389 + 0.082e + 0.19214$
+\item 女性：$m_1(e, 5, 2) = (0.389 - 0.227) + (0.082 - 0.0056)e + 0.19214$
+\item \textbf{同一教育年限 $e$ 下的组差（女性减男性）}：
+\[ m_1(e) - m_0(e) = -0.227 - 0.0056\, e \]
+\end{itemize}
+
+\begingroup
+\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.18}
+\noindent\begin{xltabular}{\linewidth}{>{\hsize=0.79\hsize\raggedright\arraybackslash}Xrrr>{\hsize=1.21\hsize\raggedright\arraybackslash}X}
+\toprule
+教育年限 $e$（年） & 男性 $m_0(e,5,2)$ & 女性 $m_1(e,5,2)$ & 组差（对数点） & 精确相对百分比差 $100(e^{\text{差}}-1)\%$ \\
+\midrule
+\endfirsthead
+\toprule
+教育年限 $e$（年） & 男性 $m_0(e,5,2)$ & 女性 $m_1(e,5,2)$ & 组差（对数点） & 精确相对百分比差 $100(e^{\text{差}}-1)\%$ \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+$0$（模型外推零点） & $0.58114$ & $0.35414$ & \textbf{$-0.227$} & $-20.31\%$ \\
+$10$ & $1.40114$ & $1.11814$ & $-0.283$ & $-24.65\%$ \\
+\textbf{$12.5$（样本均值）} & \textbf{$1.60614$} & \textbf{$1.30914$} & \textbf{$-0.297$} & \textbf{$-25.70\%$} \\
+$15$ & $1.81114$ & $1.50014$ & $-0.311$ & $-26.73\%$ \\
+\end{xltabular}
+\endgroup
+
+从上表清楚看到：
+
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \textbf{斜率}：多读 1 年书，男性拟合对数工资涨 $0.082$（精确约 $+8.55\%$），女性涨 $0.082 - 0.0056 = 0.0764$（精确约 $+7.94\%$）。斜率差 $-0.0056$ 不仅经济数值很小，$t = -0.43$ 也完全不显著。
+\item \textbf{同一横坐标上的组差}：在样本平均教育年限 $e = 12.5$ 年处，女性对数工资比同等男性低 $-0.227 - 0.0056 \times 12.5 = \mathbf{-0.297}$（精确低 \textbf{$25.7\%$}）。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}{\sffamily\bfseries\color{AcadBlue}视觉资产 5-6\enspace 两条分叉的工资线，与斜率边界演示}\par
+\vspace{2pt}
+{\footnotesize\sffamily\color{SubTextGray}（上下双联图 + 三联边界小多图（融合蓝图 F1 \& F4））}\par
+\vspace{8pt}
+\animategraphics[autoplay,loop,controls,width=0.94\linewidth]{8}{figs/anim/anim56}{1}{20}
+\par\vspace{3pt}
+{\footnotesize\sffamily\color{VibrantMagenta}$\blacktriangleright$ PDF 内嵌逐帧动画：需 Adobe Acrobat / PDF-XChange 播放，点底部控制条播放、暂停或单步步进；其他阅读器只显示首帧。}\par
+\vspace{4pt}
+\vspace{2pt}
+{\small\itshape 教学目的：把“同一横坐标上下相减得组差”、“交互斜率 $\delta_1$ 是组差函数的斜率”以及“改变 $\delta_1$ 如何制造相交”一次可视化。}\par
+\vspace{6pt}
+\par\vspace{5pt}
+{\footnotesize\color{SubTextGray}图注：主图展示同一学历下的竖向组差如何随 $e$ 缓慢扩大；小多图则展示改变交互斜率 $\delta_1$ 如同扭转剪刀角度，能使两条线从平行走向发散或相交。}
+\end{figure}
+
+
+\subsubsection{惊天反转：为什么表里 \texttt{female} 突然变得“不显著”了？}
+
+把上面式 (7.18) 和前一节没有交互项的式 (7.6) 放在一起对比，你会大吃一惊：
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{没有交互项时}：\texttt{female} 系数 $-0.297$，标准误 $0.036$，$t = \mathbf{-8.28}$（显著得不能再显著！）。
+\item \textbf{加上 \texttt{female · educ} 后}：\texttt{female} 系数变成 $-0.227$，标准误突然暴涨了将近 5 倍（从 $0.036$ 膨成 \textbf{$0.168$}），$t$ 统计量跌成 \textbf{$-1.35$}（$10\%$ 水平都不显著！），同时交互项自己也才 $t = -0.43$！
+\end{itemize}
+
+难道我们加上交互项以后，男女工资差异就神奇地消失了？\textbf{当然不是！犯这个错就是计量考试的死刑级大坑！}
+
+\textbf{真凶只有两个字：零点选在了“无人区”！}
+
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item 在包含交互项 $female \cdot educ$ 的模型里，单独的 \texttt{female} 系数 $\delta_0$，问的是一个荒唐问题：\textbf{“一个一天学都没上过（$educ = 0$）的文盲女性，和文盲男性工资差多少？”}
+\item 可是在 \texttt{WAGE1} 的 526 名美国打工人里，几乎\textbf{没有人受教育年限接近 0 年}（大家基本集中在 $8$ 到 $18$ 年，均值 $12.5$ 年）。
+\item 数据全挤在右边，你非要往左一路外推到 $educ = 0$ 去量两条线之间的高度差；稍微晃一下数据点，左端延出去的剪刀尖就会剧烈甩动，于是标准误爆膨，导致 $female$ 与 $female \cdot educ$ 高度共线。
+\end{enumerate}
+
+\subsubsection{破解魔法：把尺子从 $educ = 0$ 搬到样本中心 $educ = 12.5$！}
+
+怎么既保留斜率差异，又直接拿到样本均值 $educ = 12.5$ 处的组差和它的准确标准误？
+
+只需一行初中乘法分配律！把 $d \cdot e$ 改写为 $d \cdot (e - 12.5) + 12.5\, d$，代回方程：
+
+\[ \delta_0\, d + \delta_1\, d \cdot e = \underbrace{(\delta_0 + 12.5\,\delta_1)}_{\text{新 }d\text{ 系数 }\theta(12.5)}\, d + \delta_1\, d \cdot (e - 12.5) \]
+
+于是，我们\textbf{只把交互项那一列替换成 \texttt{female · (educ - 12.5)}}，重新跑一次回归！结果令所有人拍案叫绝（\texttt{WAGE1.DTA} 实测验证）：
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \texttt{female} 的新系数直接变成了 \textbf{$-0.296$}（$-0.227 + 12.5 \times (-0.00556)$，即 $educ=12.5$ 处的组差 $-0.297$ 附近）；
+\item \texttt{female} 的标准误瞬间从 $0.168$ \textbf{缩回 $0.0358$}！
+\item $t$ 统计量从 $-1.35$ 飙升回 \textbf{$-8.27$}（高度显著！）；
+\item \textbf{而且！} 截距 $0.389$、\texttt{educ} 斜率 $0.082$、交互斜率 $-0.0056$、残差平方和 $SSR$、拟合优度 $R^2 = 0.441$，以及\textbf{每一个样本的预测工资 $\hat y_i$，全部纹丝不动，一模一样！}
+\end{itemize}
+
+\subsubsection{为什么魔术能成功？（8 人合成数据实验，手算验明正身！）}
+
+很多同学以为“中心化是不是用了什么更高级的算法，把估计变精确了？”——\textbf{大错特错！}
+
+中心化没有创造任何新信息。因为等式 $d \cdot e = d(e-12.5) + 12.5 d$ 对数据里的每一行都成立，两个设计矩阵张成的是\textbf{完全同一块子空间地板}！
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{真相是}：在 $educ = 12.5$ 这个点，性别差距本身就一直很精确（标准误一直只有 $0.036$）！只是原来的回归表把 \texttt{female} 的席位分配给了无人区 $e=0$；中心化只是把 $e=12.5$ 这位本就极精确的选手\textbf{请到表格第一行展示出来}！
+\item 如果你懒得重跑回归，直接拿原方程的协方差矩阵去算线性组合 $\hat\delta_0 + 12.5\,\hat\delta_1$ 的标准误 $\sqrt{\widehat{\Var}(\hat\delta_0) + 12.5^2\,\widehat{\Var}(\hat\delta_1) + 2(12.5)\,\widehat{\Cov}(\hat\delta_0, \hat\delta_1)}$，算出来的数与重跑中心化回归给出的 $\mathrm{se}(\hat\theta)$ \textbf{一模一样（精确到小数点后 16 位）}！
+\end{itemize}
+
+我们可以用一套极简的 \textbf{8 行合成对照实验}（对应蓝图 F2）直接验证这件事：对 $(d, e) \in \{0,1\} \times \{10,15\}$ 的 4 种组合，各自取式 (7.18) 在 $exper=5, tenure=2$ 处的对数值，每组配一对偏差 $-0.04$ 和 $+0.04$ 共 8 行数据：
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{未中心化回归} $[1, d, e, de]$：得 $\hat\delta_0 = -0.227$（$\mathrm{se} = 0.204$），$\hat\delta_1 = -0.0056$，$df = 4$，$SSR = 0.0128$；代入协方差算 $12.5$ 年组差标准误 $= \mathbf{0.040}$。
+\item \textbf{中心化回归} $[1, d, e, d(e-12.5)]$：得 $\hat\theta(12.5) = -0.297$（$\mathrm{se} = \mathbf{0.040}$），$\hat\delta_1 = -0.0056$，$df = 4$，$SSR = 0.0128$。
+\item \textbf{逐行预测差与标准误差异}：两者相差小于 $10^{-15}$——彻底证明\textbf{中心化是纯粹的“坐标重参数化”，等价无损！}
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}{\sffamily\bfseries\color{AcadBlue}视觉资产 5-7\enspace 中心化魔法：把测量尺子从无人区 $e=0$ 滑动到数据中心 $e=12.5$}\par
+\vspace{2pt}
+{\footnotesize\sffamily\color{SubTextGray}（交互动画 / 置信带对照图（对应蓝图 F2））}\par
+\vspace{8pt}
+\animategraphics[autoplay,loop,controls,width=0.94\linewidth]{8}{figs/anim/anim57}{1}{20}
+\par\vspace{3pt}
+{\footnotesize\sffamily\color{VibrantMagenta}$\blacktriangleright$ PDF 内嵌逐帧动画：需 Adobe Acrobat / PDF-XChange 播放，点底部控制条播放、暂停或单步步进；其他阅读器只显示首帧。}\par
+\vspace{4pt}
+\vspace{2pt}
+{\small\itshape 教学目的：用“喇叭形置信区间随测量尺滑动”彻底打破“中心化提高了估计精度”的误解。}\par
+\vspace{6pt}
+\par\vspace{5pt}
+{\footnotesize\color{SubTextGray}图注：中心化并没有移动两条回归线或改变任何人的预测值；它只是把量组差的尺子从数据稀疏的 $e=0$ 无人区，滑到了置信带最细的样本中心 $e=12.5$。}
+\end{figure}
+
+
+\subsubsection{做题怎么考？三张假设卡片分清“斜率同 / 某点同 / 整条线同”}
+
+在面对含交互项的模型 $y = \beta_0 + \delta_0 d + \beta_1 e + \delta_1 (d\cdot e) + \text{控制项} + u$ 时，题目问法稍变几个字，零假设和检验工具就完全不同。把下面这张表背进肌肉里：
+
+\begingroup
+\scriptsize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.18}
+\noindent\begin{xltabular}{\linewidth}{>{\hsize=1.00\hsize\raggedright\arraybackslash}X>{\hsize=1.00\hsize\raggedright\arraybackslash}X>{\hsize=1.00\hsize\raggedright\arraybackslash}X>{\hsize=1.00\hsize\raggedright\arraybackslash}X}
+\toprule
+题目到底在问什么？ & 对应零假设 $H_0$ & 用什么工具检验？ & 在例 7.10（\texttt{WAGE1}）的实战结论 \\
+\midrule
+\endfirsthead
+\toprule
+题目到底在问什么？ & 对应零假设 $H_0$ & 用什么工具检验？ & 在例 7.10（\texttt{WAGE1}）的实战结论 \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\textbf{1. “两组的教育回报率（斜率）一样吗？”} & $H_0: \delta_1 = 0$\\ （允许截距不同！） & \textbf{单项 $t$ 检验}（看交互项） & $t = -0.43$，不拒绝——男女教育回报差不多 \\
+\textbf{2. “在受教育 $e = c$（如 $12.5$ 年）时，两组平均工资一样吗？”} & $H_0: \delta_0 + c\delta_1 = 0$\\ （单点高度相等） & \textbf{线性组合 $t$ 检验}（或中心化到 $c$ 看 $d$ 的 $t$ 值） & 在 $e=12.5$ 处，$t = -8.27$，强烈拒绝！ \\
+\textbf{3. “在所有受教育年限上，两组的回归线完全一样吗？”} & $H_0: \delta_0 = 0,\; \delta_1 = 0$\\ （\textbf{两条线完全重合}） & \textbf{联合 $F$ 检验}（$q = 2$ 个约束） & $F(2, 518) = 34.33$（$p < 10^{-14}$），彻底拒绝重合！ \\
+\end{xltabular}
+\endgroup
+
+\subsubsection{本单元（U4）四维对应小总结（打通直觉、数值、公式与操作）}
+
+\begingroup
+\scriptsize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.18}
+\noindent\begin{xltabular}{\linewidth}{>{\hsize=1.00\hsize\raggedright\arraybackslash}X>{\hsize=1.00\hsize\raggedright\arraybackslash}X>{\hsize=1.00\hsize\raggedright\arraybackslash}X>{\hsize=1.00\hsize\raggedright\arraybackslash}X}
+\toprule
+直觉或几何画面 & 8 人 / \texttt{WAGE1} 数值动作 & 背后对应的公式对象 & 软件里的实操动作 \\
+\midrule
+\endfirsthead
+\toprule
+直觉或几何画面 & 8 人 / \texttt{WAGE1} 数值动作 & 背后对应的公式对象 & 软件里的实操动作 \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+同一横坐标，沿竖线比两组高度 & $1.30914 - 1.60614 = -0.297$ & $\hat\theta(12.5) = \hat\delta_0 + 12.5\hat\delta_1$ & 复制两组输入只切换 $d$，同步更新 $de$ 后预测相减 \\
+沿同一条线向右多走几年 & $10\to 15$ 年：男 $+0.410$，女 $+0.382$ & 两组斜率 $\hat\beta_1 = 0.082$ 与 $\hat\beta_1+\hat\delta_1 = 0.0764$ & 同组内做两次预测，纵差除以横差 5 \\
+观察两线之间的竖向差距怎么变 & $(-0.311) - (-0.283) = -0.028$，除以 5 得 $-0.0056$ & $\hat\delta_1$ 就是“组差直线”自己的斜率 & 先按各 $e$ 算组差，再对两个组差算斜率 \\
+把测量尺搬到 $e=12.5$ 处 & 系数 $-0.297$ 跑进 $d$ 的位置 & $\theta(c) = \delta_0 + c\delta_1$ & 生成新列 $d(e-c)$ 替换 $de$ 重拟合，核对 $SSR$ 不变 \\
+性别与婚姻的“非加性扭曲” & 女性婚差 $-0.088$ 减 男性婚差 $+0.213 = -0.301$ & $(\mu_{11}-\mu_{10}) - (\mu_{01}-\mu_{00}) = \hat b_{dm}$ & 画 2×2 四格表，先算两行各自差值再相减 \\
+\end{xltabular}
+\endgroup
+
+\clearpage
+\section{第五单元（U5）：终极比对——两组数据能共用同一张回归方程吗？}
+
+在第四单元，我们只给“教育年限”这一个变量加了交互项。
+
+可是在做实证研究时，一个更痛快的问题常常冒出来：\textbf{“我手里有男、女两组样本（或者东部、西部两个地区），他们背后的运行机制到底是不是同一套？能不能共用同一张回归方程（包括截距和所有斜率全部相等）？”}
+
+要回答这个问题，就请出本讲最经典的综合检验——\textbf{完全交互联合 $F$ 检验}与\textbf{邹至庄检验（Chow Test）}！
+
+\subsection{完整交互模型实战：男女大学运动员的 GPA 规律一样吗？（\texttt{GPA3.DTA}）}
+
+研究者想用大学入学 SAT 分数（\texttt{sat}）、高中年级排名百分位（\texttt{hsperc}，越小代表排名越靠前）和大学累计总学时（\texttt{tothrs}）去解释累计 GPA（\texttt{cumgpa}）。
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{受约束模型（假定男女完全共用同一个回归方程，式 7.19）}：
+\begin{equation}
+cumgpa = \beta_0 + \beta_1\, sat + \beta_2\, hsperc + \beta_3\, tothrs + u
+\tag{7.19}
+\end{equation}
+只用这 3 个解释变量混合回归（$n = 366$），得到受约束残差平方和 $SSR_r = 85.515$，拟合优度 $R_r^2 = 0.352$。
+\item \textbf{不受约束模型（允许女性和男性拥有完全不同的截距和全套斜率，式 7.20）}：
+只要给截距和\textbf{每一个}解释变量都挂上 \texttt{female} 开关！
+\begin{equation}
+\begin{gathered}
+cumgpa = \beta_0 + \delta_0\, female + \beta_1\, sat + \delta_1\, female \cdot sat + \beta_2\, hsperc \\ {}+ \delta_2\, female \cdot hsperc + \beta_3\, tothrs + \delta_3\, female \cdot tothrs + u
+\end{gathered}
+\tag{7.20}
+\end{equation}
+\item \textbf{原假设与备择假设（注意补齐完整备择！）}：
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 原假设 $H_0$：\textbf{男女两组截距和所有斜率完全相同}（共 $q = 4$ 个约束）：
+\[ H_0: \delta_0 = 0,\quad \delta_1 = 0,\quad \delta_2 = 0,\quad \delta_3 = 0 \]
+\item 备择假设 $H_1$：\textbf{$\delta_0, \delta_1, \delta_2, \delta_3$ 中至少有一个不为零}。（\emph{纠偏提醒：原课件 L270 只说“有一个或多个斜率不同”，其实就算斜率全相等、只有截距 $\delta_0 \neq 0$ 不同，同样属于两个总体回归函数不同！}）
+\end{itemize}
+
+\end{itemize}
+
+估计完整模型（7.20），得到式（7.22）：
+
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.18}
+\noindent\begin{xltabular}{\linewidth}{>{\hsize=1.00\hsize\raggedright\arraybackslash}Xrr>{\hsize=1.00\hsize\raggedright\arraybackslash}X}
+\toprule
+变量 & 估计系数 & 报告标准误 & 含义直译 \\
+\midrule
+\endfirsthead
+\toprule
+变量 & 估计系数 & 报告标准误 & 含义直译 \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+截距项（男性基线） & $1.48$ & $0.21$ & 男性在控制项全 0 处的起点 \\
+\texttt{female}（$\hat\delta_0$） & $-0.353$ & $0.411$ & ⚠️ 控制项全取 0 时的虚空差距（$t = -0.86$） \\
+\texttt{sat} & $0.0011$ & $0.0002$ & 男性 SAT 每高 100 分，GPA 高 $0.11$ \\
+\texttt{female · sat}（$\hat\delta_1$） & $+0.00075$ & $0.00039$ & 女性 SAT 斜率比男性高 $0.00075$（$t \approx 1.95$） \\
+\texttt{hsperc} & $-0.0085$ & $0.0014$ & 男性高中排名每靠后 1 个百分点，GPA 降 $0.0085$ \\
+\texttt{female · hsperc}（$\hat\delta_2$） & $-0.00055$ & $0.00316$ & 高中排名的性别斜率差 \\
+\texttt{tothrs} & $+0.0023$ & $0.0009$ & 男性总学时的斜率 \\
+\texttt{female · tothrs}（$\hat\delta_3$） & $-0.00012$ & $0.00163$ & 总学时的性别斜率差 \\
+\end{xltabular}
+\endgroup
+
+\begin{equation}
+n = 366,\quad R_{ur}^2 = 0.406,\quad \bar R_{ur}^2 = 0.394
+\tag{7.22}
+\end{equation}
+
+\subsubsection{【重点勘误 1】数清自由度！别把 366 直接当分母！}
+
+原课件 L293 写分母自由度是 $366$，这是\textbf{粗心把样本总量 $n$ 当成了残差自由度}！
+
+在不受约束大模型 (7.22) 里，一共估计了 $1$ 个截距 $+ 1$ 个 \texttt{female} $+ 3$ 个原变量 $+ 3$ 个交互项 $= \mathbf{8}$ 个系数（即 $k_{ur} = 7$ 个自变量）。因此，残差自由度是：
+
+\[ df_{ur} = n - k_{ur} - 1 = 366 - 7 - 1 = \mathbf{358} \]
+
+代入正确的 $R^2$ 版 $F$ 统计量公式（约束个数 $q = 4$）：
+
+\[ F = \frac{(R_{ur}^2 - R_r^2) / q}{(1 - R_{ur}^2) / (n - k_{ur} - 1)} = \frac{(0.406 - 0.352) / 4}{(1 - 0.406) / 358} = \frac{0.0135}{0.0016592} \approx \mathbf{8.14} \]
+
+对照 $F(4, 358)$ 分布，$1\%$ 临界值仅约 $3.37$，$F \approx 8.14$ 对应的 $p$ 值小于 $0.000003$！
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{绝佳考点}：你看，式 (7.22) 里的 4 个带 \texttt{female} 的单项在 $5\%$ 水平下\textbf{没有一个单独显著}（最大也就 \texttt{female·sat} 的 $t \approx 1.95$），但把它们打包做联合 $F$ 检验却炸出了 $F = 8.14$ 的极度显著结果！原因就在 \texttt{female} 与三个交互项高度共线，拆开看谁都发抖，合起来却能明显提升拟合优度。
+\end{itemize}
+
+\subsubsection{【重点勘误 2】计算具体差异时，千万别算反了正负号！}
+
+怎么解释男女运动员在真实水平下的 GPA 差距？同样不能只看 \texttt{female} 的系数 \texttt{-0.353}（因为没人考 \texttt{sat=0, hsperc=0, tothrs=0}）。
+
+现在代入一个正常选手的成绩：$sat = 1100$、$hsperc = 10$（高中前 $10\%$）、$tothrs = 50$ 学时，女性运动员减男性运动员的拟合 GPA 差为：
+
+\[
+\begin{gathered}
+\widehat{\Delta cumgpa} = -0.353 + 0.00075 \times 1100 - 0.00055 \times 10 - 0.00012 \times 50 \\ = -0.353 + 0.825 - 0.0055 - 0.0060 = \mathbf{+0.4605} \approx \mathbf{+0.46}
+\end{gathered}
+\]
+
+\textbf{看清楚！是正的 \texttt{+0.46} 分！}（\emph{严重纠偏：原课件 L301 错算成了负号 \texttt{-0.46}！}）
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 为什么会变成正的？因为虽然 $sat = 0$ 处女运动员起步低 $0.353$，但 SAT 交互项 $+0.00075$ 让女生的斜率更陡，到 $sat = 1100$ 时多涨了 $+0.825$ 分，早就大幅反超男运动员了！预测显示同等中等偏上条件下的女运动员，GPA 比男运动员高出近半个绩点。
+\end{itemize}
+
+\subsection{邹至庄检验（Chow Test）：分家各自跑回归，为什么完全等价？}
+
+当模型有 $k$ 个解释变量（比如 $k=15$）时，要手写 $15$ 个交互项太麻烦了。有没有更省事的等价算法？
+
+\textbf{著名计量经济学家邹至庄（Gregory Chow）指出了一个绝妙的捷径：}
+
+在含交互项的完全大模型里，其实就是在允许“第 1 组（$n_1$ 人）拥有自己的一套参数 $(\beta_{1,0}, \dots, \beta_{1,k})$”的同时，允许“第 2 组（$n_2$ 人）拥有彻底独立的一套参数 $(\beta_{2,0}, \dots, \beta_{2,k})$”！这两组参数之间没有任何共同羁绊。
+
+因此，\textbf{跑一个完整交互大回归的最小残差平方和 $SSR_{ur}$，必然精确等于“把两组样本彻底分家、各自单独跑一次 OLS 回归”得到的残差平方和之和：}
+
+\[ SSR_{ur} = SSR_1 + SSR_2 \]
+
+（总自由度也恰好吻合：$df_1 + df_2 = [n_1 - (k+1)] + [n_2 - (k+1)] = n - 2(k+1)$！）
+
+把 $SSR_{ur} = SSR_1 + SSR_2$ 塞进万能 $F$ 检验公式，就诞生了大名鼎鼎的\textbf{邹至庄统计量（Chow Statistic）}：
+
+\[ F_{\text{Chow}} = \frac{\bigl[SSR_P - (SSR_1 + SSR_2)\bigr] / (k + 1)}{(SSR_1 + SSR_2) / (n_1 + n_2 - 2k - 2)} \]
+
+其中，$SSR_P$ 是把两组混合在一起（Pool）只跑 1 个回归得到的受约束残差平方和；分子约束个数 $q = k + 1$（代表 $1$ 个截距差和 $k$ 个斜率差全部锁死相等）。
+
+\subsubsection{拿 \texttt{GPA3} 亲手验算一次 Chow 统计量！}
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 把 $366$ 人合并跑 1 个回归：$SSR_P = 85.515$；
+\item 只拿 $90$ 名女运动员单独跑回归：$SSR_1 = 19.603$；
+\item 只拿 $276$ 名男运动员单独跑回归：$SSR_2 = 58.752$；
+\item 不受约束总额：$SSR_1 + SSR_2 = 19.603 + 58.752 = 78.355$（与上面完全交互大模型的 $SSR_{ur} = 78.355$ 严丝合缝！）。
+\item 代入 Chow 公式（$k = 3$，故 $k+1 = 4$，分母自由度 $366 - 8 = 358$）：
+\[ F_{\text{Chow}} = \frac{(85.515 - 78.355) / 4}{78.355 / 358} = \frac{1.790}{0.21887} \approx \mathbf{8.18} \]
+跟刚才用 $R^2$ 算出的 $8.14$ 只差一点点四舍五入尾数，结论完全一致！
+\end{itemize}
+
+\subsubsection{邹检验的三条“考场必背红线”}
+
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \textbf{分样本跑回归时，绝对不能用 $R^2$ 版公式！}
+只有跑“合并的完全交互大回归”时，受约束与不受约束模型才面对同一个总 $SST$，才能用 $R^2$ 版公式；如果是分两组各跑各的，两组有各自不同的均值和总平方和，\textbf{只能老老实实用 $SSR$ 版 Chow 公式}！
+\item \textbf{经典 Chow 检验“一刀切”太死板：只想允许截距不同、只检验斜率相不相同怎么办？}
+很多时候，我们愿意承认男女整体起跑线（截距）可能不同，只关心“各因素的边际斜率相不相同”。这时有两种等价做法：
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{做法一}：用完全交互大模型，只检验那 $k$ 个交互项同时为零：$H_0: \delta_1 = \dots = \delta_k = 0$（约束个数降为 $q = k$）；
+\item \textbf{做法二}：继续沿用 $SSR_1 + SSR_2$，但把分子的 $SSR_P$ 换成“允许加入 \texttt{female} 截距开关、但不加交互项”的受约束混合回归的残差平方和，并把分母里的 $(k+1)$ 改成 $k$！
+\end{itemize}
+
+\end{enumerate}
+
+\emph{(有趣的发现：在 \texttt{GPA3} 数据上，只检验这 3 个斜率差，得出 $p = 0.205$，居然}\emph{不拒绝}\emph{！说明男女运动员其实共用相同的 SAT、排名、学时斜率，真正拉开差距的其实是允许不同截距后女性整体高出的 $+0.310$ 分！)}
+
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \textbf{同方差大前提（与异方差稳健修正）}：
+经典的 $SSR$ 版 Chow 检验要求在原假设下，两组的误差方差必须相等（$\sigma_1^2 = \sigma_2^2$），且还需各自样本量充足（每组设计矩阵满秩）、残差自由度为正；若精确用经典 $F$ 分布还依赖正态性（大样本下无需正态但仍需同方差）。一旦怀疑两组方差不同（存在异方差），\textbf{请放弃直接减 $SSR$ 的 Chow 检验，改用完全交互大模型配合异方差稳健联合检验（第 8 章内容）}。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}{\sffamily\bfseries\color{AcadBlue}视觉资产 5-8\enspace 邹至庄检验的几何真相：合挤一张公共平面，要多付多少残差代价？}\par
+\vspace{2pt}
+{\footnotesize\sffamily\color{SubTextGray}（几何分屏对照图）}\par
+\vspace{8pt}
+\includegraphics[width=\linewidth]{figs/5-8.pdf}
+\vspace{2pt}
+{\small\itshape 教学目的：用“1 张公共平面 vs 2 张定制平面”直观解释分子 $SSR_P - (SSR_1 + SSR_2)$ 的几何含义，并顺带展示“只允许截距平行的折中方案”。}\par
+\vspace{6pt}
+\par\vspace{5pt}
+{\footnotesize\color{SubTextGray}图注：Chow 检验衡量的是强迫两组人共用同一张回归曲面所多付出的平方误差代价；若怀疑两组存在异方差，应改用完全交互回归配合稳健联合检验。}
+\end{figure}
+
+
+\clearpage
+\section{第六单元（U6）：轮到 $y$ 变成 \texttt{0/1} 了——线性概率模型（LPM）}
+
+前面五个单元，我们把 \texttt{0/1} 开关全部装在了\textbf{等号右边}（解释变量 $x$）。
+
+现在换个方向：如果我们想研究的\textbf{结果 $y$ 本身就是一个二值事件}，比如：
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 一位成年人\textbf{是否完成高中教育}（是 $=1$，否 $=0$）；
+\item 一位已婚女性今年\textbf{是否出去工作}（是 $=1$，否 $=0$）；
+\item 一位贷款申请人\textbf{是否获批房贷}（批 $=1$，拒 $=0$）。
+\end{itemize}
+
+把这只只取 \texttt{0} 或 \texttt{1} 的二值因变量放进熟悉的线性回归方程里会发生什么？
+
+\[ y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \cdots + \beta_k x_k + u \]
+
+\subsection{为什么条件期望直接变成了“成功概率”？}
+
+看清楚了！此时 $y$ 根本不可能每次平滑地增加 $0.038$——它要么是 $0$，要么是 $1$！那斜率 $\beta_j$ 到底是什么意思？
+
+只要老老实实满足零条件均值假定 \textbf{MLR.4}（$\E(u \mid x_1, \dots, x_k) = 0$），我们对模型两边同时取给定所有 $x$ 的条件期望：
+
+\[ \E(y \mid x) = \beta_0 + \beta_1 x_1 + \cdots + \beta_k x_k \]
+
+接下来请出概率论里的一句神仙恒等式：\textbf{对于只取 $0$ 和 $1$ 的伯努利随机变量 $y$，它的平均值（期望）永远精确等于“它取 $1$（成功）的概率”！}
+
+\[ \E(y \mid x) = 1 \cdot \Prob(y = 1 \mid x) + 0 \cdot \Prob(y = 0 \mid x) = \Prob(y = 1 \mid x) \]
+
+两式往一起一扣，核心公式诞生了：
+
+\[ \Prob(y = 1 \mid x) = \beta_0 + \beta_1 x_1 + \cdots + \beta_k x_k \]
+
+这个 $\Prob(y=1\mid x)$ 叫\textbf{响应概率（Response Probability）}，简记为 $p(x)$。因为我们把概率写成了 $x_j$ 的线性函数，所以用 OLS 去跑这种 $0/1$ 因变量回归，就叫\textbf{线性概率模型（Linear Probability Model, LPM）}！
+
+\subsubsection{【做题铁律】系数读法从“数量/百分比”变成“百分点”！}
+
+在 LPM 里，$\beta_j$ 度量的是：保持其他解释变量不变时，$x_j$ 每增加 1 单位，\textbf{事件 $y=1$ 发生的概率变化了多少}：
+
+\[ \Delta \Prob(y = 1 \mid x) = \beta_j \Delta x_j \]
+
+注意用词精度：\textbf{一定要读作变化了多少“概率点”或“百分点”，千万不要和 $\log(y)$ 模型里的“百分比”混为一谈！}（比如概率从 $0.40$ 升到 $0.45$，是上升了 $0.05$，即 \textbf{$5$ 个百分点}，而不是“相对增加了 $5\%$”！）
+
+\subsection{经典实例精读：已婚女性劳动参与概率（\texttt{MROZ.DTA}，$n = 753$）}
+
+我们用 \texttt{inlf} 表示已婚女性是否在劳动力市场工作（工作 $=1$，没工作 $=0$），跑一次 OLS（式 7.29）：
+
+\begin{equation}
+\begin{gathered}
+\widehat{inlf} = 0.586 - 0.0034\, nwifeinc + 0.038\, educ + 0.039\, exper - 0.00060\, exper^2 \\ \qquad - 0.016\, age - 0.262\, kidslt6 + 0.013\, kidsge6 \\ n = 753,\quad R^2 = 0.264
+\end{gathered}
+\tag{7.29}
+\end{equation}
+
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.18}
+\noindent\begin{xltabular}{\linewidth}{l>{\hsize=0.92\hsize\raggedright\arraybackslash}Xrr>{\hsize=1.08\hsize\raggedright\arraybackslash}X}
+\toprule
+变量 & 真实含义与\textbf{计量单位} & 估计系数 & 真实标准误 & 一句话读懂它 \\
+\midrule
+\endfirsthead
+\toprule
+变量 & 真实含义与\textbf{计量单位} & 估计系数 & 真实标准误 & 一句话读懂它 \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+截距项 & 基准常数 & $0.586$ & $0.154$ & 全部解释变量为 0 时的数学起点 \\
+\texttt{nwifeinc} & 家庭其他收入（\textbf{千美元}） & \textbf{$-0.0034$} & $0.0014$ & 家庭其他收入多 $10$（即 \textbf{1 万美元}），参与概率降 \textbf{$3.4$ 个百分点} \\
+\texttt{educ} & 受教育年数（年） & \textbf{$+0.038$} & $0.007$ & 多读 1 年书，工作概率升 \textbf{$3.8$ 个百分点}（多读 10 年升 $38$ 个百分点） \\
+\texttt{exper} & 过去工作经验（年） & $+0.039$ & $0.006$ & 经历的边际正向作用（随工龄递减，拐点约 $32.5$ 年） \\
+\texttt{exper²} & 工作经验平方 & $-0.00060$ & $0.00018$ & 捕捉经验的边际报酬递减 \\
+\texttt{age} & 年龄（岁） & $-0.016$ & $0.002$ & 每大 1 岁，工作概率降 $1.6$ 个百分点 \\
+\texttt{kidslt6} & 6 岁以下幼儿数量 & \textbf{$-0.262$} & $0.034$ & 多 1 个学龄前幼儿，参与概率暴跌 \textbf{$26.2$ 个百分点}！ \\
+\texttt{kidsge6} & 6–18 岁孩子数量 & $+0.013$ & $0.013$ & 孩子上小学后不再显著拖累工作概率（$t=1.00$） \\
+\end{xltabular}
+\endgroup
+
+\emph{(注：原课件 L350/L352 在转录时将 \texttt{nwifeinc} 系数误印作 \texttt{-0.034}、部分标准误也略有漏位，这里已据教材原式、Stata \texttt{MROZ.DTA} 数据及下方课件配图 7.3 的截距 \texttt{-0.146} 共同核准恢复。)}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{figs/fig7_3_lpm_participation.png}
+\par\vspace{5pt}
+{\footnotesize\color{SubTextGray}劳动参与概率与受教育年限的线性关系（其他解释变量固定）}
+\end{figure}
+
+\subsubsection{对照图 7.3 亲手做一次预测验算！}
+
+按照教材示例，我们把一位 30 岁、刚生了 1 个小宝宝的女性其他特征固定为：$nwifeinc = 50$（即 5 万美元）、$exper = 5$、$age = 30$、$kidslt6 = 1$、$kidsge6 = 0$。把这些数全部代进式 (7.29)：
+
+\[
+\begin{gathered}
+\widehat{inlf} = 0.586 - 0.0034(50) + 0.038\, educ + 0.039(5) - 0.00060(25) \\ {}- 0.016(30) - 0.262(1) + 0.013(0) \\ = 0.586 - 0.170 + 0.195 - 0.015 - 0.480 - 0.262 + 0 + 0.038\, educ \\ = \mathbf{-0.146} + 0.038\, educ
+\end{gathered}
+\]
+
+看一眼图 7.3 上的刻度，分毫不差！
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 纵轴截距正是 \textbf{\texttt{-.146}}！
+\item 当 $\widehat{inlf} = 0$ 时，算出穿过横轴的点是 $educ = 0.146 / 0.038 \approx \mathbf{3.84}$ 年！
+\item 当 $educ = 17$ 年（硕士水平）时，预测工作概率是 $-0.146 + 0.038 \times 17 = \mathbf{0.500}$（即 $50\%$）！
+\end{itemize}
+
+\subsubsection{怎么用预测概率来“猜 0 还是 1”？}
+
+如果我想拿这个模型去预测每位女性到底会不会出去工作，常用一条简单规则：\textbf{以 $0.5$ 为分界线}——若拟合概率 $\hat y_i \ge 0.5$，就预测 $\tilde y_i = 1$；若 $\hat y_i < 0.5$，就预测 $\tilde y_i = 0$。最后统计全样本猜对的比例，就叫作\textbf{正确预测百分比（Percent Correctly Predicted）}（在这个 \texttt{MROZ} 样本里整体猜对了约 \textbf{$73.4\%$}）。
+
+\subsection{线性概率模型（LPM）的三大先天缺点（简答必考！）}
+
+LPM 跑起来超级快、系数也好懂，但它有三个逃不掉的物理缺陷：
+
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \textbf{缺点一：预测概率会“越界撞墙”（出现 $<0$ 或 $>1$ 的荒谬概率）}
+概率天然被关在 $[0, 1]$ 之间，但直线没有边界，向两头无限延伸！
+就在上面图 7.3 里，只要受教育年限不到 $3.84$ 年（比如 $educ = 2$），预测概率就是负数（$-0.070$）！在真实 \texttt{MROZ} 753 位女性里，直接代回方程就有 \textbf{$16$ 人预测概率小于 $0$，$17$ 人预测概率大于 $1$}！
+\emph{安慰剂}：这些出界值通常只出现在自变量取极端值时（比如 753 名女性里没人教育低于 5 年）。只要我们在样本均值附近的中等取值范围内使用 LPM，它的表现往往相当可靠。
+\item \textbf{缺点二：斜率死板（边际效应不能弯）}
+按式 (7.29)，每多生 1 个幼儿，工作概率永远下降 $26.2$ 个百分点——可现实中，从 $0$ 个孩子变 $1$ 个影响巨大，从 $3$ 个变 $4$ 个还怎么降？照这个直线，生 $4$ 个幼儿概率直接狂掉 $4 \times 0.262 = 1.048$（超过 $100\%$，显然荒唐！）。要让概率曲线在接近 $0$ 和 $1$ 时优雅地变平缓（S 型曲线），就要靠高阶计量里的 \textbf{Logit / Probit 模型}（教材第 17 章）。
+\item \textbf{缺点三：天生带有异方差性！（必然违背 MLR.5！）}
+这是考场最爱考的证明小推论。当 $y$ 只取 $0$ 和 $1$ 时，有一个奇特的性质：\textbf{$y^2 = y$ 永远成立}（因为 $0^2 = 0$，$1^2 = 1$）！
+因此，给定 $x$ 时 $y$ 的条件方差等于：
+\[ \Var(y \mid x) = \E(y^2 \mid x) - \bigl[\E(y \mid x)\bigr]^2 = p(x) - [p(x)]^2 = p(x)\,\bigl[1 - p(x)\bigr] \]
+其中 $p(x) = \beta_0 + \beta_1 x_1 + \cdots + \beta_k x_k$。
+\textbf{看清楚这条式子的震撼含义}：只要你的模型有点用（$p(x)$ 随着某个自变量 $x_j$ 发生变化），$p(x)[1-p(x)]$ 就\textbf{一定也在跟着 $x$ 变化}！也就是说：\textbf{LPM 几乎必然存在异方差性，天然违背高斯—马尔科夫同方差假定 MLR.5！}
+\emph{(边界小例外：只有当所有斜率都等于 $0$，或者极其巧合地概率只在 $0.2$ 和 $0.8$ 之间对称跳动导致 $p(1-p)$ 碰巧都等于 $0.16$ 时，方差才恰好相等。)}
+\textbf{【考场定心丸：异方差会毁掉一切吗？】}
+记住第 3 讲黄金结论：
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{OLS 系数依然是无偏的、一致的！}（因为无偏性只靠 MLR.1–4，不靠同方差！）
+\item \textbf{真正出事的是常规标准误、$t$ 统计量和 $F$ 统计量！} 它们不再准确，不能直接拿常规标准误放心做推断，而必须改用\textbf{异方差稳健标准误}（第 8 章会教你一键修正！）。
+\end{itemize}
+
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}{\sffamily\bfseries\color{AcadBlue}视觉资产 5-9\enspace LPM 的几何宿命：两条铁轨、撞墙越界与“中间胖两头瘪”的方差包络}\par
+\vspace{2pt}
+{\footnotesize\sffamily\color{SubTextGray}（双面板机理剖析图 + 动画）}\par
+\vspace{8pt}
+\animategraphics[autoplay,loop,controls,width=0.94\linewidth]{8}{figs/anim/anim59}{1}{20}
+\par\vspace{3pt}
+{\footnotesize\sffamily\color{VibrantMagenta}$\blacktriangleright$ PDF 内嵌逐帧动画：需 Adobe Acrobat / PDF-XChange 播放，点底部控制条播放、暂停或单步步进；其他阅读器只显示首帧。}\par
+\vspace{4pt}
+\vspace{2pt}
+{\small\itshape 教学目的：让读者在 5 秒内同时看懂 LPM 的三个缺点——为什么会预测出负概率/超 1 概率，以及为什么一定存在异方差。}\par
+\vspace{6pt}
+\par\vspace{5pt}
+{\footnotesize\color{SubTextGray}图注：LPM 用一根无穷延伸的直线去拟合被锁在 $0$ 和 $1$ 两条铁轨上的数据：超出中间区段便会越界，而伯努利方差 $p(1-p)$ 的抛物线形状决定了它天然带有异方差。}
+\end{figure}
+
+
+\clearpage
+\section{第七单元（U7）：政策评估与因果陷阱——实验组领先，真是政策功劳吗？}
+
+把虚拟变量放在模型里，经济学最激动人心的用途就是\textbf{政策分析与项目评价}：
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 给企业发培训补贴（$grant=1$），生产率真提高了吗？
+\item 银行批贷时，少数族裔（$nonwhite=1$）真遭到歧视了吗？
+\item 大学生入党（$Party=1$），就业优势真的是“政治身份本身”带来的吗？
+\end{itemize}
+
+但社会科学不是物理实验室——\textbf{对照组（$d=0$）和处理组（$d=1$）很少是靠扔硬币随机分配的。} 一旦没随机分配，虚拟变量就会撞上全计量经济学最凶猛的拦路虎：\textbf{内生性与自选择偏误！}
+
+\subsection{回到废品率案例：为什么补贴企业看起来“没啥用”？（式 7.33）}
+
+前面例 7.3 我们看到拿了补贴的企业确实多培训了 $26.25$ 小时。那工人干活水平提高、废品率（\texttt{scrap}）降下来了吗？看 1988 年 50 家制造企业的横截面回归（\texttt{JTRAIN.DTA}，式 7.33）：
+
+\begin{equation}
+\begin{gathered}
+\widehat{\log(scrap)} = 4.99 - 0.052\, grant - 0.455\,\log(sales) + 0.639\,\log(employ) \\ n = 50,\quad R^2 = 0.072
+\end{gathered}
+\tag{7.33}
+\end{equation}
+
+\begingroup
+\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.18}
+\noindent\begin{xltabular}{\linewidth}{lrrr>{\hsize=1.00\hsize\raggedright\arraybackslash}X}
+\toprule
+变量 & 估计系数 & 真实标准误 & $t$ 统计量 & 含义 \\
+\midrule
+\endfirsthead
+\toprule
+变量 & 估计系数 & 真实标准误 & $t$ 统计量 & 含义 \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+截距项 & $4.99$ & $4.66^*$ & $1.07$ & 数学截距 \\
+\texttt{grant} & \textbf{$-0.052$} & $0.431$ & \textbf{$-0.12$} & 拿到津贴的企业废品率只低约 $5.2\%$，\textbf{极其不显著！} \\
+\texttt{log(sales)} & $-0.455$ & $0.373$ & $-1.22$ & 销售额控制项 \\
+\texttt{log(employ)} & $0.639$ & $0.365$ & $1.75$ & 员工人数控制项 \\
+\end{xltabular}
+\endgroup
+
+\emph{(注：原课件 L385 将截距标准误误印为 \texttt{(0.466)}，核对教材第 4/6 版及原始数据集应为 \texttt{(4.66)}。)}
+
+\textbf{怎么回事？培训了那么多小时，废品率却只降了微不足道的 $5.2\%$（统计上完全不显著）？}
+
+想一下现实里这笔补贴是怎么发的：\textbf{先到先得！}
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 谁最缺钱、最急着大清早排队抢申请培训补贴？很可能是那些\textbf{本来工人素质较差、车间废品率居高不下、经营出了困境的企业}！
+\item 虽然我们控制了公司规模（\texttt{sales} 和 \texttt{employ}），但“工人原本的平均能力、老员工比例、车间管理水平”却看不见，全都躲在误差项 $u$ 里！
+\item 结果就是：\texttt{grant = 1} 的企业本身底子偏弱（$u$ 带着高废品倾向），即使培训真的拉低了废品率，也刚巧跟原本落后的底子互相抵消了——让你误以为培训没效果！（等到教材第 9 章加入前一年 1987 年的数据作自身对比后，结论会彻底反转！）
+\end{itemize}
+
+\subsection{自选择偏误（Self-Selection Bias）的极简数学解剖}
+
+在很多项目评价中，个人或企业\textbf{自己决定}要不要参加项目（比如去不去上职业培训班、参不参加政府就业项目、考不考辅导班），这叫\textbf{自选择（Self-selection）}。
+
+看一个最简单的模型：
+
+\[ y_i = \beta_0 + \beta_1\, partic_i + u_i \]
+
+其中 $partic_i = 1$ 表示参加了项目，$partic_i = 0$ 表示没参加；假设 $\beta_1$ 是项目带给个体的真实因果效应。
+
+现在我们不加控制、直接用参加者的平均结果减去未参加者的平均结果：
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 参加者均值：$\E(y \mid partic = 1) = \beta_0 + \beta_1 + \E(u \mid partic = 1)$
+\item 未参加者均值：$\E(y \mid partic = 0) = \beta_0 + \E(u \mid partic = 0)$
+\end{itemize}
+
+两式一相减，立刻得到全社会科学最核心的\textbf{因果分解公式}：
+
+\[ \E(y \mid partic = 1) - \E(y \mid partic = 0) = \underbrace{\beta_1}_{\text{真正的因果净效应}} + \underbrace{\bigl[\E(u \mid partic = 1) - \E(u \mid partic = 0)\bigr]}_{\text{自选择偏误（两组原本底子就不一样）}} \]
+
+\textbf{一眼看透}：
+
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item 只要参加组和未参加组在看不见的误差项 $u$ 上\textbf{起点不同}（即 $\E(u \mid partic = 1) \neq \E(u \mid partic = 0)$），那么 \texttt{partic} 就跟 $u$ 相关——解释变量存在\textbf{内生性}！
+\item 这时跑简单 OLS 算出来的 $\hat\beta_1$，混入了第二项“底子差”，\textbf{不再是真实因果效应，而是有偏的！}
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 如果原本\textbf{能力更弱}的人去参加培训（$\E(u \mid partic=1) < \E(u \mid partic=0)$），简单对比就会\textbf{向下低估}培训的作用（甚至算出负数，冤枉好项目！）；
+\item 反之，如果原本\textbf{能力更强、更有野心}的人主动去报班（$\E(u \mid partic=1) > \E(u \mid partic=0)$），简单对比就会\textbf{向上高估}培训的作用（把学员本来的优秀功劳全算在培训班头上！）。
+\end{itemize}
+
+\end{enumerate}
+
+\subsubsection{怎么破局？两把钥匙：随机实验 vs 控制可观测因素}
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{钥匙一：随机对照试验（RCT）} —— 如果由抽签（硬币）随机决定谁进 $partic=1$、谁进 $partic=0$，抽签结果与个人能力、家庭背景完全独立，于是 $\E(u \mid partic=1) = \E(u \mid partic=0) = 0$，选择偏误项\textbf{当场归零}，简单回归直接就是无偏的因果效应！
+\item \textbf{钥匙二：多元回归控制混淆变量} —— 抽不了签时，尽量把同时影响“是否参与 $partic$”和“结果 $y$”的观察变量 $X$ 全放进方程！只要给定这些控制变量 $X$ 之后，剩余误差的条件均值在两组间相等（$\E(u \mid partic=1, X) = \E(u \mid partic=0, X)$，即满足条件零均值与两组可比性重叠），$\beta_1$ 就能恢复因果解释！
+\end{itemize}
+
+\subsection{两个深度思辨应用：贷款歧视 \& 党员身份与大学生就业}
+
+\subsubsection{应用 1：检验抵押贷款许可中的种族歧视}
+
+\[ approved = \beta_0 + \beta_1\, nonwhite + \beta_2\, income + \beta_3\, wealth + \beta_4\, creditrate + \text{其他因素} \]
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 种族虽然出生时就确定了，好像是“外生的”；但由于历史社会原因，不同族裔在收入、财富积累、信用评级上存在系统差异。
+\item \textbf{如果不控制}收入、财富和信用等级，那么就算银行完全按财务指标客观审批、没有任何种族偏见，也会出现非白人批准率更低的结果。
+\item \textbf{只有控制了}决定还款能力的财务与信用因素后，依然得出 $\hat\beta_1 < 0$ 且统计显著（含义：在收入、财富、信用完全相同的条件下，少数族裔获批概率仍低 $|\hat\beta_1|$ 个百分点），才能构成审批环节存在歧视的强力证据。
+\end{itemize}
+
+\subsubsection{应用 2：课堂讨论——政治面貌是否影响大学生就业？}
+
+\[ y_i = \beta_0 + \beta_1\, Party_i + \beta_2\, GPA_i + \beta_3\, Cadre_i + u_i \]
+
+\emph{(其中 $y_i$ 可表示起薪或找到好工作的概率，$Party_i$ 为是否中共党员，$GPA_i$ 为绩点，$Cadre_i$ 为是否担任学生干部。)}
+
+用刚刚的因果分解公式剖析这个问题，答案清澈见底：
+
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \textbf{如果只跑 $y_i$ 对 $Party_i$ 的简单回归}：算出来的差距极大概率\textbf{向上高估}了“党员身份本身的直接效应”。因为入党本身通常有严格选拔门槛——学业成绩更优秀（\texttt{GPA} 高）、综合组织能力更强（\texttt{Cadre=1}）、更积极进取的同学更容易入党。此时分不清雇主究竟看重的是\textbf{党员身份本身}（比如特定单位硬性要求、信号筛选），还是看重\textbf{党员群体背后藏着的优秀素质}。
+\item \textbf{加入 \texttt{GPA} 和 \texttt{Cadre} 之后}：把“学习成绩”和“学生干部经历”这两大能观测到的能力信号从误差项 $u_i$ 里请出来控制住，就在很大程度上缓解了自选择偏误！此时剩下的 $\hat\beta_1$，才更接近“在同样绩点、同样干部经历下，党员身份自身带来的净优势”。
+\item \textbf{还要留一份清醒}：面试表现、性格沟通力、个人抱负、家庭资源依然留在 $u_i$ 里；如果这些未观测特质仍与入党正相关，$\hat\beta_1$ 就仍带有剩余偏误，汇报时应严谨定位为“控制学业与干部经历后的条件相关差异”。
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}{\sffamily\bfseries\color{AcadBlue}视觉资产 5-10\enspace 为什么“看见的差距”不等于“政策因果效应”？}\par
+\vspace{2pt}
+{\footnotesize\sffamily\color{SubTextGray}（因果路径图（DAG）+ 柱状分解图）}\par
+\vspace{8pt}
+\includegraphics[width=\linewidth]{figs/5-10.pdf}
+\vspace{2pt}
+{\small\itshape 教学目的：用最直观的“后门岔路图”和“双色积木拆解图”，彻底打通自选择内生性与控制变量的作用。}\par
+\vspace{6pt}
+\par\vspace{5pt}
+{\footnotesize\color{SubTextGray}图注：观察到的组间均值差 $=$ 真实因果效应 $\beta_1$ $+$ 两组本来就不同的选择偏误；随机分配或充分控制混淆因素，本质都是为了把后面那块选择偏误抹成零。}
+\end{figure}
+
+
+\clearpage
+\section{第八单元（做题实战营）：教材作业精讲、强化大题与考前速查卡}
+
+学完七个单元的直觉与几何，现在把本领稳稳兑现成卷面高分！本单元分四部分：
+
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \textbf{8.1 教材指定作业（7.2、7.4、7.8、7.10）逐小题满分精解}（严格还原 Wooldridge 原题题面）；
+\item \textbf{8.2 覆盖全章盲区的 5 道考场高分强化大题}（含折叠参考答案）；
+\item \textbf{8.3 考场五步通用解题模板与“绝对词红线清单”}；
+\item \textbf{8.4 全章核心公式、几何直觉与检验对照总表（考前速查卡）}。
+\end{enumerate}
+
+\subsection{教材指定作业逐小题满分精讲（7.2、7.4、7.8、7.10）}
+
+\subsubsection{作业 1｜教材习题 7.2（\texttt{BWGHT.RAW}：婴儿出生体重的影响因素）}
+
+\begin{keyBox}[原题回顾：]
+利用 \texttt{BWGHT.RAW} 中的数据，估计出两个方程：
+
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item $\widehat{\log(bwght)} = 4.66 - 0.0044\, cigs + 0.0093\,\log(faminc) + 0.016\, parity + 0.027\, male + 0.055\, white$
+（标准误依次为：$0.22,\; 0.0009,\; 0.0059,\; 0.006,\; 0.010,\; 0.013$），$n = 1388,\; R^2 = 0.0472$。
+\item \[
+\begin{gathered}
+\widehat{\log(bwght)} = 4.65 - 0.0052\, cigs + 0.0110\,\log(faminc) + 0.017\, parity + 0.034\, male \\ {}+ 0.045\, white - 0.0030\, motheduc + 0.0032\, fatheduc
+\end{gathered}
+\]
+（标准误依次为：$0.38,\; 0.0010,\; 0.0085,\; 0.006,\; 0.011,\; 0.015,\; 0.0030,\; 0.0026$），$n = 1191,\; R^2 = 0.0493$。
+\end{enumerate}
+
+其中 \texttt{male} 是男孩虚拟变量，\texttt{white} 是白人虚拟变量，\texttt{cigs} 为母亲怀孕期间每天吸烟支数，\texttt{motheduc}、\texttt{fatheduc} 为父母受教育年限。
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item (i) 在第一个方程中，解释 \texttt{cigs} 的系数。具体而言，每天多抽 10 根烟对婴儿出生体重有何影响？
+\item (ii) 在第一个方程中，保持其他因素不变，预计一个白人孩子比一个非白人孩子的出生体重多多少？这个差异是统计显著的吗？
+\item (iii) 评价 \texttt{motheduc} 的估计影响和统计显著性。
+\item (iv) 从这些给定信息中，为什么不能计算出检验 \texttt{motheduc} 和 \texttt{fatheduc} 联合显著性的 $F$ 统计量？为了计算这个统计量，还需要做些什么？
+\end{itemize}
+
+\end{keyBox}
+
+\textbf{手把手满分拆解：}
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{(i) 解释 \texttt{cigs} 系数与每天多抽 10 根烟的影响}：
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 方程是“对数—水平（log-level）”模型。\texttt{cigs} 系数为 $-0.0044$，意味着在家庭收入、胎次、婴儿性别和种族相同的情况下，母亲怀孕期间每天多吸 1 根烟，婴儿出生体重预计下降约 $0.44\%$。
+\item 若每天多抽 \textbf{10 根烟}（$\Delta cigs = 10$）：
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{近似变化}：$-0.0044 \times 10 \times 100\% = \mathbf{-4.4\%}$（出生体重约降低 $4.4\%$）。
+\item \textbf{精确公式换算}：$100 \times \bigl[\exp(-0.044) - 1\bigr] \approx \mathbf{-4.30\%}$。
+\end{itemize}
+
+\end{itemize}
+
+\item \textbf{(ii) 白人 vs 非白人婴儿体重差异及显著性}：
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \texttt{white} 系数为 $+0.055$。保持其他因素不变，预计白人婴儿比非白人婴儿出生体重\textbf{重约 $5.5\%$}；用精确指数公式则是 $100 \times [\exp(0.055) - 1] \approx \mathbf{+5.65\%}$。
+\item \textbf{检验统计显著性}：计算 $t$ 统计量（自由度 $df = 1388 - 5 - 1 = 1382$）：
+\[ t = \frac{0.055}{0.013} \approx \mathbf{4.23} \]
+在大样本下 $1\%$ 双侧临界值为 $2.58$（双侧 $p \approx 0.000025$），$|t| = 4.23 \gg 2.58$，因此\textbf{在 $1\%$ 水平上高度统计显著}。
+\end{itemize}
+
+\item \textbf{(iii) 评价 \texttt{motheduc} 的影响和显著性}：
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 在第二个方程中，\texttt{motheduc} 的系数为 $-0.0030$，意指控制其他因素后母亲每多受 1 年教育，婴儿出生体重略降约 $0.3\%$——不仅符号有点反直觉，数值在现实中也\textbf{微乎其微}。
+\item 看显著性：$t = \frac{-0.0030}{0.0030} = \mathbf{-1.00}$，绝对值远小于 $10\%$ 双侧临界值 $1.645$（$p \approx 0.32$），\textbf{在常规水平上完全不显著}。
+\end{itemize}
+
+\item \textbf{(iv) 为什么不能直接用这两个方程算联合 $F$ 统计量？（高频必考坑！）}：
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{绝对不能拿第一个方程的 $R_r^2 = 0.0472$ 当作受约束模型的拟合优度！}
+\item \textbf{致命原因}：注意看两个方程的\textbf{样本量不一样}！第一个方程是 \textbf{$n = 1388$}，而第二个方程因为部分观测缺少父母学历数据，样本量缩水成了 \textbf{$n = 1191$}！
+\item 第 4 讲铁律规定：$F$ 检验中的受约束模型和不受约束模型\textbf{必须在完全相同的样本观测上估计}！
+\item \textbf{补救做法}：必须先把含缺失值的样本剔除，\textbf{仅用与第二个方程完全相同的这 $1191$ 个样本}，重新跑一次去掉 \texttt{motheduc} 和 \texttt{fatheduc} 的受约束回归，拿到这个同样本的 $R_r^2$（或 $SSR_r$），再代入 $q = 2,\; df_{ur} = 1191 - 7 - 1 = 1183$ 的 $F$ 检验公式计算！
+\end{itemize}
+
+\end{itemize}
+
+\subsubsection{作业 2｜教材习题 7.4（\texttt{CEOSAL1.RAW}：CEO 薪酬与行业虚拟变量）}
+
+\begin{keyBox}[原题回顾：]
+一个解释 CEO 薪水的方程是：
+
+\[
+\begin{gathered}
+\widehat{\log(salary)} = 4.59 + 0.257\,\log(sales) + 0.011\, roe + 0.158\, finance \\ {}+ 0.181\, consprod - 0.283\, utility
+\end{gathered}
+\]
+
+（标准误依次为：$0.30,\; 0.032,\; 0.004,\; 0.089,\; 0.085,\; 0.099$），$n = 209,\; R^2 = 0.357$。 其中 \texttt{finance}、\texttt{consprod}、\texttt{utility} 分别是金融业、消费品行业、公用事业的虚拟变量，被省略的基组产业是\textbf{交通运输业}（\texttt{transportation}）。
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item (i) 保持 \texttt{sales} 和 \texttt{roe} 不变，计算公用事业和交通运输业 CEO 薪水估计值的近似百分比差异。在 $1\%$ 的显著性水平上，这个差异是统计显著的吗？
+\item (ii) 利用精确公式求解公用事业和交通运输业估计薪水的精确百分比差异，并与第 (i) 部分进行比较。
+\item (iii) 消费品行业与金融业估计薪水的近似百分比差异是多少？写出一个方程，使你能够检验这个差异是不是统计显著的。
+\end{itemize}
+
+\end{keyBox}
+
+\textbf{手把手满分拆解：}
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{(i) 公用事业 vs 交通运输业的近似百分比差异与 $1\%$ 显著性检验}：
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 基组正是交通运输业，因此 \texttt{utility} 的系数 $-0.283$ 直接度量公用事业相对交通运输业的对数差。
+\item \textbf{近似百分比差异}：$-0.283 \times 100\% = \mathbf{-28.3\%}$（公用事业 CEO 薪水大约比同类规模和业绩的交通运输业低 $28.3\%$）。
+\item \textbf{检验显著性}：原假设 $H_0: \delta_{\text{utility}} = 0$，备择 $H_1: \delta_{\text{utility}} \neq 0$。
+\[ t = \frac{-0.283}{0.099} \approx \mathbf{-2.86} \]
+残差自由度 $df = 209 - 5 - 1 = \mathbf{203}$。查表得 $df = 203$ 下 $1\%$ 双侧临界值约 \textbf{$2.60$}（$p \approx 0.0047$）。
+因为 $|t| = 2.86 > 2.60$，所以\textbf{在 $1\%$ 的显著性水平上统计显著}！
+\end{itemize}
+
+\item \textbf{(ii) 精确百分比差异及对比}：
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 代入精确公式 $100 \times [\exp(\hat\delta) - 1]\%$（注意保留负号！）：
+\[ 100 \times \bigl[\exp(-0.283) - 1\bigr] = 100 \times (0.7535 - 1) \approx \mathbf{-24.65\%} \]
+\item \textbf{对比}：精确差异约为低 \textbf{$24.65\%$}（或写 $-24.7\%$），与近似值 $-28.3\%$ 相比相差了约 \textbf{$3.65$ 个百分点}——当系数绝对值接近 $0.3$ 时，近似值夸大了负向幅度，精确公式更准确。
+\end{itemize}
+
+\item \textbf{(iii) 消费品业 vs 金融业（两个非基组！）的差异与检验方程}：
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 两者都用交通运输业作海平面，直接相减得对数差：$0.181 - 0.158 = \mathbf{+0.023}$。
+\item 因此，消费品行业 CEO 估计薪水比金融业\textbf{高出约 $2.3\%$}（精确换算 $e^{0.023}-1 \approx +2.33\%$，顺带一提差值很小）。
+\item \textbf{怎么写一个能直接检验这 $0.023$ 显不显著的方程？（换基组法！）}
+只需把\textbf{金融业 \texttt{finance} 踢出去当新的基组}，同时把原先的基组\textbf{交通运输业 \texttt{trans} 请进方程}：
+\[ \log(salary) = \beta_0 + \beta_1\,\log(sales) + \beta_2\, roe + \gamma_1\, trans + \gamma_2\, consprod + \gamma_3\, utility + u \]
+在这个新方程里，系数 $\gamma_2$ 就精确等于消费品业相对金融业的差异（$\hat\gamma_2 = +0.023$），直接看软件吐出来的 $\hat\gamma_2$ 的标准误与 $t$ 统计量（检验 $H_0: \gamma_2 = 0$）就能立刻判断显著性！
+\end{itemize}
+
+\end{itemize}
+
+\subsubsection{作业 3｜教材习题 7.8（调查数据：吸食大麻与工资的实证模型设计）}
+
+\begin{keyBox}[原题回顾：]
+假设你通过调查收集关于工资、受教育程度、工作经历和性别的数据，且还询问了大麻使用频率。原问题是：“上个月你抽过几次大麻？”
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item (i) 写出一个方程，使之在控制其他因素的情况下，能让你估计出使用大麻对工资的影响。你应该能得出这样的结论：“每个月多抽 5 次大麻，估计会改变工资 $x\%$。”
+\item (ii) 写出一个模型，使你能检验女性和男性在使用大麻对工资的影响上是否存在差异。你将怎样检验男女使用大麻的影响是没有差异的？
+\item (iii) 假设你认为最好按大麻使用量将人分为四类：不用者、浅尝者（每月 $1\sim 5$ 次）、适度者（每月 $6\sim 10$ 次）和重用者（每月 $10$ 次以上）。写出一个模型，使你能估计出使用大麻对工资的影响。
+\item (iv) 利用第 (iii) 部分的模型，详细解释如何检验使用大麻对工资没有影响的虚假设。既要具体，又要包括对自由度的一个仔细列表。
+\item (v) 利用你搜集来的调查数据做因果推断会有哪些潜在的问题？
+\end{itemize}
+
+\end{keyBox}
+
+\textbf{手把手满分拆解：}
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{(i) 能算出“多抽 5 次改变工资 $x\%$”的方程}：
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 既然题目要求结论是“多抽 \textbf{5 次}（绝对数量变化）导致工资改变 \textbf{$x\%$}（百分比变化）”，因变量必须取对数 $\log(wage)$，而大麻使用次数 $usage$ 保留水平值！
+\[ \log(wage) = \beta_0 + \beta_1\, usage + \beta_2\, educ + \beta_3\, exper + \beta_4\, exper^2 + \beta_5\, female + u \]
+
+\item 此时多抽 $5$ 次的近似工资变化就是 $100 \times (5\hat\beta_1)\%$（比如 $\hat\beta_1 = -0.01$ 时，就是下降约 $5\%$）。
+\end{itemize}
+
+\item \textbf{(ii) 检验男女使用大麻影响是否有差异的模型与检验}：
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 加入性别与大麻次数的\textbf{交互项} \texttt{female · usage}：
+\[
+\begin{gathered}
+\log(wage) = \beta_0 + \delta_0\, female + \beta_1\, usage + \delta_1\, (female \cdot usage) \\ {}+ \beta_2\, educ + \beta_3\, exper + \beta_4\, exper^2 + u
+\end{gathered}
+\]
+\item 原假设：$H_0: \delta_1 = 0$（容许男女基础工资截距不同，只检验使用大麻对男女工资的斜率效应是否一样），直接对 $\hat\delta_1$ 做单项 \textbf{$t$ 检验}即可！
+\end{itemize}
+
+\item \textbf{(iii) 改用 4 个使用强度类别的模型}：
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 共有 $4$ 个互斥且穷尽的类别，选择\textbf{不用者（nonuser）作基组}，定义 $3$ 个虚拟变量：\texttt{light}（$1\sim 5$ 次）、\texttt{moderate}（$6\sim 10$ 次）、\texttt{heavy}（$>10$ 次）：
+\[
+\begin{gathered}
+\log(wage) = \beta_0 + \delta_1\, light + \delta_2\, moderate + \delta_3\, heavy \\ {}+ \beta_2\, educ + \beta_3\, exper + \beta_4\, exper^2 + \beta_5\, female + u
+\end{gathered}
+\]
+\end{itemize}
+
+\item \textbf{(iv) 详细检验“使用大麻对工资没有影响”及自由度清单}：
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 原假设：$H_0: \delta_1 = 0,\; \delta_2 = 0,\; \delta_3 = 0$（即三档使用者和不用者工资全都无差）。
+\item 检验工具：使用联合 \textbf{$F$ 检验}，约束个数（分子自由度）\textbf{$q = 3$}。
+\item \textbf{自由度仔细列表}（假设样本总量为 $n$，设除 3 个大麻虚拟变量外共有 $m$ 个控制变量；按上面的具体设定，$educ, exper, exper^2, female$ 共 $m = 4$ 个控制变量）：
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{不受约束模型}（含 3 个虚拟变量 $+ m$ 个控制变量 $+ 1$ 个截距）：总参数个数 $= 3 + m + 1 = m + 4$（本例 $m=4$ 时共 $8$ 个参数），所以分母残差自由度为 \textbf{$df_{ur} = n - m - 4$}（本例为 \textbf{$n - 8$}）。
+\item \textbf{受约束模型}（删去 3 个大麻虚拟变量，只剩 $m$ 个控制变量 $+ 1$ 个截距）：残差自由度为 $df_r = n - m - 1$（本例为 $n - 5$）。
+\item 分子自由度 $= df_r - df_{ur} = q = \mathbf{3}$。
+\item 算出 $F = \dfrac{(R_{ur}^2 - R_r^2)/3}{(1 - R_{ur}^2)/(n - m - 4)}$，将其与 $F(3,\; n - m - 4)$ 分布的临界值比较即可。
+\end{itemize}
+
+\end{itemize}
+
+\item \textbf{(v) 调查数据因果推断的三大潜在问题}：
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \textbf{遗漏变量与自选择内生性}：吸食大麻的人可能本身在家庭背景、自律性格、工作态度、同辈圈子等未观测因素 $u$ 上与不用者系统不同，违背 MLR.4。
+\item \textbf{测量误差 / 社会赞许性低报}：问卷询问敏感的违法/违纪行为时，重度使用者往往故意谎报或低报次数，造成自变量测量误差。
+\item \textbf{反向因果风险}：不只是抽大麻拉低工资；反过来，工作不顺、低收入或失业压力也可能让人借大麻消愁，导致同时性偏误。
+\end{enumerate}
+
+\end{itemize}
+
+\subsubsection{作业 4｜教材习题 7.10（学区教育券随机实验：为什么还要加控制变量？）}
+
+\begin{keyBox}[原题回顾：]
+对于一个特定学区的小孩 $i$，令 $voucher_i$ 表示虚拟变量（若被选中参与学区教育券项目取 $1$，否则取 $0$），$score_i$ 为孩子在随后标准化考试中的成绩。假设参与变量 $voucher_i$ 独立于影响考试成绩的已观测因素和未观测因素，在这个意义上它是\textbf{完全随机}的。
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item (i) 如果利用一个容量为 $n$ 的随机样本进行 $score_i$ 对 $voucher_i$ 的简单回归，那么 OLS 估计量能给出教育券项目影响的无偏估计量吗？
+\item (ii) 假设你还可以搜集到家庭收入、家庭结构（比如是否与双亲住在一起）和父母受教育水平等背景信息。为了得到教育券项目影响的无偏估计量，你需要控制这些因素吗？请解释。
+\item (iii) 你为什么应该在回归中包含这些家庭背景变量？有没有你不包含这些背景变量的情况呢？
+\end{itemize}
+
+\end{keyBox}
+
+\textbf{手把手满分拆解：}
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{(i) 简单回归能否无偏估计教育券影响？}
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{能！} 因为 \texttt{voucher} 是完全随机分配的，它独立于误差项 $u$ 里的所有已观测和未观测影响因素（即 $\E(u_i \mid voucher_i) = \E(u_i) = 0$，零条件均值假定严格成立！）。在随机抽样下，简单回归 OLS 估计量 $\hat\beta_1$ 是教育券平均因果效应的\textbf{无偏估计量}。
+\end{itemize}
+
+\item \textbf{(ii) 为了“无偏”，还需要控制这些背景因素吗？}
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{不需要！} 因为既然 \texttt{voucher} 是完全随机抽签决定的，它与家庭收入、双亲结构、父母学历在总体中\textbf{不相关}（它们虽然留在简单回归的误差项里，但并不跟 \texttt{voucher} 勾搭在一起，因此遗漏它们不会产生遗漏变量偏误！）。
+\end{itemize}
+
+\item \textbf{(iii) 那为什么通常还是建议把背景变量放进回归？何时可以不放？}
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{为什么要放（加分金句：降方差、提精度！）}：虽然家庭背景和 \texttt{voucher} 无关，但它们\textbf{强烈影响孩子的考试成绩 $score_i$}！把这些强解释变量从误差项 $u_i$ 里请出来放进回归方程，能大大缩小剩余误差项的方差 $\sigma^2$（同时因为它们与 \texttt{voucher} 不相关，不会带来多余共线性膨胀 $VIF$！）。由第 3 讲方差公式 $\Var(\hat\beta_1 \mid X) = \frac{\sigma^2}{SST_1(1-R_1^2)}$，$\sigma^2$ 变小了，\textbf{$\mathrm{se}(\hat\beta_1)$ 就跟着变小}，置信区间更窄，更容易检验出真实的教育券效果！
+\item \textbf{什么时候可能不放？}
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \textbf{小样本自由度极度紧张时}：如果实验总样本 $n$ 特别小（比如只有二三十人），放入一大堆背景控制项虽然降低了一点残差平方和，却吃掉了宝贵的残差自由度 $n - k - 1$，而且如果这些变量对成绩解释力很弱，反而可能使估计更不精准；
+\item \textbf{（进阶提醒）如果“背景变量”是在抽签后受到项目影响的}：不过本题中家庭收入、父母学历属于抽签前既定的前定背景变量，通常不存在这种坏控制顾虑；但若某些变量是在拿到教育券后才随之改变的，就绝不能放入控制！
+\end{enumerate}
+
+\end{itemize}
+
+\end{itemize}
+
+\subsection{考场高分强化训练营（覆盖作业未考到的全部高频盲区！）}
+
+上面的 4 道作业题很经典，但还没覆盖到\textbf{虚拟变量陷阱与 $R_0^2$、序数编码 $F$ 检验、交互项交点与中心化协方差、邹至庄 Chow 检验手算、LPM 异方差与越界}这五大考试压轴题型！拿出一张草稿纸遮住答案，把下面 5 题独立做完，第五章考试你就能横着走。
+
+\subsubsection{强化题 1（虚拟变量陷阱识别 + 无截距回归的 $R_0^2$ 陷阱）}
+
+某研究者用 100 名大学生的数据研究月度生活费支出 \texttt{spend}（元），样本中所有学生要么住校内宿舍（\texttt{dorm = 1}），要么在外租房（\texttt{rent = 1}），没有第三种情况。模型中还包括父母月收入 \texttt{pincome}（千元）。
+
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item 研究者跑回归：\texttt{spend = b0 + b1*dorm + b2*rent + b3*pincome + u}，软件直接报错并删掉 \texttt{rent}，为什么？
+\item 他一怒之下删掉了总截距，跑 \texttt{spend = g1*dorm + g2*rent + b3*pincome + u}，得出 $\hat g_1 = 900,\; \hat g_2 = 1600,\; \hat b_3 = 120$，且软件报告的 $R^2$ 高达 $0.985$。请问：
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 这时在同样父母收入下，外租房学生比住校生平均多花多少钱？
+\item 这个高达 $0.985$ 的 $R^2$ 能说明模型解释了生活费变异的 $98.5\%$ 吗？为什么？
+\item 如果改成保留总截距、只放 \texttt{rent}（去掉 \texttt{dorm}），新模型的截距、\texttt{rent} 系数、\texttt{pincome} 系数和每个人的预测值 $\widehat{spend}_i$ 会变成多少？
+\end{itemize}
+
+\end{enumerate}
+
+\begin{answerBox}[点击核对强化题 1 答案与避坑解析]
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item 因为样本中每个学生不是住校就是外租，所以对每一行观测都满足 $dorm + rent = 1$。而总截距背后的列向量正好是全 $1$，即 $dorm + rent = \mathbf{1}$，三个列向量线性相关，触发\textbf{虚拟变量陷阱}（完全多重共线性，违反 \textbf{MLR.3}）。
+\item - 住校生（$dorm=1, rent=0$）截距为 $\hat g_1 = 900$；外租生（$dorm=0, rent=1$）截距为 $\hat g_2 = 1600$。同样父母收入下，外租房比住校多花 $1600 - 900 = \mathbf{700}$ 元。
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{不能！} 去掉总截距后，软件默认计算的是\textbf{未中心化 $R_0^2 = 1 - SSR / \sum y_i^2$}。由于生活费均值远远大于 0，$\sum y_i^2$ 比中心化总平方和 $SST = \sum (y_i - \bar y)^2$ 大得多，把 $SSR$ 压成了微小的比例，造成了拟合优度虚高的假象！
+\item 改回“截距 + \texttt{rent} + \texttt{pincome}”后：总截距（基组 \texttt{dorm}）$= \mathbf{900}$；\texttt{rent} 系数 $= 1600 - 900 = \mathbf{+700}$；\texttt{pincome} 系数依然 $= \mathbf{120}$；\textbf{每一位学生的预测值 $\widehat{spend}_i$ 和残差 $SSR$ 与去截距模型完全一模一样！}
+\end{itemize}
+
+\end{enumerate}
+
+\end{answerBox}
+
+\subsubsection{强化题 2（序数信用等级：互斥 vs 累积编码 + 等距约束 $F$ 检验）}
+
+研究 $n = 105$ 个城市市政债券利率 $MBR$（百分点）与信用等级 $CR \in \{0, 1, 2, 3, 4\}$ 的关系（$0$ 最低，$4$ 最高），模型中还控制了 $5$ 个财政指标与总截距。
+
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item 如果你定义累积阈值变量 $D_j = \mathbf{1}\{CR \ge j\}$（$j=1,2,3,4$），回归方程为 $MBR = \beta_0 + \delta_1 D_1 + \delta_2 D_2 + \delta_3 D_3 + \delta_4 D_4 + \text{5个控制项} + u$，估计得到 $\hat\delta_1 = -1.20,\; \hat\delta_2 = -0.70,\; \hat\delta_3 = -0.30,\; \hat\delta_4 = -0.20$。请问：等级 3 的城市比等级 0 的城市利率低多少？比等级 2 的城市低多少？
+\item 如果改用互斥类别编码 $C_j = \mathbf{1}\{CR = j\}$，上面四个系数对应会变成多少？
+\item 用互斥编码跑不受约束模型得到 $R_{ur}^2 = 0.60$；直接把 $CR$ 当单一线性变量放入方程得到受约束模型 $R_r^2 = 0.52$。请写出检验“每升一级降息幅度完全相等”的原假设，并计算 $F$ 统计量！（提示：$F_{0.05}(3, 95) \approx 2.70$。）
+\end{enumerate}
+
+\begin{answerBox}[点击核对强化题 2 答案与避坑解析]
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item 在累积阈值编码下，$CR=3$ 时 $D_1=D_2=D_3=1,\; D_4=0$；$CR=2$ 时 $D_1=D_2=1,\; D_3=D_4=0$。
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 等级 3 比等级 0（全为 0）低：$(-1.20) + (-0.70) + (-0.30) = \mathbf{-2.20}$ 个百分点；
+\item 等级 3 比等级 2 低：正好就是 $\hat\delta_3 = \mathbf{-0.30}$ 个百分点！
+\end{itemize}
+
+\item 互斥编码的系数就是各等级直接减去等级 0：$\hat\gamma_1 = -1.20$，$\hat\gamma_2 = -1.20 - 0.70 = \mathbf{-1.90}$，$\hat\gamma_3 = \mathbf{-2.20}$，$\hat\gamma_4 = -2.20 - 0.20 = \mathbf{-2.40}$。（显然前几步降得多，后面趋缓！）
+\item 在互斥编码下，原假设为 $q = 3$ 条等距约束：$H_0: \gamma_2 = 2\gamma_1,\; \gamma_3 = 3\gamma_1,\; \gamma_4 = 4\gamma_1$。
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 大模型共有 $1(\text{截距}) + 4(\text{虚拟}) + 5(\text{控制}) = 10$ 个参数，残差自由度 $df_{ur} = 105 - 10 = \mathbf{95}$。
+\item 计算 $F$ 值：
+\[ F = \frac{(0.60 - 0.52) / 3}{(1 - 0.60) / 95} = \frac{0.08 / 3}{0.40 / 95} = \frac{0.02667}{0.004211} \approx \mathbf{6.33} \]
+\item 因为 $6.33 > 2.70$（$p \approx 0.0006$），在 $1\%$ 水平上强烈拒绝“等步长线性约束”，证明必须拆成虚拟变量！
+\end{itemize}
+
+\end{enumerate}
+
+\end{answerBox}
+
+\subsubsection{强化题 3（交互项交点计算 + 协方差矩阵算单点标准误 + 中心化）}
+
+基于 $n = 204$ 份样本估计得到含交互项的模型（$z$ 的样本范围为 $[4, 20]$，均值 $10$）：
+
+\[ \hat y = 1.80 - 0.36\, d + 0.08\, z + 0.03\, (d \cdot z) \]
+
+已知估计协方差矩阵的相应元素为：$\widehat{\Var}(\hat\delta_0) = 0.04$，$\widehat{\Var}(\hat\delta_1) = 0.0004$，$\widehat{\Cov}(\hat\delta_0, \hat\delta_1) = -0.0038$。
+
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item 当 $z$ 取什么值 $z^*$ 时，$d=1$ 组和 $d=0$ 组的预测值 $\hat y$ 恰好相等？这个交点落在样本观察范围内吗？
+\item 当 $z = 10$ 时，$d=1$ 组减去 $d=0$ 组的预测差是多少？利用协方差信息手动算出该点差值的标准误和 $t$ 统计量（$5\%$ 双侧临界值约 $1.97$），它在 $5\%$ 水平显著吗？
+\item 如果把模型重参数化为 $y = \alpha_0 + \theta\, d + \beta_1\, z + \delta_1\, d \cdot (z - 10) + u$ 重新跑 OLS，写出 $\hat\theta$、$\mathrm{se}(\hat\theta)$、$\hat\delta_1$ 以及模型 $R^2$ 的变化情况！
+\end{enumerate}
+
+\begin{answerBox}[点击核对强化题 3 答案与避坑解析]
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item 令组差函数 $-0.36 + 0.03\, z^* = 0$，解得 $z^* = \dfrac{0.36}{0.03} = \mathbf{12}$。交点 $12 \in [4, 20]$，正好落在观测范围内部（当 $z < 12$ 时 $d=1$ 组低；过了 $z=12$ 后 $d=1$ 组反超！）。
+\item 在 $z = 10$ 处：
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 预测差 $\hat\theta(10) = -0.36 + 0.03 \times 10 = \mathbf{-0.06}$。
+\item 计算方差（\textbf{千万记住加两倍协方差！}）：
+\[
+\begin{gathered}
+\widehat{\Var}(\hat\delta_0 + 10\hat\delta_1) = 0.04 + 10^2 \times 0.0004 + 2 \times 10 \times (-0.0038) \\ = 0.04 + 0.04 - 0.076 = \mathbf{0.004}
+\end{gathered}
+\]
+\item 标准误 $\mathrm{se} = \sqrt{0.004} \approx \mathbf{0.0632}$；
+\item $t = \frac{-0.06}{0.0632} \approx \mathbf{-0.95}$。因为 $|-0.95| < 1.97$，所以在 $z = 10$（交点附近）处两组差异\textbf{在 $5\%$ 水平上不显著}！
+\end{itemize}
+
+\item 中心化到 $z = 10$ 重跑回归后：
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 新 $d$ 的系数直接变成 $\hat\theta = \mathbf{-0.06}$，其报告标准误直接就是 $\mathrm{se}(\hat\theta) = \mathbf{0.0632}$（与刚才算的一字不差！）；
+\item 交互项斜率 $\hat\delta_1$ 依然是 \textbf{$\mathbf{+0.03}$}；
+\item 原模型与中心化模型张成同一列空间，\textbf{$R^2$、$SSR$ 和每一个样本的拟合值 $\hat y_i$ 保持完全不变}！
+\end{itemize}
+
+\end{enumerate}
+
+\end{answerBox}
+
+\subsubsection{强化题 4（邹至庄 Chow 检验手算 + 仅检验斜率相等的变体）}
+
+某课题组用总计 $n = 128$ 家企业的数据（其中东部 $n_1 = 70$ 家，中西部 $n_2 = 58$ 家），估计一个含 $k = 3$ 个解释变量和 1 个截距的生产函数模型。在满足同方差前提下，得到四组回归的残差平方和：
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 两地混合池化（相同截距和斜率）：$SSR_P = 320$；
+\item 两地混合但只允许地区截距不同（加了 \texttt{east} 开关，不加交互项）：$SSR_{\text{截距差}} = 272$；
+\item 仅东部样本单独回归：$SSR_1 = 140$；
+\item 仅中西部样本单独回归：$SSR_2 = 120$。
+\end{itemize}
+
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item 计算检验“东部与中西部截距和所有斜率全部相同”的邹至庄 $F$ 统计量，写明自由度并与 $1\%$ 临界值 $F_{0.01}(4, 120) \approx 3.48$ 比较。
+\item 如果允许两地存在不同的截距（起跑线不同），只检验“$3$ 个自变量的斜率是否完全相同”，$F$ 统计量是多少？（参考 $5\%$ 临界值 $F_{0.05}(3, 120) \approx 2.68$。）结合两步结果，你认为两地模型到底差在哪里？
+\end{enumerate}
+
+\begin{answerBox}[点击核对强化题 4 答案与避坑解析]
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \textbf{完整 Chow 检验}：
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 不受约束总残差平方和：$SSR_{ur} = SSR_1 + SSR_2 = 140 + 120 = \mathbf{260}$；
+\item 约束个数 $q = k + 1 = 3 + 1 = \mathbf{4}$；
+\item 分母自由度：$df_{ur} = n - 2(k + 1) = 128 - 2 \times 4 = \mathbf{120}$；
+\item 计算统计量：
+\[ F_{\text{Chow}} = \frac{(320 - 260) / 4}{260 / 120} = \frac{15}{2.1667} \approx \mathbf{6.92} \]
+\item 因为 $6.92 > 3.48$（$p \approx 0.000048$），在 $1\%$ 水平上强烈拒绝“两地共用完全相同方程”。
+\end{itemize}
+
+\item \textbf{仅检验斜率相同的变体}：
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 此时受约束模型是“允许截距不同”，故受约束 $SSR_r = SSR_{\text{截距差}} = 272$；约束个数只剩斜率 $q = k = \mathbf{3}$；分母不变仍为 $260/120$：
+\[ F_{\text{slopes}} = \frac{(272 - 260) / 3}{260 / 120} = \frac{4}{2.1667} \approx \mathbf{1.85} \]
+\item 因为 $1.85 < 2.68$（$p \approx 0.143$），在 $5\%$ 水平上\textbf{不能拒绝斜率相等}！
+\item \textbf{绝佳诊断结论}：两地生产函数的差异主要来自\textbf{整体起跑线（截距/全要素基准）不同}，一旦允许各自拥有不同的地区截距，三项要素的边际斜率其实并没有显著差异！
+\end{itemize}
+
+\end{enumerate}
+
+\end{answerBox}
+
+\subsubsection{强化题 5（LPM 百分点、预测越界、伯努利异方差与自选择偏误）}
+
+某高校研究本科生申请研究生项目获录取概率的线性概率模型（\texttt{admit = 1} 表示被录取，\texttt{0} 表示被拒）：
+
+\[ \widehat{admit} = 0.25 + 0.05\,(gpa - 2.0) - 0.18\, needaid + 0.12\, research \]
+
+其中 \texttt{needaid = 1} 表示申请助学金，\texttt{research = 1} 表示有科研经历。
+
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item 用\textbf{百分点}准确解释 \texttt{research} 系数 $0.12$ 的含义。
+\item 对一位 \texttt{gpa = 3.5}、申请助学金（\texttt{needaid = 1}）、无科研经历（\texttt{research = 0}）的同学，预测录取概率 $p_1$ 是多少？再计算一位 \texttt{gpa = 4.0}、\texttt{needaid = 0}、\texttt{research = 1} 同学的预测概率 $p_2$，并计算两位同学对应的\textbf{条件方差 $\Var(admit \mid x)$}，据此说明为何该模型必有异方差！
+\item 如果输入一名极限低绩点同学：\texttt{gpa = 0.5, needaid = 1, research = 0}，预测值会出现什么问题？
+\item 若某校外机构办了“保研辅导班”（\texttt{coach = 1}），你直接拿录取与否对 \texttt{coach} 做回归得到 $\hat\beta_{\text{coach}} = +0.30$。假设原本绩点最高、科研最强、最有冲劲的同学最爱报名辅导班，请用公式写出这里隐藏的选择偏误方向（是高估还是低估了辅导班的真实提分作用）？
+\end{enumerate}
+
+\begin{answerBox}[点击核对强化题 5 答案与避坑解析]
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item 保持 GPA 和助学金申请情况不变，有科研经历的学生被录取的概率比没有科研经历的学生高 $0.12$，即高出 \textbf{$12$ 个百分点}（注意不要说“高 $12\%$”！）。
+\item - 同学 1：$p_1 = 0.25 + 0.05(3.5 - 2.0) - 0.18(1) + 0.12(0) = 0.25 + 0.075 - 0.18 = \mathbf{0.145}$（$14.5\%$）。其伯努利条件方差为 $p_1(1 - p_1) = 0.145 \times 0.855 \approx \mathbf{0.1240}$。
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 同学 2：$p_2 = 0.25 + 0.05(4.0 - 2.0) - 0 + 0.12 = 0.25 + 0.10 + 0.12 = \mathbf{0.47}$（$47\%$）。其条件方差为 $p_2(1 - p_2) = 0.47 \times 0.53 = \mathbf{0.2491}$。
+\item 显然 $0.2491 \neq 0.1240$（接近两倍！），随着 $x$ 变化，条件方差 $p(x)[1-p(x)]$ 跟着剧烈变化，因此模型\textbf{必然存在异方差性}，需使用异方差稳健标准误！
+\end{itemize}
+
+\item 代入得 $\hat p = 0.25 + 0.05(0.5 - 2.0) - 0.18 = 0.25 - 0.075 - 0.18 = \mathbf{-0.005} < 0$，触发了 LPM \textbf{预测概率小于 0 的越界问题}！
+\item 根据因果拆解：$\E(admit \mid coach=1) - \E(admit \mid coach=0) = \beta_{\text{coach}} + [\E(u \mid coach=1) - \E(u \mid coach=0)]$。因为原本能力强、冲劲足（高 $u$）的同学更有可能去报辅导班，导致 $\E(u \mid coach=1) > \E(u \mid coach=0)$，第二项\textbf{自选择偏误为正}，因此简单回归 $+0.30$ \textbf{向上高估}了辅导班本身的真实效果！
+\end{enumerate}
+
+\end{answerBox}
+
+\subsection{考场五步通用解题模板与“绝对词红线清单”}
+
+在考场上看到任何第 5 讲大题或判断题，先别急着往表里代数字，按下面五步走，十拿九稳：
+
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item \textbf{第一步：先锁“基组（谁全为 0）”与“比较方向（谁减谁）”}。
+把题目里所有虚拟变量同时设为 0，看清楚站在起点线上的是哪类人；再看题干问的是“A 比 B 多多少”还是“B 比 A 少多少”，\textbf{谁在“比”字后面，谁就是分母（被减数）！}
+\item \textbf{第二步：看因变量长什么样，决定口头单位！}
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 原变量 $y$（如美元、GPA 分）$\implies$ 直接读原始单位差；
+\item 对数 $\log(y)$ $\implies$ 小系数约 $100\hat\delta\%$，系数 $|\hat\delta| > 0.1$ 或题目问精确值时，务必用 $100[\exp(\hat\delta) - 1]\%$（别忘了负号！）；
+\item \texttt{0/1} 二值 $y$（LPM）$\implies$ 概率变化 \textbf{$100\hat\beta_j$ 个百分点}，永远检查预测值有没有跌出 $[0, 1]$！
+\end{itemize}
+
+\item \textbf{第三步：有交互项时，绝不能单抓一个主效应系数乱解释！}
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{虚拟 × 虚拟}：先老实画出 $2 \times 2$ 四格表，把四个组合代入相加再做减法；
+\item \textbf{虚拟 × 连续}：先把待比较点 $z = c$ 代进完整组差式 $\hat\delta_0 + \hat\delta_1 c$，再判断 $H_0$ 考的是“斜率相等 ($\delta_1=0$)”、“单点相等 ($\delta_0+c\delta_1=0$)”还是“整条线完全重合 ($\delta_0=\delta_1=0$)”。
+\end{itemize}
+
+\item \textbf{第四步：做检验前，核对自由度、样本是否一致、有没有协方差！}
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item 算 $F$ 统计量：大模型的残差自由度必须把\textbf{截距 + 原变量 + 虚拟变量 + 交互项}全部扣干净；如果两组样本量不同（如题 7.2）或分样本各跑各的，绝不能直接拿它们的 $R^2$ 硬算！
+\item 检验两个非基组差异或某指定点 $z=c$ 的显著性：没给协方差矩阵就不能硬算标准误，标准答案是\textbf{“换基组重跑”}或\textbf{“把交互项中心化为 $d(z-c)$ 重跑”}！
+\end{itemize}
+
+\item \textbf{第五步：问因果时，自动启动自选择警报！}
+凡是虚拟变量代表个人、家庭或企业的自主选择（买电脑、拿津贴、抽大麻、入党），先写出“观察差 $=$ 真实因果 $+$ 误差均值差”，再指出控制可观测因素如何缓解、以及哪些未观测因素仍可能留偏误。
+\end{enumerate}
+
+\subsubsection{五条考场必背“绝对词红线清单”（判断改错题高发区！）}
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item ❌ \textbf{“去掉截距、放入所有 $g$ 个虚拟变量也会触发虚拟变量陷阱。”} $\to$ \textbf{错！} 去掉了全 1 常数列后，各组指标列线性无关，不存在完全共线性；它的问题在于对比不方便以及软件默认的未中心化 $R_0^2$ 虚高！
+\item ❌ \textbf{“只要中心化交互项 $d(e-\bar e)$，就能比原始交互回归提高某一点组差的估计精度。”} $\to$ \textbf{错！} 两者张成完全相同的列空间，在同一个参照点 $e=c$ 上算出来的预测值、点估计和标准误分毫不差；中心化只是把该点的标准误“直接展示到回归表上”！
+\item ❌ \textbf{“因为 \texttt{female} 和交互项 \texttt{female·educ} 各自的 $t$ 检验都不显著，说明男女工资没差。”} $\to$ \textbf{错！} 共线导致单看都晃动，必须做联合 $F$ 检验（$H_0:\delta_0=\delta_1=0$）或在有意义的中心点做线性组合检验！
+\item ❌ \textbf{“线性概率模型必然存在异方差，所以 OLS 系数本身是有偏的。”} $\to$ \textbf{错！} 只要 MLR.1–4 成立，OLS 系数依然\textbf{无偏且一致}；异方差破坏的是常规标准误和经典 $t/F$ 统计量的有效性！
+\item ❌ \textbf{“分两组单独跑回归时，也可以直接拿 $R^2$ 算出邹至庄 Chow 统计量。”} $\to$ \textbf{错！} 分组跑时总平方和不同，必须用 $SSR$ 版 Chow 公式；想用 $R^2$ 版只能先合并跑完全交互大模型！
+\end{itemize}
+
+\subsection{全章核心公式、几何直觉与检验对照总表（考前速查卡）}
+
+\begingroup
+\scriptsize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.18}
+\noindent\begin{xltabular}{\linewidth}{>{\hsize=0.90\hsize\raggedright\arraybackslash}X>{\hsize=1.30\hsize\raggedright\arraybackslash}X>{\hsize=0.90\hsize\raggedright\arraybackslash}X>{\hsize=0.90\hsize\raggedright\arraybackslash}X}
+\toprule
+知识点 / 模型 & 核心公式与定义 & 一句话几何 / 直觉画面 & 做题关键注意与前提 \\
+\midrule
+\endfirsthead
+\toprule
+知识点 / 模型 & 核心公式与定义 & 一句话几何 / 直觉画面 & 做题关键注意与前提 \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\textbf{单虚拟变量（截距移动）} & $y = \beta_0 + \delta_0 d + \beta_1 x + u$ & 像电梯一样把直线上下平移 $\delta_0$，斜率不变 & $d=0$ 为基组；保持 $x$ 不变时组差为 $\delta_0$ \\
+\textbf{虚拟变量陷阱} & $\mathbf{1} = d_1 + d_2 + \cdots + d_g$ & 3 根共面木棍撑不起独特平面，违反 MLR.3 & 有截距时 $g$ 类只能放 $g-1$ 个；无截距慎看 $R_0^2$ \\
+\textbf{对数 $y$ 精确百分比} & $\% \Delta \hat G = 100[\exp(\hat\delta) - 1]$ & 对数里等距平移，回到金额空间变成等比喇叭口 & 系数大时必用指数公式；切换比较方向时需变号重算 \\
+\textbf{多类别换基组} & 令目标对照类为新基组重新回归 & 只是把测量海拔的“海平面 0 点”搬去另一层楼 & 拟合值与 $R^2$ 不变，专门用来获取两非基组差的 SE \\
+\textbf{序数编码对比} & 互斥 $\mathbf{1}\{CR=j\}$ vs 累积 $\mathbf{1}\{CR\ge j\}$ & 允许楼梯每级高度不相等，而非死板等坡度 & 互斥系数直接比第 0 级；累积系数是比前一级台阶差 \\
+\textbf{虚拟 × 虚拟交互} & $(\mu_{11}-\mu_{10}) - (\mu_{01}-\mu_{00}) = \hat b_{dm}$ & 2×2 四格表中右下角格子的“非加性扭曲量” & 先画四格表代数，再按同组差相减（DiD 骨架） \\
+\textbf{虚拟 × 连续交互与中心化} & $\delta_0 d + \delta_1 de = (\delta_0+c\delta_1)d + \delta_1 d(e-c)$ & 两条线不再平行，交点 $z^*=-\delta_0/\delta_1$；搬尺子进数据中心 & 中心化不改预测与 $SSR$；区分 $\delta_1=0$ 与 $\delta_0=\delta_1=0$ \\
+\textbf{邹至庄检验（Chow）} & $F = \dfrac{[SSR_P - (SSR_1+SSR_2)]/(k+1)}{(SSR_1+SSR_2)/(n - 2k - 2)}$ & 强迫两组共用 1 张公共平面比各自贴合多出的误差代价 & 经典版需同方差与相同控制口径；异方差改用稳健联合检验 \\
+\textbf{线性概率模型（LPM）} & $\Prob(y=1\mid x) = \beta_0$\\ ${}+ \sum \beta_j x_j$\\ $\Var(y\mid x) = p(x)[1-p(x)]$ & 贴在 $0/1$ 两条铁轨间的斜坡；方差呈开口向下的抛物线 & 系数单位是\textbf{百分点}；可能越界；OLS 无偏但需稳健 SE \\
+\textbf{自选择与政策评价} & $\Delta \bar y = \beta_1$\\ ${}+ [\E(u\mid d=1)$\\ ${}- \E(u\mid d=0)]$ & 后面那项是“两组本来底子不同”的幽灵偏误 & 随机化直接抹平；观察数据需控制混淆变量并留心重叠性 \\
+\end{xltabular}
+\endgroup
