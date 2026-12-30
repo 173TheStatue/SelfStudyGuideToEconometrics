@@ -1,0 +1,135 @@
+{
+  "2": [
+    {
+      "title": "条件期望与 PRF 示意图",
+      "path": "讲义原图/第2讲/fig_conditional_expectation.png",
+      "id": "原图 01"
+    },
+    {
+      "title": "Galton 父母—子女身高回归",
+      "path": "讲义原图/第2讲/galton_height_regression.png",
+      "id": "原图 02"
+    },
+    {
+      "title": "总体回归线和总体回归函数",
+      "path": "讲义原图/第2讲/fig_prf.png",
+      "id": "原图对照 · FIG-02"
+    },
+    {
+      "title": "样本回归线（OLS 回归线）和样本回归函数",
+      "path": "讲义原图/第2讲/fig_srf.png",
+      "id": "原图对照 · FIG-02"
+    },
+    {
+      "title": "CEOSAL1 散点图与回归线",
+      "path": "讲义原图/第2讲/ceosal1_scatter.png",
+      "id": "原图 05"
+    },
+    {
+      "title": "WAGE1 散点图与回归线",
+      "path": "讲义原图/第2讲/wage1_scatter.png",
+      "id": "原图 06"
+    },
+    {
+      "title": "VOTE1 散点图与回归线",
+      "path": "讲义原图/第2讲/vote1_scatter.png",
+      "id": "原图 07"
+    },
+    {
+      "title": "SST、SSE、SSR 图示",
+      "path": "讲义原图/第2讲/fig_goodness_of_fit.png",
+      "id": "原图对照 · FIG-03"
+    },
+    {
+      "title": "wage 对 educ：线性与对数拟合对比",
+      "path": "讲义原图/第2讲/wage_educ_lin_vs_log.png",
+      "id": "原图 09"
+    },
+    {
+      "title": "OLS 抽样模拟直方图（真值 β₁=0.5，2000 次抽样均值为 0.500）",
+      "path": "讲义原图/第2讲/ols_sampling_histogram.png",
+      "id": "原图 10"
+    },
+    {
+      "title": "MEAP93 散点图",
+      "path": "讲义原图/第2讲/meap93_scatter.png",
+      "id": "原图 11"
+    },
+    {
+      "title": "x 变异小（SSTx 小）与 x 变异大（SSTx 大）的对比模拟",
+      "path": "讲义原图/第2讲/ols_var_x_variation.png",
+      "id": "原图 12"
+    },
+    {
+      "title": "WAGE1 中按教育年数分组的工资均值±标准差（异方差）",
+      "path": "讲义原图/第2讲/wage1_heteroskedasticity.png",
+      "id": "原图 13"
+    },
+    {
+      "title": "JTRAIN98（自愿参加）与 JTRAIN2（随机分配）对比",
+      "path": "讲义原图/第2讲/jtrain_bar_compare.png",
+      "id": "原图 14"
+    }
+  ],
+  "3": [],
+  "4": [
+    {
+      "title": "F(3, 60) 分布原图与 5% 拒绝域",
+      "path": "讲义原图/第4讲/t_critical_rejection_region.png",
+      "id": "原图对照 · 4-8"
+    },
+    {
+      "title": "表 4.1 检验薪水—福利之间的替换关系",
+      "path": "讲义原图/第4讲/salary_benefits_regression_table.png",
+      "id": "原图对照 · 4-11"
+    }
+  ],
+  "5": [
+    {
+      "title": "Figure 7.2　方程 (7.16) 的图示：(a) δ₀ < 0, δ₁ < 0；(b) δ₀ < 0, δ₁ > 0",
+      "path": "讲义原图/第5讲/fig7_2_intercept_slope_shift.png",
+      "id": "原图 01"
+    },
+    {
+      "title": "Figure 7.3　劳动参与概率与受教育年限的线性关系（其他解释变量固定）",
+      "path": "讲义原图/第5讲/fig7_3_lpm_participation.png",
+      "id": "原图 02"
+    }
+  ],
+  "6": [
+    {
+      "title": "DID 分析法图示",
+      "path": "讲义原图/第6讲/fig11_did_diagram.png",
+      "id": "原图对照 · 6-3"
+    }
+  ],
+  "7": [
+    {
+      "title": "原课件因果链示意图（注：原图仅标出 z→x→y 与 u→y，阅读时请务必补上 u→x 这条内生污染线）",
+      "path": "讲义原图/第7讲/iv_causal_chain.png",
+      "id": "原图对照 · 7-1"
+    }
+  ],
+  "9": [
+    {
+      "title": "巴斯克地区与合成巴斯克地区的人均 GDP 趋势",
+      "path": "讲义原图/第9讲/basque_gdp_trend.png",
+      "id": "原图 01"
+    },
+    {
+      "title": "加州与合成加州的人均香烟消费趋势",
+      "path": "讲义原图/第9讲/california_cigsale_trend.png",
+      "id": "原图 02"
+    },
+    {
+      "title": "加州控烟法的处理效应（gap）时间趋势",
+      "path": "讲义原图/第9讲/treatment_effect_gap.png",
+      "id": "原图 03"
+    },
+    {
+      "title": "安慰剂检验：加州处理效应与 19 个控制州的安慰剂效应",
+      "path": "讲义原图/第9讲/placebo_test.png",
+      "id": "原图 04"
+    }
+  ]
+}

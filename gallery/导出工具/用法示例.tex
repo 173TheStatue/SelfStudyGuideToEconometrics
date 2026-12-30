@@ -1,0 +1,66 @@
+% !TeX program = xelatex
+% 用法示例：把 Inkscape 导出的矢量 PDF 引入 XeLaTeX。
+% 编译：xelatex 用法示例.tex
+\documentclass[a4paper,11pt,UTF8]{ctexart}
+
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\captionsetup{font=small,labelfont={bf,color=blue!45!black}}
+
+% 关键：告诉 LaTeX 去哪里找图。PDF 目录与 SVG 目录镜像对应。
+\graphicspath{{../PDF/}}
+
+\newcommand{\cmd}[1]{\texttt{#1}}
+
+\begin{document}
+
+\section*{SVG $\rightarrow$ 矢量 PDF $\rightarrow$ XeLaTeX}
+
+下面两张图都由 \cmd{svg2pdf.py} 从原始 SVG 直接导出为矢量 PDF，
+再用 \cmd{\textbackslash includegraphics} 引入。放大任意倍数都不会出现锯齿，
+图内文字是真正的文本（可选中、可搜索），中文字体已嵌入子集。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{第4讲/4-1.pdf}
+  \caption{4-1\quad 经典线性模型的等宽正态切片}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.86\linewidth]{第4讲/4-3.pdf}
+  \caption{4-3\quad 右尾、左尾与双侧检验}
+\end{figure}
+
+\clearpage
+\subsection*{并排排版也没问题}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{第4讲/4-6.pdf}
+    \caption*{(a)\ 协方差如何改变组合标准误}
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{第4讲/4-9.pdf}
+    \caption*{(b)\ 边际区间与联合置信区域}
+  \end{minipage}
+  \caption{两张图并排放置，各占半栏}
+\end{figure}
+
+\vspace{1em}
+\begin{tcolorbox}[colback=blue!4,colframe=blue!35!black,boxrule=0.6pt,
+                  sharp corners, title=\textbf{要点}]
+\small
+图宽度用 \cmd{width=\textbackslash linewidth}（占满正文栏）或
+\cmd{width=0.8\textbackslash linewidth}（缩到 80\%）控制。
+PDF 内部自带原始页面尺寸，LaTeX 只按比例缩放，长宽比永不失真。
+若某张图想单独指定尺寸，直接用 \cmd{\textbackslash includegraphics[height=6cm]\{...\}}。
+\end{tcolorbox}
+
+\end{document}
