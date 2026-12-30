@@ -1,0 +1,93 @@
+% ==============================================================================
+% body_01 —— 使用说明 / 开篇导读 / 本讲知识地图 / 零号补给站
+% ==============================================================================
+
+\begin{academicNote}[如何使用这份讲义]
+\begin{enumerate}
+  \item 这是一份专为\textbf{打通直觉、看懂几何、稳稳做题}而写的精讲文案。我们故意把每句话切短，一次只讲清一个念头。先用生活画面和几何投影搭出直觉，再落到严密的数学推导与考场解题模板。
+  \item 文中穿插了 \textbf{\textcolor{Emerald}{【视觉资产】} 标注框}，详细描述了配合制作的静态图、多帧动画与交互微应用；即便现在只读文字，你也可以顺着描述在脑海里“搭出画面”。
+  \item 全章不仅完整吃透课件里的 \textbf{7 大实证例题 + 棒球薪资 $F$ 检验 + 表 4.1 回归表}，还请回了第 3 讲的 \textbf{“6 家门店”老朋友} 做小数字热身，让你用一支笔就能摸透每一个统计量背后的脾气。
+\end{enumerate}
+\end{academicNote}
+
+\nsection{开篇导读：第 3 讲造好了枪，这一讲我们要上场“验靶”}
+
+在第 3 讲“多元回归分析：估计”里，我们学会了怎样从数据里算出一条最优拟合平面：
+
+\[
+\hat{y} = \hat{\beta}_0 + \hat{\beta}_1 x_1 + \hat{\beta}_2 x_2 + \cdots + \hat{\beta}_k x_k
+\]
+
+我们还把这把名为 OLS 的“枪”送上了靶场测试：
+\begin{itemize}
+  \item \textbf{准星没偏（无偏性，MLR.1--MLR.4）}：只要反复抽样打上一万枪，所有弹着点的重心，正正对准未知的总体真值 $\beta_j$。
+  \item \textbf{抖动有多宽（条件方差，MLR.5）}：我们甚至知道了子弹在靶心周围撒开的方差大小：
+  \[
+  \Var(\hat{\beta}_j \mid X) = \frac{\sigma^2}{SST_j(1 - R_j^2)}
+  \]
+\end{itemize}
+
+\textbf{但是，走上真实的研究考场，我们立刻面临一个残酷的现实：}
+
+上帝\textbf{绝不会}允许你反复抽样一万次！你手里通常\textbf{只有一份样本}，也就是\textbf{只打出了一颗子弹}——算出来一个孤零零的数字 $\hat{\beta}_j$（比如多受一年教育工资涨 $9.2\%$，或者班额扩大使成绩系数变成 $-0.00020$）。
+
+问题来了：
+\begin{enumerate}
+  \item 既然单次抽样难免受噪声 $u$ 影响而晃动，\textbf{我手里算出的 $-0.00020$，到底是真有负向效应，还是纯属靶心本来就是 $0$、只是这一枪手抖打偏了一点？}
+  \item 如果我想把真值 $\beta_j$ \textbf{大致框在一个可信范围}里，这个范围该画多宽？
+  \item 如果我想同时检验\textbf{两个系数的大小关系}（比如大专一年 vs 大学一年），或者一口气检查\textbf{好几个变量合起来到底有没有用}，该拿什么尺子去量？
+\end{enumerate}
+
+回答这些问题的学问，就叫做\textbf{统计推断（Statistical Inference）}。
+
+\nsubsection{本讲知识地图（6 个核心单元 + 做题实战营）}
+
+\par\vspace{2pt}
+{\arrayrulecolor{AcadBlue}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.35cm} L L@{}}
+\toprule[1.1pt]
+\textbf{单元} & \textbf{核心问题} & \textbf{学完你能做到什么} \\
+\midrule[0.5pt]
+\textbf{U1｜子弹落点的地形图（抽样分布）} & 仅知道期望和方差，为什么还算不出概率？换成 $\hat{\sigma}$ 后分布怎么变？ & 理解正态性假定 \textbf{MLR.6} 与 \textbf{CLM}；看懂 $\mathcal{N}(0,1)$ 变成“肥尾” $t_{n-k-1}$ 的几何真相 \\
+\textbf{U2｜法庭上的单参数审判（$t$ 检验）} & 估计值离假设基准多少个标准误，才算“确凿证据”？ & 写出原假设／备择假设；手算零值与非零基准 $t$ 值、单双侧 $p$ 值；分清统计显著与经济显著 \\
+\textbf{U3｜丢铁环套靶心（置信区间）} & 除了回答“是不是 0”，怎样框出参数合理取值的范围？ & 用 $t$ 分位数手算 95\% 置信区间；说清重复抽样覆盖含义；用区间秒杀双侧假设检验 \\
+\textbf{U4｜对比两个斜率（单个线性组合）} & 如何检验 $\beta_1 = \beta_2$ 或 $\beta_1 + \beta_2 = 1$？为什么标准误不能直接加？ & 写出含协方差的差值方差公式；用\textbf{重参数化“换基不换地板”}技巧直接读出标准误 \\
+\textbf{U5｜多变量联手大考（联合 $F$ 检验）} & 三个变量单独 $t$ 都不显著，为什么合在一起却能高到爆表？ & 用投影直觉解释 $SSR_r - SSR_{ur}$；手算普通 $F$、$R^2$ 型 $F$、整体 $F$ 与非零一般约束 $F$ \\
+\textbf{U6｜读懂顶刊回归表（报告回归结果）} & 一张学术论文里的回归表格，怎么写才专业、怎么看才内行？ & 掌握结果报告 4 原则；现场解剖教材表 4.1，直接从表格“隔空”做 $t$ 检验与联合 $F$ 检验 \\
+\textbf{做题实战营} & 知识怎样稳稳变成卷面分数？ & 攻克 6 道覆盖全章高危考点的综合大题、考场五步模板与终极速查卡 \\
+\bottomrule[1.1pt]
+\end{tabularx}}
+
+\nsubsection{零号补给站：学第 4 章前，先拎清这 4 个“长相相似”的符号}
+
+在正式推进前，花两分钟把第 3 讲遗留下来的几个核心零件擦亮：
+
+\begin{enumerate}
+  \item \textbf{斜率个数 $k$ vs 回归系数总数 $k+1$}
+  \begin{itemize}
+    \item 在含截距的多元模型 $y = \beta_0 + \beta_1 x_1 + \cdots + \beta_k x_k + u$ 中，\textbf{$k$ 专门表示斜率（解释变量）的个数}。
+    \item \textbf{$\beta_0, \beta_1, \dots, \beta_k$ 一共是 $k+1$ 个回归系数}（注意：\textbf{千万别把未知的误差方差 $\sigma^2$ 算进这 $k+1$ 里面去！}）。
+    \item 用 $n$ 个样本拟合了 $k+1$ 个系数后，残差向量被赶进剩下的正交空间里，只剩下 \textbf{$df = n - k - 1$} 个\textbf{残差自由度}（前提是设计矩阵满列秩且 $n > k+1$）。
+  \end{itemize}
+
+  \item \textbf{真实误差 $u$ vs 样本残差 $\hat{u}$}
+  \begin{itemize}
+    \item $u_i$ 是上帝视角的真实扰动，我们永远看不见。
+    \item $\hat{u}_i = y_i - \hat{y}_i$ 是我们拟合平面之后算出来的剩菜，满足 $\sum \hat{u}_i = 0$。
+  \end{itemize}
+
+  \item \textbf{三大容易写混的“标准差 / 标准误”}
+  \begin{itemize}
+    \item $\sigma$：\textbf{总体误差标准差}（真实世界的背景噪音大小，常数，未知）。
+    \item $\hat{\sigma} = SER = \sqrt{\frac{SSR}{n-k-1}}$：\textbf{回归标准误}（用残差平方和除以自由度，估计出来的背景噪音大小）。
+    \item $\mathrm{sd}(\hat{\beta}_j \mid X) = \frac{\sigma}{\sqrt{SST_j(1 - R_j^2)}}$：\textbf{斜率估计量的真实抽样标准差}（里面藏着未知的 $\sigma$，实际算不出来）。
+    \item $\mathrm{se}(\hat{\beta}_j) = \frac{\hat{\sigma}}{\sqrt{SST_j(1 - R_j^2)}}$：\textbf{斜率估计量的常规标准误}（把未知 $\sigma$ 替换成样本估计 $\hat{\sigma}$ 之后得到的实用版，每个回归软件都会直接印在系数下面！）。
+  \end{itemize}
+
+  \item \textbf{分位数的统一记法}
+  \begin{itemize}
+    \item 在本章里，凡是遇到标准临界值 $c$，它就是某个参考分布右尾切掉 $\alpha$（单侧）或 $\alpha/2$（双侧）面积后，脚底下踩着的那个门槛数字。
+  \end{itemize}
+\end{enumerate}
+
+\clearpage

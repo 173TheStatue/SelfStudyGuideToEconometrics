@@ -1,0 +1,492 @@
+% ==============================================================================
+% body_06 —— 第五单元（U5）：联合 F 检验
+% ==============================================================================
+
+\section{第五单元（U5）：对多个线性约束的联合检验——$F$ 检验}
+
+到目前为止，我们每次只检验\textbf{1 个等式}（$q=1$）。现在把难度拉满：如果一个理论一口气同时锁住\textbf{好几个参数}呢？
+
+比如：“在控制球龄和出场次数之后，这 \textbf{3 项}击球表现指标，难道\textbf{全都没有用}吗？”
+
+这就是多元线性回归推断的终极压轴大戏——\textbf{联合 $F$ 检验（F Test）}。
+
+\subsection{棒球薪资悬案：为什么不能用“三个单独 $t$ 检验”糊弄过去？}
+
+来看课件中极其经典的美国职业棒球大联盟（MLB）球员薪水模型（$n = 353$ 位球员）：
+
+\begin{equation}
+\log(salary) = \beta_0 + \beta_1\, years + \beta_2\, gamesyr + \beta_3\, bavg + \beta_4\, hrunsyr + \beta_5\, rbisyr + u \tag{4.28}
+\end{equation}
+
+变量含义如下：
+\begin{itemize}
+  \item \texttt{salary}：球员总薪水；
+  \item \texttt{years}：加入大联盟的年数（球龄）；
+  \item \texttt{gamesyr}：平均每年参赛场次；
+  \item \texttt{bavg}：职业生涯击球率；
+  \item \texttt{hrunsyr}：平均每年本垒打次数；
+  \item \texttt{rbisyr}：平均每年击球跑垒得分（RBI，打点数）。
+\end{itemize}
+
+拿 $353$ 位球员数据跑完这个包含全部 5 个解释变量的回归（我们马上称之为\textbf{不受约束模型 \texttt{ur}}），结果如下（括号内为标准误）：
+
+\begin{equation}
+\begin{aligned}
+\widehat{\log(salary)} =\; &\underset{(0.29)}{11.19} + \underset{(0.0121)}{0.0689}\, years + \underset{(0.0026)}{0.0126}\, gamesyr \\
+&+ \underset{(0.0011)}{0.00098}\, bavg + \underset{(0.0161)}{0.0144}\, hrunsyr + \underset{(0.0072)}{0.0108}\, rbisyr
+\end{aligned} \tag{4.31}
+\end{equation}
+
+样本量 $n = 353$，$SSR = 183.186$，$R^2 = 0.6278$，残差自由度 $df_{ur} = 353 - 5 - 1 = 347$。
+
+现在，老板提出了一个大胆的问题：\textbf{控制了资历（\texttt{years}）和出勤率（\texttt{gamesyr}）之后，后三项反映“击球实力”的指标，作为一组对薪水真的完全没有解释力吗？}
+
+把这句话翻译成数学假设，就是包含 \textbf{3 个排除性约束（Exclusion Restrictions）} 的联合原假设（注意：\textbf{三个等式必须同时成立！}）：
+
+\begin{equation}
+H_0: \beta_3 = 0,\; \beta_4 = 0,\; \beta_5 = 0 \tag{4.29}
+\end{equation}
+
+与之相对的备择假设不是“三个全不为零”，而是\textbf{“只要原假设没全成立就算它错”}：
+
+\[
+H_1: H_0 \text{ 不正确（即 } \beta_3, \beta_4, \beta_5 \text{ 中至少有一个不等于 } 0\text{）}
+\]
+
+\subsubsection{先看看逐项做 $t$ 检验发生了什么怪事！}
+
+按上式算一下后三个变量各自的 $t$ 统计量：
+\begin{itemize}
+  \item \texttt{bavg}：$t_3 = \dfrac{0.00098}{0.0011} \approx 0.891$
+  \item \texttt{hrunsyr}：$t_4 = \dfrac{0.0144}{0.0161} \approx 0.894$
+  \item \texttt{rbisyr}：$t_5 = \dfrac{0.0108}{0.0072} = 1.500$
+\end{itemize}
+
+自由度为 $347$ 时，双侧 5\% 临界值约为 $1.967$。\textbf{天哪！三个单独的 $|t|$ 全都小于 $1.967$，一个显著的都没有！}
+
+那我们能拍案宣判“击球率、本垒打、打点这三项表现对球员工资毫不在乎，全扔掉得了”吗？
+
+\textbf{绝对不能！这个结论大错特错！}
+
+\begin{academicWarn}[为什么不能用一连串单变量 $t$ 检验代替联合检验？两大致命缺陷]
+\begin{enumerate}
+  \item \textbf{口径不对等（每次只摁住一个，放跑了另两个）}：检验 \texttt{hrunsyr} 的 $t$ 值，是在\textbf{放任 \texttt{bavg} 和 \texttt{rbisyr} 自由调整}的情况下问“单删掉 \texttt{hrunsyr} 影响大吗”；而我们的 $H_0$ 是把三个人\textbf{同时踢出模型}！
+  \item \textbf{高度多重共线性遮住了单个实力，且多重检验会错乱 $\alpha$}：在棒球比赛里，全垒打多（\texttt{hrunsyr}）的球员往往打点（\texttt{rbisyr}）也极高！两个变量高度正相关，在第 3 讲我们就知道这会疯狂推高各自的标准误（$VIF$ 暴涨），让系统分不清“高薪水到底是本垒打带来的还是打点带来的”，结果\textbf{两人的单个 $t$ 值双双显得很矮}！此外，连着做三次 5\% 检验，整体“至少冤枉一次”的概率早就不等于 5\% 了。
+\end{enumerate}
+\end{academicWarn}
+
+我们需要一个\textbf{把三个约束绑在一起算总账}的方法——对比“\textbf{删掉前}”与“\textbf{删掉后}”两场回归的残差平方和！
+
+\subsection{受约束模型 vs 不受约束模型，以及投影空间里的“损失几何”}
+
+\subsubsection{先补两件趁手的小工具（前置知识）}
+
+\begin{enumerate}
+  \item \textbf{残差自由度 $d = n - k - 1$}：对于第 $i$ 位球员，残差是 $\hat{u}_i = y_i - \hat{y}_i$，$SSR = \sum_{i=1}^n \hat{u}_i^2$。完整模型有截距和 $k$ 个斜率，剩 $d = n - k - 1$ 个自由度。
+  \item \textbf{分清“独立约束条数 $q$”}：$q$ 必须数清楚到底限制了几个互不重复的维度。比如 $H_0: \beta_3 = \beta_4$ 只有 \textbf{1 条}约束（$q=1$）；$H_0: \beta_3 = \beta_4 = 0$ 实际上是 $\beta_3 = 0$ 与 $\beta_4 = 0$ \textbf{2 条}约束（$q=2$）；千万别把同一个条件重复写两遍算成两条！
+\end{enumerate}
+
+\subsubsection{在“同一批数据”上跑两次回归：拆掉三堵墙后，拟合损失了多少？}
+
+把原假设 $H_0: \beta_3 = \beta_4 = \beta_5 = 0$ 硬生生塞进模型（4.28），就得到少掉三个变量的\textbf{受约束模型（Restricted Model，记作 \texttt{r}）}：
+
+\begin{equation}
+\log(salary) = \beta_0 + \beta_1\, years + \beta_2\, gamesyr + u \tag{4.32}
+\end{equation}
+
+而保留全部变量的原模型（4.28），叫做\textbf{不受约束模型（Unrestricted Model，记作 \texttt{ur}）}。
+
+用\textbf{完全相同的这 353 位球员样本}重新估计受约束模型，得到（注意！两个保留变量 \texttt{years} 与 \texttt{gamesyr} 及截距的系数都跟着变了，因为把 \texttt{bavg, hrunsyr, rbisyr} 扔掉后它们接管了原本的部分相关性）：
+
+\[
+\widehat{\log(salary)} = \underset{(0.11)}{11.22} + \underset{(0.0125)}{0.0713}\, years + \underset{(0.0013)}{0.0202}\, gamesyr
+\]
+
+样本量 $n = 353$，残差自由度 $df_r = 353 - 2 - 1 = 350$，$SSR_r = 198.311$，$R_r^2 = 0.5971$。
+
+把两份成绩单摆在一起对照：
+
+{\small
+\noindent\begin{tabularx}{\linewidth}{@{}L r r L@{}}
+\toprule
+\textbf{对比项目} & \textbf{不受约束模型 (\texttt{ur})} & \textbf{受约束模型 (\texttt{r})} & \textbf{变化规律} \\
+\midrule
+截距 & $11.19\ (0.29)$ & $11.22\ (0.11)$ & 控制项与截距均发生调整 \\
+\texttt{years} & $0.0689\ (0.0121)$ & $0.0713\ (0.0125)$ & — \\
+\texttt{gamesyr} & $0.0126\ (0.0026)$ & $0.0202\ (0.0013)$ & — \\
+\texttt{bavg} & $0.00098\ (0.0011)$ & \textbf{固定为 $0$} & 约束 1 \\
+\texttt{hrunsyr} & $0.0144\ (0.0161)$ & \textbf{固定为 $0$} & 约束 2 \\
+\texttt{rbisyr} & $0.0108\ (0.0072)$ & \textbf{固定为 $0$} & 约束 3 \\
+样本量 $n$ & $353$ & $353$ & \textbf{必须完全锁定同一批观测！} \\
+残差自由度 $df$ & $347$ & $350$ & $q = df_r - df_{ur} = 3$ \\
+残差平方和 $SSR$ & \textbf{$183.186$} & \textbf{$198.311$} & 增加 $\Delta SSR = \mathbf{15.125}$ \\
+拟合优度 $R^2$ & $0.6278$ & $0.5971$ & 下降 $0.0307$ \\
+\bottomrule
+\end{tabularx}
+\par}
+
+\subsubsection{几何揭秘：为什么 $SSR_r$ 永远大于等于 $SSR_{ur}$？（三维投影秒懂！）}
+
+用第 3 讲的手电筒正交投影想一下：
+\begin{itemize}
+  \item \textbf{受约束模型 \texttt{r}} 只允许拟合向量待在较窄的地板 $\mathcal{S}_r$ 上（比如 3D 空间里的一条 \textbf{$x$ 轴}）；
+  \item \textbf{不受约束模型 \texttt{ur}} 把地板向外扩张了 $q$ 个维度，变成更大更宽的地板 $\mathcal{S}_{ur}$（比如整个 \textbf{$xy$ 平面}，完全包含 $\mathcal{S}_r$）。
+\end{itemize}
+
+你把同一根代表观测数据的箭头 $\mathbf{y}$（或者经平移后的 $\mathbf{z}$）同时投影到两条地板上：
+\begin{enumerate}
+  \item 在更宽的地板上找“最近点”，选择余地更大，剩下来的铅垂残差必然\textbf{更短或至多打平}！
+  \item 具体看一个一秒算清的 \textbf{3D 小数字例子（蓝图 F-1）}：
+   假设 3D 空间里目标向量是 $\mathbf{z} = (2,\; 3,\; 2)$。
+   \begin{itemize}
+     \item 若把你\textbf{限制在 $x$ 轴上}拟合（受约束）：最接近的点是 $(2,\; 0,\; 0)$，残差向量是 $(0,\; 3,\; 2)$，残差平方和 $SSR_r = 0^2 + 3^2 + 2^2 = \mathbf{13}$。
+     \item 若\textbf{松开约束允许在整个 $xy$ 平面}拟合（不受约束）：最接近的点是 $(2,\; 3,\; 0)$，残差向量只剩 $(0,\; 0,\; 2)$，残差平方和 $SSR_{ur} = 0^2 + 0^2 + 2^2 = \mathbf{4}$！
+     \item \textbf{你多出来的那部分拟合向量是谁？} 是 $(2,3,0) - (2,0,0) = (0,\; 3,\; 0)$，刚好沿着新放开的 $y$ 轴（与原来的 $x$ 轴垂直，也与残差 $(0,0,2)$ 垂直！）。它的长度平方恰好等于 $3^2 = \mathbf{9} = 13 - 4 = SSR_r - SSR_{ur}$！
+   \end{itemize}
+\end{enumerate}
+
+于是我们亲眼看到了正交勾股定理：
+
+\[
+SSR_r = SSR_{ur} + \|(\text{多拟合出的正交向量})\|^2 \;\ge\; SSR_{ur}
+\]
+
+\emph{（严谨细节：注意上面是 \textbf{$\ge$} 而不是严格的 $>$！什么时候恰巧取等号 $SSR_r = SSR_{ur}$？只有当你的完整不受约束拟合结果\textbf{碰巧自己就已经严丝合缝满足了 $H_0$ 的全部约束}时，比如三个估计斜率偏偏算出来全等于 0，那加不加约束毫无差别，此时差值为 0。）}
+
+\figimg[0.95]{4-7.pdf}
+\figcap{视觉资产 4-7}{联合 $F$ 检验的几何心脏：从一维轴扩展到二维平面，切掉了多大一块残差}
+\begin{academicAsset}[视觉资产 4-7｜3D 正交投影图（对应蓝图 F-1）]
+\textbf{教学目的}：用三维空间具体的 $(2,3,2)$ 向量勾股分解，让读者一眼看懂为什么 $SSR_r - SSR_{ur}$ 必然非负且正交于 $SSR_{ur}$。
+
+\textbf{画面构图}：
+\begin{itemize}
+  \item 建立标准三维直角坐标系 $(x, y, z)$。地板 $xy$ 平面铺成浅蓝色（标为“不受约束空间 $\mathcal{S}_{ur}$”），其中 $x$ 轴画成深蓝色粗线（标为“受约束空间 $\mathcal{S}_r$”）。
+  \item 从原点射出一支深红色箭头 $\mathbf{z} = (2, 3, 2)$。
+  \item 从 $\mathbf{z}$ 向 $xy$ 平面垂直降下品红色铅垂线到达 $(2,3,0)$，标出直角符号及长度平方 \textbf{$SSR_{ur} = 4$}。
+  \item 再从 $(2,3,0)$ 沿着 $y$ 轴方向画一支翡翠绿箭头到 $(2,0,0)$（长度 $3$，标为“放宽 $q$ 条约束后多拟合出的正交分量，长度平方 $= 9$”），同样画上直角符号；最后用橙色虚线从 $\mathbf{z}$ 直接连向 $(2,0,0)$，标出斜边长度平方 \textbf{$SSR_r = 13$}。
+  \item 醒目写出勾股等式：$13 = 4 + 9 \;\Longleftrightarrow\; SSR_r = SSR_{ur} + (SSR_r - SSR_{ur})$。
+\end{itemize}
+\textbf{图注建议}：“给模型放宽约束相当于把拟合地板向正交方向拓宽；新拟合出的绿色分量与完整残差互相垂直，因此总损失差 $SSR_r - SSR_{ur}$ 恰好等于绿色直角边的平方长度。”
+\end{academicAsset}
+
+\subsection{$F$ 统计量的诞生：给“额外损失”换上噪声尺子}
+
+在棒球案例里，删掉 3 个变量让残差平方和从 $183.186$ 涨到了 $198.311$，净增加了：
+
+\[
+SSR_r - SSR_{ur} = 198.311 - 183.186 = 15.125
+\]
+
+光看 $15.125$ 没法判断它“大还是不大”——万一 $\log(salary)$ 的单位变了，或者本来背景噪声就极大呢？所以必须像做 $t$ 检验一样，构造一个\textbf{消除了单位、无量纲的信噪比}：
+
+\begin{equation}
+F = \frac{(SSR_r - SSR_{ur}) / q}{SSR_{ur} / (n - k - 1)} \tag{4.37}
+\end{equation}
+
+请你拆开分子和分母，分别念出它们的\textbf{物理大白话}：
+\begin{itemize}
+  \item \textbf{分子 $(SSR_r - SSR_{ur}) / q$}：\textbf{平均每施加 1 条独立约束，模型付出的平均拟合损失！}（除以 $q = df_r - df_{ur}$ 是为了公平——你一次删 10 个无关变量引起的偶然起伏，自然比删 1 个变量要大，除以约束条数 $q$ 才能按“每条约束平均损失”来比！）
+  \item \textbf{分母 $SSR_{ur} / (n - k - 1)$}：这就是完整不受约束模型算出来的\textbf{背景噪声方差估计 $\hat{\sigma}^2_{ur}$}！
+
+  \emph{（小思考：为什么分母必须除以\textbf{不受约束模型}的自由度 $n-k-1$，用 $SSR_{ur}$，而不能用 $SSR_r$？因为即使备择假设 $H_1$ 成立（那 3 个变量真的有用），完整模型里依然把它们都放进去了，所以 $\hat{\sigma}^2_{ur}$ 永远是一把\textbf{没有被漏掉信号污染的无偏噪声尺子}！）}
+\end{itemize}
+
+\subsubsection{为什么在 $H_0$ 下它恰好服从 $F_{q,\, n-k-1}$ 分布？（直觉版 + 严谨证明框）}
+
+\begin{academicDef}[精确 $F$ 分布的前提条件]
+在 \textbf{CLM 假定（MLR.1—MLR.6）}、设计矩阵 $X$ 满列秩且 $n > k+1$ 时，如果在原假设 $H_0$ 为真的世界里，那么无论样本 $X$ 如何（条件于 $X$ 及无条件均成立）：
+\[
+F \sim F_{q,\, n - k - 1}
+\]
+其中第一自由度 $q = df_r - df_{ur}$ 叫\textbf{分子自由度}，第二自由度 $d = n - k - 1 = df_{ur}$ 叫\textbf{分母自由度}。
+\end{academicDef}
+
+\textbf{1. 直觉三句话（接通 U1 的球形高斯云！）}：
+\begin{itemize}
+  \item 把分子和分母同时除以真方差 $\sigma^2$（上下同除，分数值不变！）：
+  \[
+  F = \frac{\bigl[(SSR_r - SSR_{ur}) / \sigma^2\bigr] / q}{\bigl[SSR_{ur} / \sigma^2\bigr] / (n - k - 1)}
+  \]
+  \item 当原假设 $H_0$ 为真时，那 $q$ 个方向本来就全是纯噪声！球形高斯云 $\mathbf{u}/\sigma$ 投影到这 $q$ 个新释放出来的正交坐标轴上，平方和就是 $\chi^2_q$；投影到与完整地板垂直的那 $n - k - 1$ 维残差空间上，平方和就是 $\chi^2_{n-k-1}$。
+  \item 因为“模型地板内部释放出的那 $q$ 个方向”与“垂直于整块地板的残差空间”\textbf{呈 $90^\circ$ 正交}，两块卡方完全相互独立！两个独立卡方各自除以自由度再作比，正是数理统计学里 \textbf{$F_{q, n-k-1}$ 分布的精确定义}！
+\end{itemize}
+
+\begin{academicThm}[进阶数学框｜线性代数与投影矩阵证明（对应蓝图 D2，选修进阶）]
+固定满足满列秩且含截距的设计矩阵 $X \in \mathbb{R}^{n \times p}$（$p = k+1,\; n > p$），在 CLM 下 $\mathbf{u} \mid X \sim \mathcal{N}(\mathbf{0}, \sigma^2 \mathbf{I}_n)$。把 $q$ 条满行秩的线性约束写成 $R\boldsymbol{\beta} = \mathbf{r}_0$（$R$ 为 $q \times p$）。
+\begin{enumerate}
+  \item 任取满足 $R\boldsymbol{\beta}_* = \mathbf{r}_0$ 的特解 $\boldsymbol{\beta}_*$，将因变量平移为 $\mathbf{z} = \mathbf{y} - X\boldsymbol{\beta}_*$。受约束搜索空间为 $\mathcal{S}_r = \{X\mathbf{b}: R\mathbf{b} = \mathbf{0}\}$（维数 $p-q$），完整空间为 $\mathcal{S}_{ur} = \{X\mathbf{b}: \mathbf{b}\in \mathbb{R}^p\}$（维数 $p$），且 $\mathcal{S}_r \subset \mathcal{S}_{ur}$。
+  \item 设 $\mathbf{P}_r, \mathbf{P}_{ur}$ 分别为投影到两个空间的正交投影阵。受约束残差 $(\mathbf{I}_n - \mathbf{P}_r)\mathbf{z} = (\mathbf{I}_n - \mathbf{P}_{ur})\mathbf{z} + (\mathbf{P}_{ur} - \mathbf{P}_r)\mathbf{z}$。由于 $(\mathbf{P}_{ur} - \mathbf{P}_r)\mathbf{z} \in \mathcal{S}_{ur}$ 而完整残差 $(\mathbf{I}_n - \mathbf{P}_{ur})\mathbf{z} \perp \mathcal{S}_{ur}$，二者正交，由勾股定理立得：
+   \[
+   SSR_r = SSR_{ur} + \|(\mathbf{P}_{ur} - \mathbf{P}_r)\mathbf{z}\|^2
+   \]
+  \item 在 $H_0$ 下，真实均值 $X(\boldsymbol{\beta} - \boldsymbol{\beta}_*) \in \mathcal{S}_r$，两项投影均消去该均值，只留误差 $\mathbf{u}$ 在两个互正交子空间（维数分别为 $q$ 与 $d = n - p$）上的投影平方长度。取两组正交单位基投影 $\mathbf{u}/\sigma$，得两个\textbf{相互独立}的卡方随机变量：
+   \[
+   \frac{SSR_r - SSR_{ur}}{\sigma^2} \mid X \sim \chi^2_q, \qquad \frac{SSR_{ur}}{\sigma^2} \mid X \sim \chi^2_d
+   \]
+   各自除以其自由度再相除，消去 $\sigma^2$，即得 $F \mid X \sim F_{q, d}$！
+\end{enumerate}
+\end{academicThm}
+
+\subsection{右尾拒绝法则与棒球悬案的终极判决}
+
+因为 $SSR_r \ge SSR_{ur}$ 永远成立，所以 \textbf{$F$ 统计量永远非负（$F \ge 0$）}。只要原假设里的约束稍微跟现实违背，额外损失 $SSR_r - SSR_{ur}$ 就会猛增，把 $F$ 统计量往右边推得极大！
+
+因此：\textbf{无论原假设长什么样，$F$ 检验永远只看右边这一条尾巴（右尾检验）！}
+选定显著性水平 $\alpha$ 后，查找 $F_{q,\, n-k-1}$ 分布第 $1-\alpha$ 百分位数作为临界值 $c$（满足 $P(\Psi > c) = \alpha$）：
+\begin{itemize}
+  \item 若 \textbf{$F_{\mathrm{obs}} > c$}（或右尾 $p = P(\Psi \ge F_{\mathrm{obs}}) < \alpha$）$\;\Longrightarrow\;$ 在 $\alpha$ 水平上拒绝 $H_0$，称这组变量是\textbf{联合统计显著的（Jointly Statistically Significant）}！
+  \item 若 $F_{\mathrm{obs}} \le c$ $\;\Longrightarrow\;$ 不能拒绝 $H_0$，称它们是\textbf{联合不显著的}。
+\end{itemize}
+
+先看一眼教材配图展示的 $F$ 分布右尾拒绝域长相（注：原课件在转录时将此图的文件名与图注误标为 $t$ 分布，实拍原图实际上是 \textbf{$F_{3, 60}$ 分布的 5\% 临界值 $2.76$ 与右尾拒绝域示意图}）：
+
+\figimg[0.72]{t_critical_rejection_region.png}
+\figcap{图 4.7}{在一个 $F_{3,60}$ 分布中的 5\% 临界值和拒绝域}
+
+\emph{（上面教材原图展示了自由度为 $(3, 60)$ 时的 $5\%$ 临界值 $2.76$；注意 $F$ 分布不是对称钟形，而是从 $0$ 出发、先升后拖出一条右长尾的偏态曲线！下面我们在视觉资产 4-8 里将精确重绘棒球案例对应的 $F_{3, 347}$ 分布图。）}
+
+\subsubsection{回到棒球薪资案：现场算出一锤定音的 $F$ 值！}
+
+代入前面表格里的数值（$q = 3,\; d = n - k - 1 = 347$）：
+
+{\small
+\noindent\begin{tabularx}{\linewidth}{@{}L L L@{}}
+\toprule
+\textbf{计算步骤} & \textbf{棒球例代入数值} & \textbf{数学表达式} \\
+\midrule
+1. 算施加约束增加的拟合损失 & $198.311 - 183.186 = \mathbf{15.125}$ & $SSR_r - SSR_{ur}$ \\
+2. 算每条约束的平均损失（分子） & $15.125 / 3 \approx \mathbf{5.0417}$ & $(SSR_r - SSR_{ur}) / q$ \\
+3. 算完整模型平均噪声方差（分母） & $183.186 / 347 \approx \mathbf{0.5279}$ & $SSR_{ur} / (n - k - 1)$ \\
+4. 相除得观测 $F$ 统计量 & $5.0417 / 0.5279 \approx \mathbf{9.550}$ & $F_{\mathrm{obs}}$，参考分布 $F_{3, 347}$ \\
+\bottomrule
+\end{tabularx}
+\par}
+
+现在对照 $F_{3, 347}$ 分布查右尾门槛：
+\begin{itemize}
+  \item \textbf{精确有限自由度临界值}（由 Python \texttt{scipy.stats.f} 核验）：
+  \begin{itemize}
+    \item $5\%$ 水平临界值：\textbf{$c_{5\%} \approx 2.631$}
+    \item $1\%$ 水平临界值：\textbf{$c_{1\%} \approx 3.839$}
+  \end{itemize}
+  \emph{（注：原课件写了 $2.60$ 和 $3.78$，那是把分母自由度 $347$ 近似当成无穷大 $\infty$ 查表得到的近似临界值，严谨报告建议写精确值 $2.631$ 和 $3.839$；不管用哪一组，拒绝结论完全一致！）}
+  \item \textbf{观测值与 $p$ 值}：$F_{\mathrm{obs}} = 9.550$ 远远超过 $3.839$，对应的右尾概率更是小到令人震惊：
+  \[
+  p = P(\Psi_{3,347} \ge 9.550) \approx 4.47 \times 10^{-6}
+  \]
+  \item \textbf{最终判决}：我们在 \textbf{$1\%$（乃至 $0.001\%$）的极高显著性水平上坚决拒绝原假设 $H_0: \beta_3 = \beta_4 = \beta_5 = 0$}！三项击球表现指标对球员工资是\textbf{高度联合显著的}！
+\end{itemize}
+
+\begin{academicWarn}[严谨推论边界提醒]
+拒绝 $H_0$ 只告诉我们“\texttt{bavg, hrunsyr, rbisyr} \textbf{作为一组}对解释 $\log(salary)$ 很有贡献（至少有一个系数不为 0）”。\textbf{单靠这个联合 $F$ 检验，还不能直接指认到底是其中哪一个或哪几个具体在起作用！} 如果你想知道究竟是谁，需要再另外设定假设去检验（比如把 \texttt{rbisyr} 单独拎出来，或者删掉 \texttt{bavg} 再对比）。
+\end{academicWarn}
+
+\figimg[1.0]{4-8.pdf}
+\figcap{视觉资产 4-8}{棒球薪资案四步计算流水线与 $F_{3, 347}$ 右尾拒绝域}
+\begin{academicAsset}[视觉资产 4-8｜左右对照计算流与精确尾图（对应蓝图 F-2）]
+\textbf{教学目的}：完整复现棒球例的每一步数值转化，并给出匹配本例精确自由度 $(3, 347)$ 的分布图（替代错标的旧图）。
+
+\textbf{画面构图}：
+\begin{itemize}
+  \item \textbf{左栏（计算流水线卡片）}：清晰列示 $SSR_r = 198.311 \to SSR_{ur} = 183.186$（旁注差值 $15.125$）；下方并列展示分子 $15.125 / 3 = 5.0417$ 与分母 $183.186 / 347 = 0.5279$；箭头汇聚得 $F_{\mathrm{obs}} = 9.550$。
+  \item \textbf{右栏（$F_{3, 347}$ 密度与右尾放大图）}：横轴范围 $[0, 11]$。从 $2.631$（5\% 临界）起往右填充浅品红色拒绝域；用虚线标出 $3.839$（1\% 临界）；在远右方的 \textbf{$9.550$} 处插上一面亮红色旗帜，旁注 \textbf{$p \approx 4.47 \times 10^{-6}$（远远碾压拒绝线！）}。右下角可附加一个对数纵轴局部放大框，看清 $9.550$ 处微小的尾巴面积。
+\end{itemize}
+\textbf{图注建议}：“尽管三个表现变量的单个 $t$ 均不显著，但同时约束它们为零带来的平均拟合损失（$5.04$）是背景噪声方差（$0.53$）的 $9.55$ 倍，在 $F_{3,347}$ 右尾的 $p$ 值低至百万分之四点五。”
+\end{academicAsset}
+
+\subsection{彻底破案（拓展反例）：为什么三个 $t$ 都不显著，联合 $F$ 却能炸出天价？}
+
+前面提到棒球案例是因为 \texttt{hrunsyr} 和 \texttt{rbisyr} 高度相关。很多同学还是想在几何上看个明白：\textbf{两个变量都不显著，怎么一合并就显著了？}
+
+来看看教学蓝图里设计的一个绝美纯数值反例（\emph{注：本节数值为帮助隔离协方差作用的纯教学构造，非实证数据集}）：
+
+假设某回归同时估计出两个关键系数 $\hat{\mathbf{b}} = (\hat{b}_1,\; \hat{b}_2)^\top = (1.5,\; -1.5)^\top$，并且两者的边际标准误都正好是 $1$。残差自由度还是 $d = 347$。
+\begin{itemize}
+  \item \textbf{看单独 $t$ 检验}：$|t_1| = 1.5 < 1.967$，$|t_2| = |-1.5| = 1.5 < 1.967$。\textbf{两个都单独不显著！} 连各自的 95\% 边际置信区间 $[-0.47, 3.47]$ 和 $[-3.47, 0.47]$ 都稳稳包含 $0$！
+\end{itemize}
+
+现在只改变一个看不见的数字——两个估计量之间的估计相关系数 $\rho$（保持两个边际标准误完全死死不变 $= 1$）：
+\begin{enumerate}
+  \item \textbf{情景 A（互不相关 $\rho = 0$）：} $\hat{V}_A = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$。
+   联合检验 $H_0: b_1 = b_2 = 0$ 的统计量相当于按方差逆矩阵加权的距离平方除以 $2$：
+   \[
+   F_A = \frac{1}{2} \hat{\mathbf{b}}^\top \hat{V}_A^{-1} \hat{\mathbf{b}} = \frac{1.5^2 + (-1.5)^2}{2} = \frac{4.5}{2} = \mathbf{2.25}
+   \]
+   查 $F_{2, 347}$ 的 5\% 临界值为 $3.022$，$p \approx 0.107 > 0.05$，\textbf{联合不显著！}
+  \item \textbf{情景 B（高度正相关 $\rho = 0.9$）：} $\hat{V}_B = \begin{pmatrix} 1 & 0.9 \\ 0.9 & 1 \end{pmatrix}$。
+
+   \emph{（解释一下为什么现实里自变量高度负相关时斜率正相关、或者自变量高度正相关时斜率负相关！比如本例估计值正相关 $\rho=0.9$，意味着两个系数在抽样时总是\textbf{手挽手一起往上跳、或者一起往下跌}！）}
+
+   手挽手一起跳的时候，数据非常确信“如果一个正了另一个也跟着正”，所以它对\textbf{反方向上的差距 $(1, -1)^\top$ 测得极其精准}（该特征方向的特征值小到只有 $1 - 0.9 = 0.1$！）。而偏偏我们的样本点估计 $(1.5, -1.5)^\top$ \textbf{一正一负}，正巧就踩在了这个极敏感的方向上！计算联合统计量：
+   \[
+   \hat{\mathbf{b}}^\top \hat{V}_B^{-1} \hat{\mathbf{b}} = \frac{4.5}{0.1} = 45 \;\Longrightarrow\; F_B = \frac{45}{2} = \mathbf{22.5}
+   \]
+   $22.5 \gg 3.022$，$p \approx 6.49 \times 10^{-10}$，\textbf{联合极度显著！}
+\end{enumerate}
+
+\textbf{一秒看穿几何魔术}：
+单独做 $t$ 检验，相当于拿一个\textbf{正正方方的正方形盒子}去套估计值；而真正的二维联合 95\% 置信区域，是一个\textbf{由协方差斜拉出来的椭圆}！当 $\rho = 0.9$ 时，置信区域拉成了一根细长的斜雪茄！虽然原点 $(0, 0)$ 依然留在外围的大正方形盒子里（所以两个单独 $t$ 都不显著），但它早就\textbf{被这根细长雪茄甩在了几千里之外}！
+
+\figimg[1.0]{4-9.pdf}
+\figcap{视觉资产 4-9}{边际正方形 vs 倾斜置信椭圆：为什么单 $t$ 全不显著，联合 $F$ 却能拒绝}
+\begin{academicAsset}[视觉资产 4-9｜二维置信椭圆对比图（对应蓝图 F-3，可选拓展）]
+\textbf{教学目的}：用最直观的二维平面几何，永久性打通“单个检验 vs 联合检验”的认知盲区。
+
+\textbf{画面构图}（左右双面板，坐标范围、中心红点 $\hat{\mathbf{b}} = (1.5, -1.5)$ 以及两个虚线画出的边际 95\% 置信正方形 $[-0.47, 3.47] \times [-3.47, 0.47]$ 完全保持一致！）：
+\begin{itemize}
+  \item \textbf{左图（$\rho = 0$，无关联）}：置信区域是一个正圆形 $(b-\hat{b})^\top \hat{V}^{-1}(b-\hat{b}) = 2c$（$c \approx 3.022$）。标出原点 $(0, 0)$ 稳稳落在正圆\textbf{内部}，旁注 \textbf{$F = 2.25 < 3.022$（联合不拒绝）}。
+  \item \textbf{右图（$\rho = 0.9$，强正协方差）}：正方形边际框没变，$(0,0)$ 依然在正方形框里；但真正的 95\% 联合置信椭圆被斜向 $45^\circ$ 拉成了一根细长斜雪茄！原点 $(0, 0)$ 被远远甩在斜雪茄的\textbf{左上方外部}！旁注 \textbf{$F = 22.5 \gg 3.022$（强力拒绝！）}。
+\end{itemize}
+\textbf{图注建议}：“边际 $t$ 区间只检查参数在坐标轴投影上的方盒是否含 0；当两个估计量存在强协方差时，联合置信区域是一个倾斜窄椭圆，原点可以留在方盒内却已被甩出椭圆外。”
+\end{academicAsset}
+
+\figimg[1.0]{4-10.pdf}
+\figcap{视觉资产 4-10}{原假设为真时，$F$ 统计量真的只有 5\% 概率超过临界线吗}
+\begin{academicAsset}[视觉资产 4-10｜固定设计蒙特卡洛模拟验证图（对应蓝图 F-4，可选拓展）]
+\textbf{教学目的}：直观验证在 $H_0$ 成立的固定设计重复抽样中，$F$ 统计量的长期分布与 5\% 拒绝率。
+
+\textbf{制作参数}：设 NumPy 种子 \texttt{202604}，生成 $353 \times 5$ 独立标准正态 $X$ 并加截距，设真斜率 $(1, 0.2, -0.1, 0, 0, 0)$（后三项真为 0），保留前两项作受约束模型。固定设计下每次生成独立 $\mathcal{N}(0,1)$ 误差并做 10{,}000 次复制（QR 分解求两模型 $SSR$）。绘制 10{,}000 个 $F$ 值的经验直方图，叠加深蓝色理论 $F_{3,347}$ 密度线，竖线标出 $2.631$，并在右上角报告实测超过 $2.631$ 的比例（落在 $[0.046, 0.054]$ 的理论两倍标准误范围内）。
+\end{academicAsset}
+
+\subsection{同一个 $F$ 检验的三大考场变身（打通三条看似孤立的公式！）}
+
+学到这里，很多教材会一股脑塞给你三个公式：$F$ 和 $t^2$ 的关系、$R^2$ 型 $F$ 公式、一般约束的 $F$ 检验。别死记硬背！\textbf{它们全都是上面同一条 $(SSR_r - SSR_{ur})$ 投影公式的亲儿子！}
+
+\subsubsection{变身一：只有 1 条约束（$q = 1$）时，必有 $F = t^2$}
+
+如果你只检验单个参数的双侧假设 $H_0: \beta_k = 0$（此时 $q = 1$），那么用 $F$ 检验算出来的结果和用 $t$ 检验算出来的结果，到底是什么关系？
+
+\textbf{答案：严丝合缝，完全等价！而且数值上恒满足：}
+
+\[
+F = t^2
+\]
+
+\textbf{为什么会这样？（一句话几何看懂）}：
+其实不止是 $\beta_k = 0$，对\textbf{任意单条线性约束} $a^\top \boldsymbol{\beta} = a_0$（比如 $\beta_1 = \beta_2$ 或 $\beta_1 + \beta_2 = 1$）都一样！在几何里，在完整模型上加 1 条约束，等价于把拟合地板沿与向量 $v = X(X^\top X)^{-1}a$ 平行的唯一方向砍掉 $1$ 维。沿着这条 1 维线砍掉的拟合长度平方，经过计算正好就是 $\dfrac{(a^\top \hat{\boldsymbol{\beta}} - a_0)^2}{a^\top (X^\top X)^{-1} a} = t^2 \cdot \hat{\sigma}^2_{ur}$！代入 $q=1$ 的 $F$ 公式：
+
+\[
+F = \frac{(SSR_r - SSR_{ur})/1}{\hat{\sigma}^2_{ur}} = \frac{t^2 \cdot \hat{\sigma}^2_{ur}}{\hat{\sigma}^2_{ur}} = t^2
+\]
+
+分布上也完美对应：自由度为 $d$ 的 $t$ 变量平方后，正好服从 $F_{1, d}$ 分布（即 $t_{n-k-1}^2 \sim F_{1,\, n-k-1}$），所以\textbf{双侧 $t$ 检验的 $p$ 值和 $q=1$ 的 $F$ 检验 $p$ 值一模一样！}
+
+\emph{（什么时候用 $t$ 不用 $F$？当你需要检验\textbf{单侧备择假设} $H_1: \beta_k > 0$ 时！因为一平方就把正负号全抹没了，分不清向左还是向右偏，所以检验单参数时，$t$ 检验永远比 $F$ 检验更灵活、更强大。）}
+
+\subsubsection{变身二：$R^2$ 型 $F$ 统计量，以及回归的“整体显著性 $F$ 检验”}
+
+在阅读已发表的论文表格时，作者经常只列出了 $R^2$ 而没印出 $SSR$。只要满足\textbf{“四把安全锁”}，我们就能直接用 $R^2$ 算 $F$ 统计量！
+
+\textbf{推导只需两行}：因为含截距模型下 $SSR_r = SST(1 - R_r^2)$ 且 $SSR_{ur} = SST(1 - R_{ur}^2)$，如果两者拥有\textbf{完全相同的总平方和 $SST > 0$}，代入公式（4.37）后分子分母里的 $SST$ 直接约分消掉：
+
+\begin{equation}
+F = \frac{(R_{ur}^2 - R_r^2) / q}{(1 - R_{ur}^2) / (n - k - 1)} \tag{4.42}
+\end{equation}
+
+这就是大名鼎鼎的 \textbf{$R^2$ 型 $F$ 统计量}！
+
+\begin{academicWarn}[使用 $R^2$ 型 $F$ 公式的四把安全锁（缺一不可！）]
+\begin{enumerate}
+  \item \textbf{同一批样本观测}：两场回归用到的样本行数必须一模一样；
+  \item \textbf{同一个因变量 $y$}：保证两者的 $SST = \sum (y_i - \bar{y})^2$ 是同一个数字；
+  \item \textbf{通常都包含截距项}：只有含截距时常规 $R^2 = 1 - SSR/SST$ 才严丝合缝；
+  \item \textbf{$SST > 0$}：因变量不能是死水一潭的常数。
+\end{enumerate}
+\end{academicWarn}
+
+\emph{（精确度提醒：还是拿棒球例检验一下！表里展示的四位小数 $R_{ur}^2 = 0.6278,\; R_r^2 = 0.5971$，代入上式得 $\frac{(0.6278 - 0.5971)/3}{(1 - 0.6278)/347} \approx \mathbf{9.540}$；而用 $SSR$ 算得的是 $\mathbf{9.550}$——这一微小的尾数差别纯属四舍五入显示精度所致！做题时若同时给了 $SSR$，优先用 $SSR$ 更准。）}
+
+\runhead{特例：回归的“整体显著性检验”（软件默认必印的那一个 $F$ 值！）}
+
+每当你用 Stata 或 R 跑完一个含 $k$ 个解释变量的回归，输出结果右上角总会直接躺着一个 \texttt{F-statistic}。它检验的正是\textbf{所有斜率同时为零}的总约束：
+
+\[
+H_0: \beta_1 = \beta_2 = \cdots = \beta_k = 0 \quad (\text{全部 } k \text{ 个自变量集体毫无用处！})
+\]
+
+\begin{enumerate}
+  \item 这里约束条数 $q = k$；
+  \item 施加约束后，受约束模型只剩下一个孤零零的截距：$y = \beta_0 + u$。最贴合的拟合值就是全体均值 $\bar{y}$，所以 $SSR_r = SST$，\textbf{$R_r^2 = 0$}！
+  \item 把 $R_r^2 = 0$ 和 $q = k$ 塞进 $R^2$ 型公式，立刻得到\textbf{整体显著性 $F$ 统计量}：
+  \begin{equation}
+  F = \frac{R^2 / k}{(1 - R^2) / (n - k - 1)} \tag{4.46}
+  \end{equation}
+\end{enumerate}
+
+\textbf{立刻随手算一算两个例子}：
+\begin{itemize}
+  \item \textbf{棒球例}：$R^2 = 0.6278,\; k = 5,\; n-k-1 = 347$，整体 $F = \frac{0.6278/5}{0.3722/347} \approx \mathbf{117.06}$，大得惊人！
+  \item \textbf{6 家门店续集}：$SST = 220,\; SSR = 12 \implies R^2 = \frac{208}{220} \approx 0.9455,\; k=2,\; df=3$，整体 $F = \frac{(208/220)/2}{(12/220)/3} = \frac{104}{4} = \mathbf{26.0}$（查 $F_{2, 3}$ 的 5\% 临界值为 $9.552$，$p \approx 0.0127 < 0.05$，即使只有 6 家店也在 5\% 水平整体显著！）。
+\end{itemize}
+
+\begin{academicNote}[重要洞察]
+哪怕某个社会科学模型的 $R^2$ 看起来只有可怜的 $0.05$（像例 2 \texttt{math10} 模型，$R^2 = 0.0541,\; k=3,\; n=408$），只要样本量 $n$ 够大，整体 $F = \frac{0.0541/3}{0.9459/404} \approx 7.70$ 照样极显著（$p < 0.0001$）！千万不能单凭 $R^2$ 低就断定所有变量联合无用。
+\end{academicNote}
+
+\subsubsection{变身三：检验一般的非零线性约束（比如固定斜率为 $1$）——绝不能直接套 $R^2$！}
+
+如果理论给出来的约束不光是“谁等于 0”，还夹杂了“某系数等于 $1$”，该怎么办？
+
+来看课件里的经典模板（4.49）：
+
+\begin{equation}
+y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \beta_3 x_3 + \beta_4 x_4 + u \tag{4.49}
+\end{equation}
+
+我们要同时检验 4 条约束：
+
+\[
+H_0: \beta_1 = 1,\;\; \beta_2 = 0,\;\; \beta_3 = 0,\;\; \beta_4 = 0
+\]
+
+这里 $q = 4$（$x_2, x_3, x_4$ 是排除性约束，但 $\beta_1 = 1$ 不是！）。怎么做才对？
+\begin{enumerate}
+  \item \textbf{老老实实把 $H_0$ 代进不受约束模型}：把 $\beta_1 = 1,\; \beta_2 = \beta_3 = \beta_4 = 0$ 代入（4.49），得到 $y = \beta_0 + 1 \cdot x_1 + u$。
+  \item \textbf{把已知项 $x_1$ 移到等号左边！} 构造一个新的因变量 $y^* \equiv y - x_1$：
+   \begin{equation}
+   y - x_1 = \beta_0 + u \tag{4.50}
+   \end{equation}
+   这就是受约束回归（只剩一个截距项！也就是说，算 $y - x_1$ 这列数字自己的总离差平方和 $\sum [(y_i - x_{i1}) - \overline{(y - x_1)}]^2$ 就行了！）。
+  \item \textbf{检查残差可比性}：受约束模型（4.50）算出来的残差是 $(y_i - x_{i1}) - \hat{\beta}_{0, r} = y_i - (\hat{\beta}_{0, r} + 1 \cdot x_{i1})$，它\textbf{货真价实就是原方程施加限制后的 $y_i$ 预测残差}！所以它的残差平方和 $SSR_r$ 与完整模型（4.49）的 $SSR_{ur}$ 完全在同一个尺度上可比！代入基础公式即可：
+   \[
+   F = \frac{(SSR_r - SSR_{ur}) / 4}{SSR_{ur} / (n - 5)}
+   \]
+\end{enumerate}
+
+\begin{academicWarn}[红灯高能警报：为什么这一题绝对不能套用软件印出的 $R^2$ 型 $F$ 公式？]
+看看两个方程等号左边站着的因变量：
+\begin{itemize}
+  \item 不受约束模型（4.49）的因变量是 \textbf{$y$}，软件按 $SST_{ur} = \sum(y_i - \bar{y})^2$ 算 $R_{ur}^2$；
+  \item 受约束模型（4.50）的因变量变成了 \textbf{$y - x_1$}，软件按 $SST_r = \sum[(y_i - x_{i1}) - \overline{(y - x_1)}]^2$ 算 $R_r^2$（在这个只有截距的模型里软件甚至直接报告 $R_r^2 = 0$！）。
+\end{itemize}
+两者的分母 $SST$ \textbf{压根不是同一个数}！前面推导 $R^2$ 型公式靠的是“约掉相同的公共因子 $SST$”，这里 $SST$ 不同约不掉——硬套 $R^2$ 型公式会算出完全荒谬的假答案！（事实上，如果你用软件对 $y - x_1$ 回归得到 $R^2 = 0$，硬套 $R^2$ 公式岂不是得出任何斜率都一样的 $F$ 值？荒唐之极！）
+\end{academicWarn}
+
+\subsection{实操中必须当心的两个“暗雷”}
+
+\begin{enumerate}
+  \item \textbf{缺失值造成的“两批人打架”（$n_r \neq n_{ur}$）}：
+
+   假设原始表里有 500 行，其中变量 $x_4$ 缺了 30 个人的数据。你跑完整模型时软件只用了 $470$ 人（$SSR_{ur}$ 是 470 人的总和）；删掉 $x_4$ 跑受约束模型时，软件一高兴把那 30 个人也放回来了，用 $500$ 人算出 $SSR_r$！两份回归用的不是同一批观测，算出来的 $F$ 统计量完全无效（有时甚至因为样本变了出现诡异负数）！\textbf{铁律：做 $F$ 检验前，务必先剔除全模型中任何含缺失值的行，锁定同一组完整观测再分别回归！}
+  \item \textbf{异方差破坏经典 $SSR$ 型 $F$ 分布}：
+
+   如果存在明显的异方差（MLR.5 失效），那么经典 $F$ 公式里的 $SSR_r - SSR_{ur}$ 和 $SSR_{ur}$ 的比值一般不再严格服从 $F_{q, d}$ 分布。此时在实际计量研究里（第 8 章展开），需使用基于\textbf{异方差稳健协方差矩阵的联合 Wald 检验}！
+\end{enumerate}
+
+\subsubsection{U5 动手自测题（含蓝图 G 三阶原题，先遮住答案自己算！）}
+
+\begin{enumerate}
+  \item \textbf{（基础）} 在棒球薪资例子里，假设只告诉你完整模型（含截距和 5 个斜率）的 $SSR_{ur} = 183.186$、受约束模型（含截距和 2 个斜率）的 $SSR_r = 198.311$、样本量 $n = 353$。请写出所检验的原假设 $H_0$，确定两个自由度并手算 $F$ 统计量，然后与 1\% 临界值（约 $3.839$）对比作出判决。
+  \item \textbf{（理解）} 某模型的三个自变量单独双侧 $t$ 检验的 $|t|$ 值全小于 5\% 临界值。我们能否由此认定这 3 个变量的联合 $F$ 检验在 5\% 水平上也必然无法拒绝？另外，如果从不受约束模型切换到受约束模型后，发现拟合残差平方和没有任何恶化（$SSR_r = SSR_{ur}$ 且 $SSR_{ur} > 0$），此时的 $F$ 统计量和 $p$ 值各是多少？
+  \item \textbf{（迁移）} 设样本量 $n = 45$，完整模型为 $y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \beta_3 x_3 + \beta_4 x_4 + u$，拟合得 $SSR_{ur} = 80$。现在要联合检验假设 $H_0: \beta_1 = 1,\; \beta_2 = \beta_3 = \beta_4 = 0$。研究者把 $y - x_1$ 对截距做回归，算得受约束模型的 $SSR_r = 104$。请计算 $F$ 统计量并在 5\% 显著性水平下作判决（已知 $F_{4, 40}$ 的 5\% 右尾临界值约为 $2.606$），同时说明能否直接拿这两个回归软件报告的 $R^2$ 代入 $R^2$ 型公式。
+\end{enumerate}
+
+\begin{academicAns}[点击核对 U5 自测题答案要点]
+\begin{enumerate}
+  \item 原假设为 $H_0: \beta_3 = \beta_4 = \beta_5 = 0$（三项击球表现斜率同时为零）。自由度：分子约束数 $q = 5 - 2 = 3$，分母 $d = n - k - 1 = 353 - 5 - 1 = 347$。计算：$F = \dfrac{(198.311 - 183.186)/3}{183.186/347} = \dfrac{5.0417}{0.5279} \approx 9.550$。因 $9.550 > 3.839$，在 1\% 显著性水平上坚决拒绝 $H_0$。
+  \item \textbf{不能！} 逐项 $t$ 检验和联合 $F$ 检验所设定的允许拟合空间不同（而且当变量高度相关或估计协方差较强时，单项都可能被宽标准误掩盖），棒球例正是现成反例：3 个 $|t|$ 全不到 $1.51$，联合 $F$ 却高达 $9.55$！若 $SSR_r = SSR_{ur}$ 且 $SSR_{ur} > 0$，说明完整拟合碰巧自己已经满足了全部约束，分子为 $0$，因此 \textbf{$F = 0$}，对应右尾 \textbf{$p = P(\Psi \ge 0) = 1$}。
+  \item 共有 $q = 4$ 条独立约束，完整模型自由度 $d = 45 - 4 - 1 = 40$。计算：$F = \dfrac{(104 - 80)/4}{80/40} = \dfrac{6}{2} = \mathbf{3.000}$。因 $3.000 > 2.606$（精确右尾 $p \approx 0.0295 < 0.05$），在 5\% 水平上\textbf{拒绝 $H_0$}。\textbf{不能}直接代入两个软件报出的 $R^2$，因为完整模型的响应变量是 $y$，而受约束模型的响应变量是 $y - x_1$，两者的总平方和 $SST$ 不同，消去公因子 $SST$ 的前提失效。
+\end{enumerate}
+\end{academicAns}
+
+\clearpage

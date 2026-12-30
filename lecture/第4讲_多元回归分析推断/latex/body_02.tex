@@ -1,0 +1,225 @@
+% ==============================================================================
+% body_02 —— 第一单元（U1）：OLS 估计量的抽样分布
+% ==============================================================================
+
+\section{第一单元（U1）：OLS 估计量的抽样分布——给“子弹落点”画一张地形图}
+
+\subsection{为什么光有“无偏”和“方差”，还不够做假设检验？}
+
+先回忆第 3 讲给我们打下的地基：
+\begin{itemize}
+  \item \textbf{在假定 MLR.1--MLR.4 下}，OLS 估计量满足条件无偏与无偏：
+  \[
+  \E(\hat{\beta}_j \mid X) = \beta_j \quad \Longrightarrow \quad \E(\hat{\beta}_j) = \beta_j
+  \]
+  （顺带复习一个极重要细节：如果遗漏了某个变量，只有当该遗漏变量\textbf{既对 $y$ 有真实影响}、\textbf{又与 $x_j$ 存在适当的偏关联}时，才会给 $\hat{\beta}_j$ 带来遗漏变量偏误。）
+  \item \textbf{再加上 MLR.5（同方差性 $\Var(u \mid X) = \sigma^2$）}，我们拿到了斜率方差的精确公式，以及噪声方差的无偏估计：
+  \[
+  \Var(\hat{\beta}_j \mid X) = \frac{\sigma^2}{SST_j(1 - R_j^2)}, \qquad \hat{\sigma}^2 = \frac{SSR}{n - k - 1}
+  \]
+  \item \textbf{高斯—马尔科夫定理}：在 MLR.1--MLR.5 下，OLS 估计量是\textbf{最优线性无偏估计量（BLUE）}。
+\end{itemize}
+
+现在问你一个问题：假如我告诉你某射手打靶“平均对准靶心”（期望 $= 0$），而且“散布标准差 $= 1$ 环”。\textbf{请问：他这一枪打出超过 $2$ 环以外的概率是多少？}
+
+\textbf{答不出来！} 因为期望和方差只描述了一阶矩和二阶矩。他可能呈对称的钟形正态分布，也可能呈平顶的均匀分布，还可能长着两条极夸张的厚尾巴——\textbf{不知道分布的完整形状，我们就无法算出“打偏这么远的概率有多大”！}
+
+\subsubsection{线索就藏在 FWL 的那条误差公式里}
+
+把第 3 讲我们亲手证过的 FWL 误差表达式再请出来看一眼：
+
+\[
+\hat{\beta}_j - \beta_j = \frac{\sum_{i=1}^n \hat{r}_{ij} u_i}{\sum_{i=1}^n \hat{r}_{ij}^2}
+\]
+
+请你盯着这个式子看三秒：
+\begin{itemize}
+  \item 一旦固定样本里的自变量表 $X$（包含所有解释变量与截距列），分母 $\sum \hat{r}_{ij}^2$ 和分子里的权重 $\hat{r}_{ij}$ \textbf{统统变成了已知的固定常数}！
+  \item 式子右边唯一还在随机跳动的，只有每个人的真实误差 $u_1, u_2, \dots, u_n$！
+  \item 也就是说：\textbf{$\hat{\beta}_j$ 本质上就是一串误差 $u_i$ 按权重加起来的结果！}
+\end{itemize}
+
+数学上有一个极美妙的性质：\textbf{正态随机变量的线性组合，依然是正态随机变量！} 于是，只要总体误差 $u$ 自己服从正态分布，OLS 估计量 $\hat{\beta}_j$ 就会自动继承正态分布的完美身段！
+
+\subsection{假定 MLR.6（正态性）与经典线性模型（CLM）}
+
+为了在有限样本里把 $\hat{\beta}_j$ 的完整抽样分布彻底算出来，我们请出横截面回归的第六条、也是最后一条假定：
+
+\begin{academicDef}[假定 MLR.6（正态性假定，Normality）]
+总体误差 $u$ 独立于全部解释变量 $x_1, x_2, \dots, x_k$，且服从均值为 $0$、方差为 $\sigma^2$ 的正态分布：
+\[
+u \sim \mathcal{N}(0, \sigma^2) \quad\text{（且独立于 } x_1, \dots, x_k\text{）}
+\]
+\end{academicDef}
+
+\begin{academicWarn}[术语勘误提醒]
+原始课件讲义中有两处误将简称拼写成了 \texttt{CML}，正确标准缩写是 \textbf{CLM（Classical Linear Model，经典线性模型）}。记住：\textbf{MLR.1--MLR.5} 叫高斯—马尔科夫假定；把 \textbf{MLR.1--MLR.6} 全部凑齐，才叫\textbf{经典线性模型（CLM）假定}！
+\end{academicWarn}
+
+\subsubsection{把 MLR.1 到 MLR.6 压缩成一句话}
+
+其实，MLR.1、MLR.4、MLR.5 和 MLR.6 四条关于“$u$ 和 $y$ 怎么分布”的假定，完全可以合并写成一个极其干净的条件分布公式：
+
+\[
+y \mid \mathbf{x} \sim \cB{N\bigl(\beta_0 + \beta_1 x_1 + \beta_2 x_2 + \cdots + \beta_k x_k,\; \sigma^2\bigr)}
+\]
+
+这里 $\mathbf{x} = (x_1, x_2, \dots, x_k)$。用几何画面去理解，简直清晰无比：
+\begin{itemize}
+  \item 在 $n$ 维样本空间外看模型：随着自变量 $\mathbf{x}$ 在地板上移动，总体平均值像一条笔直的斜坡向上爬升；而每个位置的真实 $y$ 值，都像挂在这条斜坡周围的一座座\textbf{一模一样、胖瘦完全相同（方差恒为 $\sigma^2$）的对称高斯钟形小山峰}！
+  \item 在 $n$ 维样本空间内部看误差向量 $\mathbf{u} = (u_1, \dots, u_n)^{\mathrm{T}}$：结合随机抽样 MLR.2，给定设计矩阵 $X$ 后，整列误差向量满足：
+  \[
+  \mathbf{u} \mid X \sim \mathcal{N}(\mathbf{0},\; \sigma^2 \mathbf{I}_n)
+  \]
+  其中 $\mathbf{I}_n$ 是 $n$ 阶单位矩阵。在 $n$ 维空间里，它长成一团\textbf{向四周八方均匀辐射、各向同性的“标准球形高斯云”}！记住这个“球形云”画面——后面 $t$ 分布和 $F$ 分布的所有定理，全是从这团球里长出来的！
+\end{itemize}
+
+\subsubsection{顺带升级：CLM 下 OLS 的王冠更亮了！}
+
+很多考题会故意混淆 \textbf{BLUE} 和 \textbf{MVUE}，请你记住精确区别：
+\begin{itemize}
+  \item 在\textbf{高斯—马尔科夫假定（MLR.1--MLR.5）}下，我们并不知道 $u$ 是不是正态分布，此时只能证明 OLS 是 \textbf{BLUE}（仅在“\textbf{线性}无偏”估计量这个圈子里方差最小）。
+  \item 一旦补齐了正态性，满足\textbf{经典线性模型假定（MLR.1--MLR.6）}，可以严格证明：OLS 估计量是\textbf{最小方差无偏估计量（MVUE）}——哪怕有人用极其复杂的\textbf{非线性}无偏公式来跟 OLS 比赛，在方差上也照样赢不了 OLS！
+\end{itemize}
+
+\subsection{现实反思：正态性假定（MLR.6）在现实中合理吗？}
+
+千万别把假定当教条！在具体研究里，$u$ 到底服不服从正态分布，是一个完全取决于具体经济数据的\textbf{经验问题}。
+
+以工资方程为例：没有任何一条经济学定理规定“在给定 $educ, exper, tenure$ 时，小时工资 $wage$ 必须服从正态分布”。恰恰相反，现实里 $wage$ 至少有\textbf{两条明显打脸正态分布的特征}：
+\begin{enumerate}
+  \item \textbf{左边界被砍了一刀}：正态分布的取值范围是 $(-\infty, +\infty)$，理论上允许出现负数；但现实里小时工资\textbf{绝不可能是负数}（$wage > 0$），图像右边拖着长尾巴，严重右偏！
+  \item \textbf{最低工资法的“人为堆砌”}：由于存在法定最低工资，大量低技能劳动者的工资会\textbf{齐刷刷地卡在同一个最低工资线上}，形成一个突兀的尖峰，这与平滑连续的钟形正态曲线完全矛盾。
+\end{enumerate}
+
+\textbf{那怎么办？实战中有两个救星：}
+\begin{enumerate}
+  \item \textbf{对因变量取对数变换}：把 $wage$ 换成 $\log(wage)$！取对数能把向右疯狂拉长的贫富长尾“压回来”，让条件分布变得对称、圆润得多，更接近正态性质。
+  \item \textbf{大样本兜底（剧透第 5 章！）}：就算在某些场景里（比如因变量只能取 $0, 1$ 或少量整数），不管怎么变换都明显不服从正态分布，也别慌！在第 5 章我们将学到：当样本容量 $n$ 足够大时，拜\textbf{中心极限定理}所赐，即便没有 MLR.6，OLS 估计量依然近似服从正态分布，$t$ 检验和 $F$ 检验依然大样本有效！但在\textbf{第 4 章的有限样本精确理论里}，我们先握紧 MLR.6 这张通行证，把推导走通。
+\end{enumerate}
+
+\figimg[1.0]{4-1.pdf}
+\figcap{视觉资产 4-1}{CLM 的“等厚钟形走廊”与对数变换的救赎（\texttt{wage} vs \texttt{log(wage)}）}
+\begin{academicAsset}[视觉资产 4-1｜双面板图]
+\textbf{教学目的}：左边把 $y \mid x \sim \mathcal{N}(\beta_0 + \beta_1 x, \sigma^2)$ 具象化；右边解释为什么水平工资违反 MLR.6 而对数工资接近 MLR.6。
+
+\textbf{画面构图}：
+\begin{itemize}
+  \item \textbf{左图（CLM 三维切片图）}：画一条斜向上的深蓝色总体回归线 $\E(y\mid x)$。在 $x=8, 12, 16$ 三个刻度上，垂直立起三座\textbf{高度、胖瘦完全一致}的半透明琥珀色正态钟形曲线（标注：“均值随 $x$ 线性上升，但形状对称、方差恒为 $\sigma^2$ —— 这就是 CLM！”）。
+  \item \textbf{右图（上下对比小直方图）}：上方画 \texttt{wage} 分布，用品红色竖线标出“$0$ 下限截断”与“最低工资尖峰堆积”，拖出长长右尾；下方画取对数后的 \texttt{log(wage)} 分布，平滑贴合一条深蓝色正态拟合曲线（标注：“取对数拉平右尾，更靠近 MLR.6”）。
+\end{itemize}
+\textbf{图注建议}：“CLM 要求给定解释变量后，结果围绕回归线呈现完全等宽的正态钟形分布；现实中工资等正偏变量常违背正态性，取对数是经典的改善手段。”
+\end{academicAsset}
+
+\subsection{从“正态（定理 4.1）”走向“$t$ 分布（定理 4.2）”的惊险一跃}
+
+\subsubsection{第一步：先假设上帝偷偷告诉了我们 $\sigma$（定理 4.1）}
+
+\begin{academicThm}[定理 4.1（OLS 估计量的正态抽样分布）]
+在经典线性模型假定 \textbf{MLR.1--MLR.6} 下，以自变量的样本设计矩阵 $X$ 为条件（$X$ 满列秩），对每个系数 $j = 0, 1, \dots, k$：
+\[
+\hat{\beta}_j \mid X \sim N\bigl(\beta_j,\; \Var(\hat{\beta}_j \mid X)\bigr)
+\]
+将其减去均值、除以真实抽样标准差 $\mathrm{sd}(\hat{\beta}_j \mid X) = \sqrt{\Var(\hat{\beta}_j \mid X)}$ 做标准化后：
+\[
+\frac{\hat{\beta}_j - \beta_j}{\mathrm{sd}(\hat{\beta}_j \mid X)} \sim \mathcal{N}(0, 1)
+\]
+\end{academicThm}
+
+\textbf{细心读两句细节}：
+\begin{itemize}
+  \item 为什么第二个标准化式子后面把条件 \texttt{| X} 拿掉了也能成立？因为不管你抽到的 $X$ 长成什么样，标准化后的条件分布永远是同一个不依赖于 $X$ 的标准正态分布 $\mathcal{N}(0, 1)$！按概率论规律，每个切片都是 $\mathcal{N}(0, 1)$，合起来的总分布也照样是 $\mathcal{N}(0, 1)$。
+  \item \textbf{但是！定理 4.1 有一个致命的“不可操作性”}：分母 $\mathrm{sd}(\hat{\beta}_j \mid X) = \frac{\sigma}{\sqrt{SST_j(1 - R_j^2)}}$ 里，藏着一个永远算不出来的未知数——\textbf{总体误差标准差 $\sigma$}！
+\end{itemize}
+
+\subsubsection{第二步：把未知的 $\sigma$ 换成样本算出来的 $\hat{\sigma}$（定理 4.2）}
+
+在真实工作里，我们手里只有拿残差算出来的无偏估计量 $\hat{\sigma} = \sqrt{\frac{SSR}{n - k - 1}}$。于是，把定理 4.1 分母里的 $\sigma$ 替换成 $\hat{\sigma}$，抽样标准差 $\mathrm{sd}(\hat{\beta}_j \mid X)$ 就变成了人人都能算出来的\textbf{标准误 $\mathrm{se}(\hat{\beta}_j)$}！
+
+代换之后，原来的标准正态分布还能稳得住吗？\textbf{不能了！分布立刻变成了自由度为 $n - k - 1$ 的 $t$ 分布：}
+
+\begin{academicThm}[定理 4.2（标准化估计量的 $t$ 分布）]
+在经典线性模型假定 \textbf{MLR.1--MLR.6} 下（$X$ 满列秩，且 $n > k+1$），对任意参数 $j = 0, 1, \dots, k$：
+\[
+\cM{\frac{\hat{\beta}_j - \beta_j}{\mathrm{se}(\hat{\beta}_j)}} \sim t_{n - k - 1}
+\]
+其中 $k$ 为模型中斜率（解释变量）的个数，$k+1$ 为含截距的回归系数个数，自由度 $df = n - k - 1$。
+\end{academicThm}
+
+\subsubsection{为什么一换上 $\hat{\sigma}$，正态曲线就会长出“肥尾巴”？}
+
+这里藏着全章最值得品味的两个直觉：
+
+\textbf{1. 物理/抽样直觉（分母也在摇晃！）}
+\begin{itemize}
+  \item 在定理 4.1 里，分母 $\mathrm{sd}(\hat{\beta}_j \mid X)$ 是个\textbf{铁板钉钉的固定常数}，只有分子 $\hat{\beta}_j - \beta_j$ 在左右摇晃。
+  \item 换成 $\mathrm{se}(\hat{\beta}_j)$ 之后，\textbf{分母里的 $\hat{\sigma}$ 也跟着每次抽样一起摇晃！}
+  \item 最要命的是：万一某次抽样碰巧数据点贴得格外紧，算出来的 $\hat{\sigma}$ 意外偏小，分母一缩水，整个比值 $(\hat{\beta}_j - \beta_j)/\mathrm{se}(\hat{\beta}_j)$ 就会被猛地放大，冲到远离 $0$ 的极远方！
+  \item 这种“分子分母同时踩不稳”的双重不确定性，把更多概率质量从钟形正中间挤向左右两侧，让曲线长出了比标准正态\textbf{更厚实的“肥尾巴（Heavy Tails）”}！所以做判断时，我们必须把门槛定得比标准正态更严格（临界值更大）才敢拍板。
+\end{itemize}
+
+\textbf{2. 几何神级直觉（一图打通 U1 的 $t$ 分布与 U5 的 $F$ 分布！）}
+
+让我们钻进 $n$ 维样本空间，看一眼那团球形高斯云 $\mathbf{u}/\sigma \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_n)$ 发生了什么：
+\begin{itemize}
+  \item 把我们做推断的比率稍微变形拆成\textbf{分子 $\div$ 分母}：
+  \[
+  \frac{\hat{\beta}_j - \beta_j}{\mathrm{se}(\hat{\beta}_j)} = \frac{\oldfrac{\hat{\beta}_j - \beta_j}{\mathrm{sd}(\hat{\beta}_j \mid X)}}{\hat{\sigma} / \sigma} = \frac{Z}{\sqrt{\oldfrac{SSR / \sigma^2}{n - k - 1}}}
+  \]
+  \item \textbf{看分子 $Z$ 在哪儿}：由 FWL 公式，分子是 $\mathbf{u}/\sigma$ 沿着纯净方向 $\hat{\mathbf{r}}_j$（它躺在解释变量铺成的 $(k+1)$ 维\textbf{“模型地板”内部}）做一维投影得到的坐标！所以 $Z \sim \mathcal{N}(0, 1)$。
+  \item \textbf{看分母 $SSR / \sigma^2$ 在哪儿}：由第 3 讲一阶条件，样本残差向量 $\hat{\mathbf{u}}$ \textbf{严格垂直（$90^\circ$ 正交）于整块模型地板}！它生活在地板正上方的 $(n - k - 1)$ 维正交补空间里。把球形云往这 $n - k - 1$ 个互相垂直的单位方向上投影，得到 $n - k - 1$ 个相互独立的标准正态坐标，平方相加正是卡方分布：$SSR / \sigma^2 \sim \chi^2_{n-k-1}$！
+  \item \textbf{高潮来了}：对于球形正态分布，\textbf{投影到两个互相垂直的子空间上的分量，在统计上必定完全相互独立！}
+  \item 一个标准正态变量 $Z$，除以一个跟它完全独立、且除以自身自由度的卡方变量开根号 $\sqrt{\chi^2_{df} / df}$——\textbf{这正是数理统计学里 $t_{df}$ 分布的严格定义！}
+\end{itemize}
+
+而当自由度 $n - k - 1$ 越来越大（比如超过 $120$），根据大数定律，分母上的 $\hat{\sigma}/\sigma$ 会稳稳收敛锁定到 $1$，分母不再乱晃，$t$ 分布的肥尾巴渐渐收瘦，最后严丝合缝地贴回标准正态分布 $\mathcal{N}(0, 1)$！
+
+\animfig[1.0]{4-2}{00}{29}
+\figcap{视觉资产 4-2}{球形高斯云的正交分裂：为什么 $t$ 分布比正态更“肥尾”？（逐帧动画：自由度 $df$ 由 $2$ 连续扫到 $200$，看右尾如何收瘦）}
+\animhint{4-2}
+\begin{academicAsset}[视觉资产 4-2｜双面板几何 + 交互分布滑块]
+\textbf{教学目的}：用同一个几何图同时看穿 $t$ 分布独立性来源与“小自由度肥尾效应”。（本页已内嵌 PDF 原生逐帧动画，直接点按控制条播放／暂停／单步步进。）
+
+\textbf{画面构图}：
+\begin{itemize}
+  \item \textbf{左图（$n$ 维空间投影解剖）}：底面画浅蓝色 $(k+1)$ 维“模型地板”，地板里亮出翡翠绿箭头 $\hat{\mathbf{r}}_j$（标注：分子 $Z \sim \mathcal{N}(0,1)$ 住在这里）；上方画品红色垂直正交空间，标出残差向量 $\hat{\mathbf{u}}$（标注：分母 $SSR/\sigma^2 \sim \chi^2_{n-k-1}$ 住在这里）；交点打上显眼的直角标志 \texttt{┐}（标注：\textbf{直角正交 $\implies$ 分子分母独立！}）。云雾状半透明球代表 $\mathbf{u}/\sigma$。
+  \item \textbf{右图（动态滑块对比 $df \in [2, 200]$）}：叠加两条曲线：琥珀金虚线 $\mathcal{N}(0,1)$ 与深蓝色实线 $t_{df}$。重点放大右尾 $[1.5, 4.5]$ 区域，标出 97.5\% 双侧临界值随自由度滑块移动的变化：$df=3$ 时 $c = 3.182$（尾巴明显更厚！），$df=25$ 时 $c = 2.060$，$df=120$ 时 $c = 1.980$，最终趋近 $1.960$。
+\end{itemize}
+\textbf{图注建议}：“模型地板与残差空间互相垂直，使得标准化的斜率估计与残差方差相互独立；用随机波动的 $\hat{\sigma}$ 代替未知 $\sigma$，会在小样本下撑肥分布的两条尾巴。”
+\end{academicAsset}
+
+\subsection{老朋友回来验算：6 家门店的抽样分布长什么样？}
+
+还记得第 3 讲那 6 家门店的迷你数据吗？我们来连上今天的接口（\emph{注：本例属于沿用第 3 讲教学构造的 6 行小样本，用于演示有限样本公式手算}）：
+\begin{itemize}
+  \item 第 3 讲已算出：$n = 6,\; k = 2$（面积 $x_1$ 与偏远度 $x_2$），拟合方程 $\hat{y} = 10 + 2x_1 - 6x_2$。
+  \item 残差平方和 $SSR = 12$，残差自由度 $df = 6 - 2 - 1 = 3$。
+  \item 误差标准差估计：$\hat{\sigma} = \sqrt{12 / 3} = 2$。
+  \item 面积斜率的标准误：$\mathrm{se}(\hat{\beta}_1) = \frac{\hat{\sigma}}{\sqrt{SSR_1}} = \frac{2}{\sqrt{12}} = \frac{1}{\sqrt{3}} \approx 0.5774$。
+\end{itemize}
+
+假定这 6 家门店的数据满足 CLM 假定（MLR.1--MLR.6），由定理 4.2 可知：
+
+\[
+\frac{\hat{\beta}_1 - \beta_1}{\mathrm{se}(\hat{\beta}_1)} \sim t_{3}
+\]
+
+你看！自由度只有区区 $3$。如果有人不管不顾直接套用正态近似临界值 $1.96$，就会错得离谱——真正的 $t_3$ 分布双侧 5\% 临界值高达 \textbf{$3.182$}！这正是小样本下 $t$ 分布“肥尾惩罚”的威力。
+
+\subsubsection{U1 动手自测题（先遮住答案自己想一遍！）}
+
+\begin{enumerate}
+  \item \textbf{（基础）} 某研究用 $n = 50$ 个企业样本，对含截距项的 4 个解释变量（$k=4$）做 OLS 回归，同时满足 CLM 假定。模型中待估的未知参数一共有几个（含 $\sigma^2$）？但构造检验斜率的 $t$ 统计量时，应查找自由度为多少的 $t$ 分布？
+  \item \textbf{（理解）} 为什么在假定 MLR.1--MLR.5 下我们说 OLS 是 BLUE，而在加入 MLR.6 后可以说 OLS 是最小方差无偏估计（MVUE）？这两句话的区别在哪里？
+  \item \textbf{（迁移）} 某研究者只用 $(x_1, x_2)$ 就能完美满足 $\E(u \mid x_1, x_2) = 0$，但因为觉得样本太小，硬是自己手算了一个“把 $\mathrm{se}(\hat{\beta}_1)$ 替换成真 $\sigma$ 版本”的公式。可如果他想检验小样本下是不是必须要求 $u$ 服从正态分布，请说明：当 $n=15$ 而误差 $u$ 严重右偏（非正态）时，定理 4.1 和定理 4.2 还能严格成立吗？
+\end{enumerate}
+
+\begin{academicAns}[点击核对 U1 自测题答案要点]
+\begin{enumerate}
+  \item 如果把回归系数（$\beta_0, \beta_1, \beta_2, \beta_3, \beta_4$ 共 5 个）和误差方差 $\sigma^2$（1 个）全算上，未知参数有 6 个；但\textbf{消耗残差自由度的只有 $k+1 = 5$ 个回归均值参数}，因此残差自由度为 $df = n - k - 1 = 50 - 4 - 1 = 45$，应查 \textbf{$t_{45}$} 分布！
+  \item \textbf{BLUE} 限定在“所有\textbf{线性}无偏估计量”的集合里比较方差（即估计量必须能写成 $\sum w_i y_i$）；加上正态性 MLR.6 构成 CLM 后，OLS 不仅打败一切线性无偏估计量，更达到信息下界，成为所有\textbf{无偏估计量（包含非线性函数在内）}中方差最小的最优者（MVUE）。
+  \item \textbf{不能严格成立。} 定理 4.1 与定理 4.2 是依靠正态随机变量的线性组合仍正态、以及球形正态投影独立性得出的\textbf{有限样本精确结果}。当 $n=15$ 很小时，严重右偏的误差会使 $(\hat{\beta}_1 - \beta_1)/\mathrm{se}(\hat{\beta}_1)$ 的真实抽样分布偏离 $t_{n-k-1}$，大样本正态近似（第 5 章内容）在 $n=15$ 时也往往不够准确。
+\end{enumerate}
+\end{academicAns}
+
+\clearpage

@@ -1,0 +1,366 @@
+% ==============================================================================
+% body_03 —— 第二单元（U2）：单个总体参数的假设检验
+% ==============================================================================
+
+\section{第二单元（U2）：单个总体参数的假设检验——$t$ 检验的“法庭审判”}
+
+有了定理 4.2 这把利器，我们终于可以走上“统计法庭”，对总体参数 $\beta_j$ 的某个具体猜想进行审判了。
+
+在以下所有检验中，默认总体模型为含截距的 $k$ 元线性回归模型：
+
+\[
+y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \cdots + \beta_k x_k + u
+\]
+
+并且满足 CLM 假定（MLR.1--MLR.6），样本容量 $n > k+1$。
+
+\subsection{统计法庭的四步审判逻辑：原假设、备择与 $\alpha$}
+
+很多人觉得假设检验绕口，其实它的底层逻辑和现代法庭的\textbf{“疑罪从无”原则}一模一样：
+
+\begin{enumerate}
+  \item \textbf{立下原假设（Null Hypothesis，记作 $H_0$，课件又称虚拟假设）}：相当于\textbf{“假定被告清白”}。在回归里，最常见的原假设是某个变量在控制其他变量后完全没作用：
+  \[
+  H_0: \beta_j = 0
+  \]
+  \item \textbf{设定备择假设（Alternative Hypothesis，记作 $H_1$，课件又称对立假设）}：相当于\textbf{“控方的起诉主张”}。例如主张它有正效应（$\beta_j > 0$）、负效应（$\beta_j < 0$），或者只是不等于零（$\beta_j \neq 0$）。
+  \item \textbf{规定犯错的容忍上限——显著性水平 $\alpha$（Significance Level）}：
+  \begin{itemize}
+    \item 法庭最怕犯的一种错误，叫\textbf{第一类错误（Type I Error）}：\textbf{原假设 $H_0$ 明明是真的，你却偏偏错判把它拒绝了}——俗称\textbf{“冤枉好人”}！
+    \item $\alpha$ 就是你事先划定的“最多愿意承担多少冤枉好人的风险概率”，最常用的是 \textbf{5\%（0.05）}，有时也用 1\% 或 10\%。
+  \end{itemize}
+  \item \textbf{算出证物强度，决定是否“推翻原假设”}：
+  \begin{itemize}
+    \item 我们站在“先假定 $H_0$ 成立”的立场上，看看手里这组样本算出来的 $\hat{\beta}_j$，跟 $H_0$ 规定的基准值比起来有多离谱。如果离谱到“假如 $H_0$ 为真，出现这么极端结果的概率还不到 $\alpha$”，那我们就认定“清白说不过去了”，\textbf{拒绝 $H_0$，转而支持 $H_1$}！
+  \end{itemize}
+\end{enumerate}
+
+\begin{academicWarn}[统计用语红线（考试扣分重灾区！）]
+\begin{enumerate}
+  \item \textbf{永远不要说“接受 $H_0$”！} 当证据不足时，我们只说\textbf{“在 $\alpha$ 水平上不能拒绝 $H_0$”}（就像法庭判“证据不足、无罪释放”，不代表证明了他绝对清白——事实上，和当前样本相差不大的无数个假设值，我们同样都没法拒绝！）。
+  \item \textbf{结论必须带齐三要素}：明确写出针对的 \textbf{$H_0$、$H_1$ 和显著性水平 $\alpha$}。别笼统地说“变量显著”——如果原假设是 $H_0: \beta_1 = 1$ 而被拒绝，应准确表述为“\textbf{在 $\alpha$ 水平上拒绝 $\beta_1 = 1$ 这一基准值}”。
+  \item \textbf{显著不等于因果}：$t$ 检验检验的是当前设定模型里的条件偏斜率是否异于基准值；要把统计相关性上升到因果效应，依然需要第 3 讲谈过的外生识别依据。
+\end{enumerate}
+\end{academicWarn}
+
+\subsection{检验 $H_0: \beta_j = 0$ 与 $t$ 统计量：一把“标准误尺子”}
+
+\solveroute{写准 $H_0$ 与 $H_1$ 方向, 算 $\hat{\beta}_j - a_j$ 与 $t_{\mathrm{obs}}$, 按 $df$ 查临界值 $c$, 比较并下判决}
+
+\subsubsection{例 1：工资方程中的经验回报}
+
+考虑对数小时工资模型：
+
+\[
+\log(wage) = \beta_0 + \beta_1\, educ + \beta_2\, exper + \beta_3\, tenure + u
+\]
+
+如果我们提出原假设 $H_0: \beta_2 = 0$，它的经济学含义很清楚：\textbf{一旦已经控制了教育年限（$educ$）和现职任期（$tenure$），总工作年数（$exper$）对小时工资的条件预期没有线性偏关联。}
+
+为了检验 $H_0: \beta_j = 0$，把 $\beta_j = 0$ 代入定理 4.2 的公式，立刻得到大名鼎鼎的 \textbf{$t$ 统计量（t statistic）}：
+
+\[
+\cM{t_{\hat{\beta}_j} \equiv \frac{\hat{\beta}_j}{\mathrm{se}(\hat{\beta}_j)}}
+\]
+
+\emph{（贴心建议：写具体题时最好把下标写成变量名，比如 $t_{educ}$、$t_{exper}$。另外提醒一个记号细节：原课件 L124/L167 简写成了 $t_{\hat{j}}$，规范写法应为 $t_{\hat{\beta}_j}$ 或 $t_{\mathrm{obs}}$ 表示当前样本算出的观测值。）}
+
+\textbf{请用一句话记住 $t$ 统计量的本质}：
+$t_{\hat{\beta}_j}$ 测量的是——\textbf{你的估计值 $\hat{\beta}_j$ 距离 $0$，究竟相差了多少个“标准误 $\mathrm{se}(\hat{\beta}_j)$”！}
+\begin{itemize}
+  \item 如果 $t = 0.5$，说明估计值离 0 还不到半个标准误，晃两下就晃回 0 了，绝不足以拒绝 $H_0$。
+  \item 如果 $t = 4.6$，说明估计值跑出去了 4.6 个标准误那么远，靠纯随机噪声撞出这么偏的几率微乎其微！
+\end{itemize}
+
+\subsection{单侧对立假设 vs 双侧对立假设}
+
+具体要把 $t_{\mathrm{obs}}$ 拿去和谁比，取决于你的\textbf{备择假设 $H_1$ 指向哪一边}。
+
+\subsubsection{情形 A：单侧对立假设（One-Sided Alternative）}
+
+\textbf{1. 右尾检验}：$H_0: \beta_j = 0,\quad H_1: \beta_j > 0$
+\begin{itemize}
+  \item 当有充分的理论或常识让我们事先只关心正向效应（排除负数）时，使用右尾检验。
+  \item 在 $H_0$ 为真时，$t_{\hat{\beta}_j}$ 服从以 $0$ 为中心的对称 $t_{n-k-1}$ 分布；而当 $H_1$ 成立（$\beta_j > 0$）时，整个统计量的分布会向右方平移，让我们更有可能观察到较大的正值。\emph{（注：原课件说“备择下 $t$ 的期望值为正”，严格来说当 $df=1$ 时非中心 $t$ 分布甚至没有有限期望，所以更严谨的说法是“分布整体向备择方向偏移”。）}
+  \item 如果选定显著性水平 $\alpha = 5\%$，我们去自由度为 $n - k - 1$ 的 $t$ 分布里，找到\textbf{右边恰好切出 $5\%$ 面积（即第 95 百分位数）}的那个门槛，记作临界值 $c$。
+  \item \textbf{拒绝法则}：只要算出来的观测值满足 \textbf{$t_{\mathrm{obs}} > c$}，就在 $5\%$ 水平上拒绝 $H_0$！
+  \emph{（小示例：自由度 $n-k-1 = 28$ 时，5\% 单侧临界值 $c = 1.701$；只要 $t_{\mathrm{obs}} > 1.701$ 就落入拒绝域。）}
+\end{itemize}
+
+\textbf{2. 左尾检验}：$H_0: \beta_j = 0,\quad H_1: \beta_j < 0$
+\begin{itemize}
+  \item 利用 $t$ 分布关于 $0$ 左右对称的性质，左尾 5\% 面积的临界值就是 \textbf{$-c$}（比如 $df=28$ 时为 $-1.701$）。
+  \item \textbf{拒绝法则}：只要 \textbf{$t_{\mathrm{obs}} < -c$}（够负才行！），就在 5\% 水平上拒绝 $H_0$！
+\end{itemize}
+
+\subsubsection{精讲例 2：学生成绩与学校规模（单侧检验实战）}
+
+研究学校规模对学生数学成绩的影响，模型包含三个变量：\texttt{totcomp}（年均教师年薪）、\texttt{staff}（每千名学生拥有的教职工人数）、\texttt{enroll}（学校注册人数，代表学校规模），样本量 $n = 408$。
+
+\emph{（按材料审校提示：\texttt{math10} 是数学成绩指标，原课件将其表述为 10 分制，具体单位口径以原始数据字典为准；下面所有回归数值均来自原课件。）}
+
+OLS 估计方程如下（括号内是对应标准误）：
+
+\[
+\widehat{math10} = \underset{(6.113)}{2.274} + \underset{(0.00010)}{0.00046}\, totcomp + \underset{(0.040)}{0.048}\, staff - \underset{(0.00022)}{0.00020}\, enroll, \qquad n = 408,\; R^2 = 0.0541
+\]
+
+我们来逐一做检验：
+\begin{enumerate}
+  \item \textbf{残差自由度}：$df = n - k - 1 = 408 - 3 - 1 = 404$。由于 $404$ 很大，$t_{404}$ 与标准正态 $\mathcal{N}(0,1)$ 极其接近（实际软件查精确 $t_{404}$，手算查表常近似用正态值）。
+  \item \textbf{检验学校规模 \texttt{enroll}（假设大班教学拖累成绩：$H_0: \beta_{enroll} = 0,\; H_1: \beta_{enroll} < 0$）}：
+  \begin{itemize}
+    \item 计算 $t$ 统计量：
+    \[
+    t_{enroll} = \frac{-0.00020}{0.00022} \approx -0.9091 \approx -0.91
+    \]
+    \item 查左尾临界值：$t_{404}$ 的 5\% 左尾临界值为 $-1.649$（正态近似为 $-1.65$）。
+    \item \textbf{判决}：因为 $-0.91 > -1.65$（它没有掉到 $-1.65$ 左边那个阴影拒绝域里！），所以在 5\% 水平上\textbf{不能拒绝 $H_0$}。哪怕把标准放宽到 15\%（左尾临界值约 $-1.038$，近似 $-1.04$），$-0.91$ 依然大于 $-1.04$，还是拒绝不了！
+  \end{itemize}
+  \item \textbf{检验每千人教职工数 \texttt{staff}（$H_0: \beta_{staff} = 0,\; H_1: \beta_{staff} > 0$）}：
+  \begin{itemize}
+    \item $t_{staff} = \frac{0.048}{0.040} = 1.20$。
+    \item 右尾 10\% 临界值为 $1.284$（正态近似 $1.282$）。因为 $1.20 < 1.282$，所以即便在 10\% 水平上也\textbf{不能拒绝 $H_0$}。
+  \end{itemize}
+  \item \textbf{检验教师年薪 \texttt{totcomp}}：
+  \begin{itemize}
+    \item $t_{totcomp} = \frac{0.00046}{0.00010} = 4.60$。即使在 1\% 的极严格水平上（双侧临界值约 $2.588$，近似 $2.58$），它也稳稳落入拒绝域（$p \approx 5.66 \times 10^{-6}$），高度拒绝 $\beta_{totcomp} = 0$！
+  \end{itemize}
+\end{enumerate}
+
+\subsubsection{情形 B：双侧对立假设（Two-Sided Alternative）}
+
+绝大多数时候，经济理论并没把话说死，或者哪怕心有预期，直接做双侧检验也是最稳妥的选择：
+
+\[
+H_0: \beta_j = 0, \qquad H_1: \beta_j \neq 0
+\]
+\begin{itemize}
+  \item \textbf{拒绝法则}：只要偏离 0 太远，不管是正方向还是负方向都算违背原假设！即：
+  \[
+  |t_{\mathrm{obs}}| > c
+  \]
+  \item \textbf{临界值怎么查？} 如果总显著性水平是 $\alpha = 5\%$，需要把这 $5\%$ 的冤枉风险\textbf{左右平分}——右尾切 $2.5\%$，左尾也切 $2.5\%$！因此双侧检验的临界值 $c$，就是自由度为 $n - k - 1$ 的 $t$ 分布的 \textbf{第 $1 - \alpha/2$（即 97.5）百分位数}。
+  \emph{（小示例：当 $df = 25$ 时，双侧 5\% 临界值 $c = 2.060$；当 $df = 40$ 时，$c = 2.021$。）}
+\end{itemize}
+
+\begin{academicWarn}[科研伦理与本课程默认约定]
+\begin{enumerate}
+  \item \textbf{默认约定}：在考题或教材未明确指出备择方向时，一律默认做\textbf{双侧检验}；未明确指出显著性水平时，一律默认 \textbf{$\alpha = 5\%$}。
+  \item \textbf{学术底线提醒}：绝不允许跑完回归看到系数是正的，才事后偷偷宣称“我本来就打算做右尾单侧检验”！因为原本 10\% 才过关的双侧检验，偷换成单侧就会瞬间在 5\% 水平过关——这相当于偷改规则把“冤枉好人”的真实风险翻倍，属于数据窥探（p-hacking）大忌。
+\end{enumerate}
+\end{academicWarn}
+
+\subsubsection{精讲例 3：大学 GPA 的决定因素（双侧检验实战）}
+
+考察大学成绩（\texttt{colGPA}）与高中成绩（\texttt{hsGPA}）、大学能力测验分数（\texttt{ACT}）、大学缺课次数（\texttt{skipped}）的关系，$n = 141$：
+
+\[
+\widehat{colGPA} = \underset{(0.33)}{1.39} + \underset{(0.094)}{0.412}\, hsGPA + \underset{(0.011)}{0.015}\, ACT - \underset{(0.026)}{0.083}\, skipped, \qquad n = 141,\; R^2 = 0.234
+\]
+
+\begin{enumerate}
+  \item \textbf{自由度与临界值}：$df = 141 - 3 - 1 = 137$。查精确 $t_{137}$ 分布，双侧 5\% 临界值为 $1.977$，双侧 1\% 临界值为 $2.612$（原课件用大样本正态近似值 $1.96$ 与 $2.58$）。
+  \item \textbf{逐项双侧检验}：
+  \begin{itemize}
+    \item \texttt{hsGPA}：$t = \frac{0.412}{0.094} \approx 4.383$，远大于 $2.612$，在任何常见水平（包括 1\% 乃至 0.1\%）上都拒绝 $\beta_{hsGPA} = 0$。
+    \item \texttt{skipped}：$t = \frac{-0.083}{0.026} \approx -3.192$，取绝对值 $|t| = 3.192 > 2.612$（且 $> 2.58$），在 1\% 水平上拒绝 $\beta_{skipped} = 0$（说明在控制高中成绩与 ACT 后，缺课次数越多大学成绩越低）。
+    \item \texttt{ACT}：顺手算一下 $t = \frac{0.015}{0.011} \approx 1.364$，$|t| = 1.364 < 1.977$，在 5\%（甚至 10\% 临界值 $1.656$）水平上\textbf{不能拒绝} $\beta_{ACT} = 0$。
+  \end{itemize}
+\end{enumerate}
+
+\subsection{检验“非零基准”：$H_0: \beta_j = a_j$}
+
+很多初学者以为 $t$ 检验的公式永远只是 $\hat{\beta}_j / \mathrm{se}(\hat{\beta}_j)$。\textbf{大错特错！}
+
+如果经济理论想验证“某弹性是不是等于 $1$”，或者“系数是不是等于 $-1$”，原假设不再是 $0$，而是一个给定的常数 $a_j$：
+
+\[
+H_0: \beta_j = a_j
+\]
+
+此时只需把定理 4.2 原封不动搬过来，把里面的 $\beta_j$ 换成你想检验的基准值 $a_j$，通用 $t$ 统计量就是：
+
+\[
+\cM{t_{\mathrm{obs}} = \frac{\hat{\beta}_j - a_j}{\mathrm{se}(\hat{\beta}_j)}}
+\]
+
+\textbf{读法一模一样}：它衡量的就是“样本估计值 $\hat{\beta}_j$ 偏离你心里预设的基准 $a_j$，到底达到了几个标准误”！至于临界值怎么查、单双侧拒绝法则怎么判，和前面 $a_j = 0$ 的时候\textbf{完全一模一样}！
+
+\subsubsection{精讲例 4：校园犯罪与注册人数（弹性是否超过 1？）}
+
+考察大学校园犯罪案件数（\texttt{crime}）与学生注册人数（\texttt{enroll}）的对数回归模型（注意双对数模型中 $\beta_1$ 代表\textbf{弹性}）：
+
+\[
+\log(crime) = \beta_0 + \beta_1 \log(enroll) + u
+\]
+
+两边取指数，关系更加直观：$crime = \exp(\beta_0) \cdot enroll^{\beta_1} \cdot \exp(u)$。
+
+\begin{enumerate}
+  \item \textbf{为什么这里检验 $\beta_1 = 0$ 没意义？}
+  学校人越多，犯罪案件总数肯定越多，没人怀疑 $\beta_1 > 0$。经济学家真正想问的问题是：\textbf{“人多到一定程度后，校园犯罪是不是会按超比例的速度恶性恶化？”}
+  \begin{itemize}
+    \item 如果 $\beta_1 = 1$：注册人数增加 $1\%$，犯罪只按比例同步增加 $1\%$（人均犯罪率没恶化）。
+    \item 如果 $\beta_1 > 1$：注册人数增加 $1\%$，犯罪增加\textbf{超过 $1\%$}（说明大校园更容易出现治安治理难题！）。
+  \end{itemize}
+  因此，有意义的原假设与单侧备择假设是：
+  \[
+  H_0: \beta_1 = 1, \qquad H_1: \beta_1 > 1
+  \]
+  \item \textbf{代入数据验算}：$n = 97$ 所大学的回归结果为：
+  \[
+  \widehat{\log(crime)} = \underset{(1.03)}{-6.63} + \underset{(0.11)}{1.27}\,\log(enroll), \qquad n = 97,\; R^2 = 0.585
+  \]
+  \begin{itemize}
+    \item 算 $t$ 统计量（千万记得减去基准 $1$！）：
+    \[
+    t_{\mathrm{obs}} = \frac{1.27 - 1}{0.11} = \frac{0.27}{0.11} \approx 2.455 \approx 2.45
+    \]
+    \item 自由度 $df = 97 - 1 - 1 = 95$。查右尾 5\% 临界值约为 $1.661$（近似 $1.66$）。
+    \item \textbf{判决}：由于 $2.45 > 1.66$，我们在 5\% 显著性水平上\textbf{拒绝原假设 $\beta_1 = 1$}，数据支持 $\beta_1 > 1$（超比例增长弹性）。\emph{（若是双侧非零假设如 $H_0: \beta_j = -1,\; H_1: \beta_j \neq -1$，只需把分子改成 $\hat{\beta}_j - (-1) = \hat{\beta}_j + 1$，再看 $|t_{\mathrm{obs}}| > c$ 即可！）}
+  \end{itemize}
+\end{enumerate}
+
+\subsection{$t$ 检验的 $p$ 值：动态的“证据强度计”（避开单侧除以 2 的超级大坑！）}
+
+\solveroute{定 $H_1$ 的指向, 算 $t_{\mathrm{obs}}$, 向备择方向取尾面积, 与 $\alpha$ 比得结论}
+
+用固定显著性水平（比如死盯 5\%）有个小缺点：假设两个人的 $t$ 值一个是 $2.03$、一个是 $8.50$（临界值 $2.02$），两者报告出来的结论都只是干巴巴的一句“在 5\% 水平显著”，看不出后者的证据强出几万倍！
+
+于是，现代统计软件都会贴心地替你算出一个叫做 \textbf{$p$ 值（p-value）} 的概率数字：
+\begin{itemize}
+  \item \textbf{定义}：给定当前样本算出来的检验统计量 $t_{\mathrm{obs}}$，\textbf{能够恰好把原假设 $H_0$ 拒绝掉的最小显著性水平}，就叫检验的 $p$ 值。
+  \item \textbf{人话翻译}：假设 $H_0$ 真的是对的，纯粹靠随机抽样碰巧撞出\textbf{“至少像我手里这个 $t_{\mathrm{obs}}$ 这么偏向 $H_1$ 的结果”}的概率是多少？
+  \begin{itemize}
+    \item \textbf{$p$ 值越小}（如 $0.001$），说明在 $H_0$ 下撞出这种结果越像“中彩票”，拒绝 $H_0$ 的证据就越硬！
+    \item \textbf{$p$ 值越大}（如 $0.50$），说明在 $H_0$ 下这种波动简直家常便饭，根本没理由拒绝 $H_0$！
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{精确公式与“除以 2”的超级考场陷阱！}
+
+设 $G(\cdot)$ 为原假设下自由度为 $n - k - 1$ 的 $t$ 分布累积分布函数（即 $T \le x$ 左侧的全部面积）。那么三种检验的 $p$ 值精确定义为：
+
+\begin{enumerate}
+  \item \textbf{双侧检验（$H_1: \beta_j \neq a_j$）}：
+  \[
+  p = \Prob(|T| \ge |t_{\mathrm{obs}}|) = 2\min\bigl\{G(t_{\mathrm{obs}}),\; 1 - G(t_{\mathrm{obs}})\bigr\}
+  \]
+  \begin{itemize}
+    \item \textbf{课件手算例}：已知 $df = 40$，$t_{\mathrm{obs}} = 1.85$（5\% 双侧临界值 $2.021$）。查表得单侧右尾面积 $\Prob(T > 1.85) \approx 0.0359$，故双侧 $p = 2 \times 0.0359 = 0.0718$（软件精确值 $0.0717$）。
+    \item \textbf{一键决策法则}：拿到 $p$ 值后，对于任何心里想要的显著性水平 $\alpha$：
+    \begin{itemize}
+      \item 若 \textbf{$p < \alpha$} $\;\Longrightarrow\;$ 拒绝 $H_0$！（例如上面 $0.0718 > 0.05$，5\% 水平不能拒绝；但 $0.0718 < 0.10$，10\% 水平可以拒绝！）
+      \item 若 \textbf{$p \ge \alpha$} $\;\Longrightarrow\;$ 不能拒绝 $H_0$！
+    \end{itemize}
+  \end{itemize}
+  \item \textbf{右尾检验（$H_1: \beta_j > a_j$）与左尾检验（$H_1: \beta_j < a_j$）}：
+  \begin{itemize}
+    \item \textbf{右尾检验}：$p = \Prob(T \ge t_{\mathrm{obs}}) = 1 - G(t_{\mathrm{obs}})$
+    \item \textbf{左尾检验}：$p = \Prob(T \le t_{\mathrm{obs}}) = G(t_{\mathrm{obs}})$
+  \end{itemize}
+\end{enumerate}
+
+\begin{academicWarn}[高危避坑警报：什么时候单侧 $p$ 值才等于“双侧 $p$ 值除以 2”？]
+原始课件 L273 写了一句“只需将双侧检验的 $p$ 值除以 2 即可”，这句话少了一个\textbf{生死攸关的前提}！
+\begin{itemize}
+  \item \textbf{举例}：假设你在做右尾检验 $H_0: \beta = 0,\; H_1: \beta > 0$（$df=60$），期望估计值是正数。结果数据跑出来一个大负数：$t_{\mathrm{obs}} = -2.40$！
+  \item 回归软件默认报告的双侧 $p$ 值是 $0.0195$。如果你不看方向、直接闭着眼除以 2，就会算出 $0.0098 < 0.01$，误以为自己在 1\% 水平上证明了 $\beta > 0$——\textbf{明明数据估出来是负的，却判了个正显著，闹出天大笑话！}
+  \item 按照精确公式，右尾 $p = 1 - G(-2.40) = 1 - 0.0098 = 0.9902$（$99\%$ 的概率都会比 $-2.40$ 更往右靠！绝不可能拒绝！）。
+  \item \textbf{铁律记住}：\textbf{只有当观测到的 $t_{\mathrm{obs}}$ 恰好落在备择假设 $H_1$ 指向的那一侧（或恰为 $0$）时，单侧 $p$ 值才等于双侧 $p$ 值的一半！} 如果走到了反方向，单侧 $p$ 值等于 $1 - \frac{p_{\text{双侧}}}{2} > 0.50$，无论 $\alpha$ 取 $1\%, 5\%, 10\%$ 都绝不可能拒绝！
+\end{itemize}
+\end{academicWarn}
+
+\figimg[1.0]{4-3.pdf}
+\figcap{视觉资产 4-3}{单侧／双侧拒绝域、$p$ 值标尺与“走反方向不能除以 2”警示图}
+\begin{academicAsset}[视觉资产 4-3｜三联阴影图 + 陷阱演示]
+\textbf{教学目的}：把“临界值判法”和“$p$ 值判法”画成同一幅图上的两种视角，并根除乱除以 2 的错觉。
+
+\textbf{画面构图}（三幅连图）：
+\begin{itemize}
+  \item \textbf{左图（右尾 vs 左尾例题叠加）}：在 $t$ 分布曲线上用亮品红色标出例 4 犯罪案例右尾拒绝域（$c = 1.661$）与观测值 $t_{\mathrm{obs}} = 2.455$（落在阴影内 $\implies p=0.0080 < 0.05$，拒绝）；用深蓝色标出例 2 规模 \texttt{enroll} 左尾拒绝域（$-c = -1.649$）与 $t_{\mathrm{obs}} = -0.909$（落在安全区 $\implies p=0.1819 > 0.05$，不拒绝）。
+  \item \textbf{中图（双侧检验与 $p$ 值对偶标尺）}：标出 $df=40$ 下 $\pm 2.021$ 两条 5\% 临界线，并用斜线浅灰填充 $|T| > 1.85$ 的双侧面积（左尾 $0.0359$ + 右尾 $0.0359$ = $p=0.0718$），直观演示“只要 $t_{\mathrm{obs}}$ 跨过临界线，它的外侧面积必然小于 $\alpha$”。
+  \item \textbf{右图（红色纠错警示：$H_1: \beta > 0$ 却算得 $t_{\mathrm{obs}} = -2.40$）}：从 $-2.40$ \textbf{向右一直涂满几乎整座钟形山峰}直至 $+\infty$（标注：真正的右尾 $p = 0.9902$！），用大叉号划掉错误做法“仅涂左侧 $0.0098$”。
+\end{itemize}
+\textbf{图注建议}：“$p$ 值是从观测统计量向备择方向延伸出去的尾部面积；只有观测值落在备择同一侧时，单侧 $p$ 值才是双侧的一半。”
+\end{academicAsset}
+
+\subsection{统计显著性 vs 经济（实际）显著性：大样本的“显微镜幻觉”}
+
+这是计量经济学和现实商业分析里\textbf{最值钱的洞察之一}。
+
+盯着最常用的 $t$ 统计量公式看：
+
+\[
+t_j = \frac{\hat{\beta}_j}{\mathrm{se}(\hat{\beta}_j)}
+\]
+
+什么时候 $|t_j|$ 会很大（即所谓的\textbf{“高度统计显著”}）？无非两条路：
+\begin{enumerate}
+  \item 要么是分子 $\hat{\beta}_j$ 真的很大（变量影响力巨大）；
+  \item 要么是\textbf{分母 $\mathrm{se}(\hat{\beta}_j)$ 极小无比}——而只要样本容量 $n$ 动辄几千上万（如互联网大厂日志或普查数据），分母就会被压成一根针，就算一个微如尘埃的 $\hat{\beta}_j$，一除也能算出惊人的 $t = 5.0$、$p < 0.001$！
+\end{enumerate}
+
+因此必须分清两件事：
+\begin{itemize}
+  \item \textbf{统计显著性（Statistical Significance）}：看的是 $t$ 统计量和 $p$ 值，回答“\textbf{样本有没有足够的把握说这个系数不等于 0}？”（取决于信号和噪声的相对比值）。
+  \item \textbf{经济 / 实际显著性（Economic / Practical Significance）}：看的是\textbf{$\hat{\beta}_j$ 本身的符号、数值量级与经济单位}（以及它的置信区间），回答“\textbf{就算它确实不是 0，这点变动在现实世界里究竟值不值得一谈？}”
+\end{itemize}
+
+\subsubsection{精讲例 5：养老金计划参与率与企业规模（统计极显著，现实几乎无感！）}
+
+在 401(k) 养老金参与率（\texttt{prate}，百分数）方程里加入雇员总数（\texttt{totemp}），样本量 $n = 1534$：
+
+\[
+\widehat{prate} = \underset{(0.78)}{80.29} + \underset{(0.52)}{5.44}\, mrate + \underset{(0.045)}{0.269}\, age - \underset{(0.00004)}{0.00013}\, totemp, \qquad n = 1534,\; R^2 = 0.100
+\]
+\begin{itemize}
+  \item \textbf{看统计显著性}：\texttt{totemp} 的 $t$ 统计量为 $\frac{-0.00013}{0.00004} = -3.25$，双侧 $p$ 值约 \textbf{$0.00118$}（在 1\% 乃至 0.2\% 水平上都高度显著！）。
+  \item \textbf{再算经济显著性}：这 $-0.00013$ 到底有多大？保持 \texttt{mrate} 和 \texttt{age} 不变，如果一家企业一口气狂招 \textbf{10,000 名}新员工，它的养老金参与率预测下降多少？
+  \[
+  -0.00013 \times 10{,}000 = -1.3 \text{ 个百分点}
+  \]
+  哪怕一家公司从百人小厂膨胀成万人巨头，参与率才只往下滑区区 $1.3$ 个百分点！由此可见：\textbf{\texttt{totemp} 在统计上极其确定地不为零，但在实际政策意义上影响微乎其微！}
+\end{itemize}
+
+\subsubsection{做实证研究时的四条黄金判别准则}
+
+\begin{enumerate}
+  \item \textbf{先查统计，再谈经济}：如果关键变量统计显著，千万别止步于打几颗星，一定要紧接着代入真实单位换算它的实际幅度。
+  \item \textbf{统计不显著，也别急着判死刑}：如果一个重要变量在 10\%、5\%、1\% 下不显著，先问一句：它的点估计方向符合预期吗？实际经济量级大吗？特别是在\textbf{小样本}里（$n$ 很小导致标准误太大，哪怕 $p$ 值大到 $0.15 \sim 0.20$），也许只是样本太少没看清，而不是它真的没用！
+  \item \textbf{不显著又“符号反常”？通常可安心忽略}：实践中经常遇到预期为正、结果跑出来是个很小的负号，同时 $|t| < 1$（极不显著）——这多半只是抽样噪声在 $0$ 附近随便晃荡了一下，直接判定统计上与零无异即可。
+  \item \textbf{最警铃大作的情形——“反直觉的符号 + 极大实际效应 + 高度统计显著”}：如果你算出“多读一年书工资暴降 $20\%$，且 $t = -8.0$”，千万别强行编理论圆场！这几乎肯定意味着模型设定、变量编码、样本选择或严重遗漏变量出了大毛病，必须立刻停下来深挖数据！
+\end{enumerate}
+
+\figimg[1.0]{4-4.pdf}
+\figcap{视觉资产 4-4}{统计显著性 vs 经济（实际）显著性：大样本下的显微镜错觉}
+\begin{academicAsset}[视觉资产 4-4｜$2\times2$ 决策象限图]
+\textbf{教学目的}：帮助读者不再只盯着星号做研究，一眼分清四类实证发现。
+
+\textbf{画面构图}：横轴为“实际影响幅度（经济显著性：小 $\to$ 大）”，纵轴为“统计证据强度 $|t|$（统计显著性：弱 $\to$ 强，标出临界虚线 $c=1.96$）”。四个象限各钉一张标签卡片：
+\begin{itemize}
+  \item \textbf{左上象限（高 $|t|$、小影响）}：钉上 \textbf{例 5 \texttt{totemp}}（$n=1534,\; t=-3.25,\; p=0.0012$，但万人仅降 $1.3$ 百分点 $\to$ “大样本放大镜：真实存在但微不足道”）。
+  \item \textbf{右上象限（高 $|t|$、大影响）}：钉上 \textbf{例 3 \texttt{hsGPA} \& \texttt{skipped}} 或 \textbf{例 5 \texttt{mrate}}（核心实证发现！）。
+  \item \textbf{右下象限（低 $|t|$、大影响）}：标注“小样本噪音遮挡（如 $n=30, p=0.18$）：不可轻易当成零效应，需扩样再测”。
+  \item \textbf{左下象限（低 $|t|$、小影响）}：标注“既不显著又微小（如符号反常但 $|t|<1$）：可安心归为无证据支持”。
+\end{itemize}
+\end{academicAsset}
+
+\subsubsection{U2 动手自测题}
+
+\begin{enumerate}
+  \item \textbf{（基础）} 已知样本量 $n = 64$，模型含截距与 $3$ 个斜率，估计系数 $\hat{\beta}_1 = 0.85$，标准误 $\mathrm{se}(\hat{\beta}_1) = 0.35$。检验 $H_0: \beta_1 = 0$（双侧，$\alpha = 5\%$，已知 $t_{60}$ 双侧 5\% 临界值为 $2.000$）；若改为检验 $H_0: \beta_1 = 1.5$（双侧，5\%），结论又如何？
+  \item \textbf{（理解）} 研究人员提出单侧备择假设 $H_1: \beta_2 > 0$，样本自由度为 $100$，跑回归算得 $t_{\mathrm{obs}} = -2.10$。软件打印栏只给了双侧 $p$ 值 $= 0.0383$。某同学立刻把 $0.0383$ 除以 2 得到 $0.0191$，宣布在 5\% 水平拒绝 $H_0$。他哪里犯了致命错误？正确的右尾 $p$ 值是多少？
+  \item \textbf{（迁移）} 某知名电商平台用 $n = 2{,}000{,}000$ 笔订单做回归，发现把“下单按钮颜色从深蓝改成浅蓝”，客单价平均变化 $+0.008$ 元，标准误只有 $0.001$ 元（$t = +8.00,\; p < 10^{-15}$）。如果产品经理拿这个 $p$ 值说“按钮改色产生了巨大商业价值”，请从 U2 学过的两个概念反驳他（并顺便提醒若这只是非随机观测数据还缺什么前提）。
+\end{enumerate}
+
+\begin{academicAns}[点击核对 U2 自测题答案要点]
+\begin{enumerate}
+  \item 自由度 $df = 64 - 3 - 1 = 60$。检验 $\beta_1 = 0$：$t_{\mathrm{obs}} = 0.85 / 0.35 \approx 2.429$，因为 $|2.429| > 2.000$，在 5\% 水平\textbf{拒绝 $\beta_1 = 0$}。检验 $\beta_1 = 1.5$：$t_{\mathrm{obs}} = (0.85 - 1.5) / 0.35 \approx -1.857$，因为 $|-1.857| = 1.857 < 2.000$，在 5\% 水平\textbf{不能拒绝 $\beta_1 = 1.5$}。
+  \item 错误在于\textbf{观测值 $t_{\mathrm{obs}} = -2.10$ 落在了与备择假设 $H_1: \beta_2 > 0$ 完全相反的负方向！} 此时绝对不能将双侧 $p$ 值直接除以 2。正确的右尾 $p$ 值是 $\Prob(T_{100} \ge -2.10) = 1 - \frac{0.0383}{2} = 0.98085$，远大于 $0.05$，毫无理由拒绝原假设。
+  \item 虽然 $t = 8.00$ 说明在统计意义上高度不等于零（\textbf{统计显著}），但这完全是因为两百万超大样本把标准误压到了 $0.001$ 元的蚂蚁尺度。从\textbf{经济/实际显著性}看，每单不到一分钱的变动在商业上几乎毫无价值，可能还抵不上改 UI 的研发成本！此外，如果数据不是随机对照实验（RCT），这一微弱关联也未必是因果效应。
+\end{enumerate}
+\end{academicAns}
+
+\clearpage

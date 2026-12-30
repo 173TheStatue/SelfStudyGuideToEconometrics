@@ -1,0 +1,236 @@
+% ==============================================================================
+% body_05 —— 第四单元（U4）：检验参数的单个线性组合
+% ==============================================================================
+
+\section{第四单元（U4）：检验参数的单个线性组合——如何对比两个斜率？}
+
+在前面三个单元里，我们每次都只盯着\textbf{某一个单独的参数 $\beta_j$} 提问（比如 $\beta_1 = 0$ 或 $\beta_1 = 1$）。
+
+但在实际经济问题里，我们经常要把\textbf{两个或多个参数摆在同一杆秤上比较}：
+\begin{itemize}
+  \item 读一年\textbf{两年制大专}的工资回报，和读一年\textbf{四年制本科}的工资回报，一样多吗？（$\beta_1 = \beta_2$？）
+  \item 在生产函数里，资本弹性和劳动弹性加起来刚好等于 $1$（规模报酬不变）吗？（$\beta_1 + \beta_2 = 1$？）
+  \item 父亲学历的影响是不是恰好等于母亲学历的两倍？（$\beta_1 = 2\beta_2$？）
+\end{itemize}
+
+请注意！虽然这些假设里同时出现了一个以上的参数，但整句话里\textbf{只有 1 个等号关系}（用我们下一单元的术语说，\textbf{约束个数 $q = 1$}）——这就是关于参数的\textbf{单个线性组合假设}。
+
+\subsection{比较大专与大学回报：为什么不能各算各的 $t$ 值？}
+
+考虑一个研究教育回报的对数工资模型：
+
+\[
+\log(wage) = \beta_0 + \beta_1\, jc + \beta_2\, univ + \beta_3\, exper + u
+\]
+
+其中：
+\begin{itemize}
+  \item $jc$：就读两年制大专（junior college）的年数；
+  \item $univ$：就读四年制大学（university）的年数；
+  \item $exper$：工作月数。
+\end{itemize}
+
+我们关心的核心问题是：\textbf{在工作月数相同的前提下，在大专读一年书的回报，比得上在大学读一年书吗？}
+写成原假设和单侧备择假设就是：
+
+\[
+H_0: \beta_1 = \beta_2 \quad \Longleftrightarrow \quad H_0: \beta_1 - \beta_2 = 0
+\]
+\[
+H_1: \beta_1 < \beta_2 \quad \Longleftrightarrow \quad H_1: \beta_1 - \beta_2 < 0
+\]
+
+\begin{academicWarn}[常见误区警示：千万别盯着两个单独的 $t$ 值或两个各自区间是否重叠来猜！]
+哪怕 $\hat{\beta}_1$ 的 95\% 区间和 $\hat{\beta}_2$ 的 95\% 区间看起来稍有重叠，也不能直接下结论说它们差值不显著；反之亦然。因为 $\hat{\beta}_1$ 和 $\hat{\beta}_2$ 是\textbf{用同一批人的同一份数据一起算出来的}，它们在抽样时往往存在强烈的联动（协方差不为零）！
+\end{academicWarn}
+
+\subsection{真正卡脖子的地方：差值标准误里的协方差项 $s_{12}$}
+
+顺着 U2 的老思路，要把“差值有多偏离 0”放进 $t$ 检验框架，只需拿样本差值 $\hat{\beta}_1 - \hat{\beta}_2$ 除以它自己的标准误：
+
+\begin{equation}
+t = \frac{\hat{\beta}_1 - \hat{\beta}_2}{\mathrm{se}(\hat{\beta}_1 - \hat{\beta}_2)} \tag{4.20}
+\end{equation}
+
+在 CLM 假定下，既然 $\hat{\beta}_1$ 和 $\hat{\beta}_2$ 联合服从正态分布，它们的差值照样服从正态分布；把分母换成本样本估计出的标准误，上面这个比值依然严格服从 \textbf{$t_{n - k - 1}$} 分布！一旦算出它，查左尾临界值 $t < -c$ 或算左尾 $p$ 值，和 U2 一模一样！
+
+\textbf{那么，全节唯一的新难点到底在哪儿？全卡在分母 $\mathrm{se}(\hat{\beta}_1 - \hat{\beta}_2)$ 上！}
+
+回忆一下概率论里“两个随机变量作差的方差公式”：
+
+\[
+\Var(\hat{\beta}_1 - \hat{\beta}_2 \mid X) = \Var(\hat{\beta}_1 \mid X) + \Var(\hat{\beta}_2 \mid X) - 2\,\Cov(\hat{\beta}_1, \hat{\beta}_2 \mid X)
+\]
+
+\begin{academicNote}[考试常用通式——请一并记进笔记本！]
+对于任意线性组合 $c_1 \hat{\beta}_1 + c_2 \hat{\beta}_2$：
+\[
+\Var(c_1 \hat{\beta}_1 + c_2 \hat{\beta}_2 \mid X) = c_1^2 \Var(\hat{\beta}_1 \mid X) + c_2^2 \Var(\hat{\beta}_2 \mid X) + 2c_1 c_2 \Cov(\hat{\beta}_1, \hat{\beta}_2 \mid X)
+\]
+当 $c_1 = 1,\; c_2 = -1$ 时，交叉项前面的符号就变成 $-2$！
+\end{academicNote}
+
+用样本估计值替换未知总体方差与协方差，得到：
+
+\[
+\mathrm{se}(\hat{\beta}_1 - \hat{\beta}_2) = \sqrt{[\mathrm{se}(\hat{\beta}_1)]^2 + [\mathrm{se}(\hat{\beta}_2)]^2 - 2 s_{12}}
+\]
+
+其中 $s_{12}$ 是条件协方差 $\Cov(\hat{\beta}_1, \hat{\beta}_2 \mid X)$ 的估计值。
+
+\textbf{问题来了！} 几乎所有教科书例题和常规回归表格，\textbf{只打印每个变量自己的边际标准误 $\mathrm{se}(\hat{\beta}_1)$ 和 $\mathrm{se}(\hat{\beta}_2)$，根本不把协方差 $s_{12}$ 印出来！} 要想直接手算 $s_{12}$，你需要动用矩阵代数里的 $\hat{\sigma}^2 (X^{\mathrm{T}}X)^{-1}$（详见教材附录 E）。
+
+\subsubsection{顺便用“6 家门店”亲眼看看协方差 $s_{12}$ 的威力！}
+
+在我们的 6 家门店小样本里（第 3 讲数据：$x_1$ 与 $x_2$ 呈正相关，$x_1 \cdot x_2 = +10 > 0$），我们用矩阵公式可以精确算出两项估计量的方差与协方差（$df = 3,\; \hat{\sigma}^2 = 4$）：
+\begin{itemize}
+  \item $\widehat{\Var}(\hat{\beta}_1 \mid X) = \frac{1}{3} \approx 0.3333$（所以 $\mathrm{se}(\hat{\beta}_1) = 1/\sqrt{3} \approx 0.5774$）
+  \item $\widehat{\Var}(\hat{\beta}_2 \mid X) = \frac{11}{15} \approx 0.7333$（所以 $\mathrm{se}(\hat{\beta}_2) = \sqrt{11/15} \approx 0.8563$）
+  \item \textbf{协方差估计} $s_{12} = \widehat{\Cov}(\hat{\beta}_1, \hat{\beta}_2 \mid X) = -\frac{1}{3} \approx -0.3333$！（注意看：\textbf{两个解释变量在样本里正相关，导致它们估计出来的斜率倾向于此消彼长、呈负协方差！}）
+\end{itemize}
+
+现在假如我们要检验 \textbf{$H_0: \beta_1 + \beta_2 = 0$}（即 $c_1=1, c_2=1$）：
+\begin{itemize}
+  \item 系数之和的估计值：$\hat{\beta}_1 + \hat{\beta}_2 = 2 + (-6) = -4$。
+  \item 如果某位粗心同学忘了加 $+2s_{12}$，直接把两个方差相加开根号，会算出 $\sqrt{1/3 + 11/15} = \sqrt{16/15} \approx 1.0328$（严重估大！）。
+  \item \textbf{代入正确协方差 $s_{12} = -1/3$}：
+  \[
+  \mathrm{se}(\hat{\beta}_1 + \hat{\beta}_2) = \sqrt{\frac{1}{3} + \frac{11}{15} + 2\left(-\frac{1}{3}\right)} = \sqrt{\frac{6}{15}} = \sqrt{0.4} \approx 0.6325
+  \]
+  算得 $t = \dfrac{-4}{0.6325} \approx -6.325$（$df=3$ 下双侧 $p \approx 0.0080$，远比错误算法的 $-3.87$ 显著得多！）。
+\end{itemize}
+
+\subsection{绝妙的“乾坤大挪移”：重参数化法（Reparameterization）}
+
+既然手头没有印出 $s_{12}$，如果身边只有最基础的回归软件（连线性检验命令都没有），怎么把 $\mathrm{se}(\hat{\beta}_1 - \hat{\beta}_2)$ 稳稳搞到手？
+
+计量经济学家想出了一招极其漂亮的代数魔术——\textbf{重参数化（Reparameterization）}！
+
+\begin{academicNote}[核心思想只有一句话]
+\textbf{既然我不直接知道 $\hat{\beta}_1 - \hat{\beta}_2$ 的标准误，那我干脆动动方程的写法，让 $\theta_1 = \beta_1 - \beta_2$ 摇身一变，亲自站到某个解释变量的“正牌斜率位置”上！} 只要它成了新方程的独立斜率，软件跑完 OLS 就会乖乖把它的标准误打印出来！
+\end{academicNote}
+
+\subsubsection{三步完成“乾坤大挪移”}
+
+\begin{enumerate}
+  \item \textbf{定义总体新参数}：在\textbf{总体层面}设 $\theta_1 = \beta_1 - \beta_2$（这样我们的检验瞬间变成最熟悉的单参数检验：$H_0: \theta_1 = 0,\; H_1: \theta_1 < 0$）。
+  \item \textbf{消掉一个旧参数}：把 $\beta_1 = \theta_1 + \beta_2$ 代回原总体模型：
+  \[
+  \log(wage) = \beta_0 + (\theta_1 + \beta_2)\, jc + \beta_2\, univ + \beta_3\, exper + u
+  \]
+  \item \textbf{合并同类项，造出新变量}：把带 $\beta_2$ 的两项拎到一起，构造一个新的总大学教育年数变量 \textbf{$totcoll \equiv jc + univ$}：
+  \[
+  \log(wage) = \beta_0 + \theta_1\, jc + \beta_2\,(\underbrace{jc + univ}_{totcoll}) + \beta_3\, exper + u
+  \]
+  \begin{equation}
+  \log(wage) = \beta_0 + \theta_1\, jc + \beta_2\, totcoll + \beta_3\, exper + u \tag{4.26}
+  \end{equation}
+\end{enumerate}
+
+\begin{academicWarn}[请看清楚变量归属！（蓝图重点勘误提醒）]
+在新模型（4.26）里，原来代表大专年数的 \texttt{jc} 依然叫 \texttt{jc}，但它在\textbf{总体中对应的斜率系数已经不再是 $\beta_1$，而是 $\theta_1$}（样本回归跑出来的就是 $\hat{\theta}_1$）！而你想要的差值标准误 $\mathrm{se}(\hat{\theta}_1)$，就是软件新报告里紧挨在 \texttt{jc} 下面那个标准误！
+\end{academicWarn}
+
+\subsubsection{几何揭秘：为什么“改写模型”一点也没有改变拟合结果？}
+
+从第 3 讲的向量投影画面一眼就能看穿：
+\begin{itemize}
+  \item 原模型铺出来的“地板”，是由向量 $(\mathbf{1},\; \mathbf{jc},\; \mathbf{univ},\; \mathbf{exper})$ 张成的线性子空间。
+  \item 新模型铺出来的“地板”，是由向量 $(\mathbf{1},\; \mathbf{jc},\; \mathbf{jc}+\mathbf{univ},\; \mathbf{exper})$ 张成的子空间。
+  \item 你只是在地板内部\textbf{换了一对方向不同的坐标尺（基矢）}，整块“地板”本身\textbf{一毫米都没有移动或变形}！
+  \item 既然地板没动，手电筒垂直照下来的影子 $\hat{\mathbf{y}}$、铅垂残差向量 $\hat{\mathbf{u}}$、残差平方和 $SSR$、拟合优度 $R^2$、截距 $\hat{\beta}_0$、以及没参与变换的变量系数（$\hat{\beta}_2, \hat{\beta}_3$）和它们的标准误，全部\textbf{分毫不差、完全不变}！
+\end{itemize}
+
+\figimg[1.0]{4-6.pdf}
+\figcap{视觉资产 4-6}{随机变量的“余弦定理”与重参数化“换基不换地板”}
+\begin{academicAsset}[视觉资产 4-6｜双面板几何解析]
+\textbf{教学目的}：左边说明协方差如何改变差值/和值的方差；右边证明重参数化只是“在同一张拟合地板上换了一把尺子”。
+
+\textbf{画面构图}：
+\begin{itemize}
+  \item \textbf{左图（随机变量向量三角形 / 余弦定理）}：画两条向量 $\hat{\beta}_1$ 和 $\hat{\beta}_2$（长度代表各自标准误，夹角余弦等于相关系数）。当两者正相关（锐角）时，连接尖端的差值向量 $\hat{\beta}_1 - \hat{\beta}_2$ 较短（$-2s_{12}$ 帮方差\textbf{瘦身}）；当两者负相关（钝角，如 6 家门店例子 $s_{12}=-1/3$）时，差值被拉长，而和值 $\hat{\beta}_1 + \hat{\beta}_2$ 反而变短！
+  \item \textbf{右图（子空间基矢替换）}：画一块倾斜的浅蓝色二维教育子空间地板 $\mathrm{span}\{\mathbf{jc}, \mathbf{univ}\}$。原来用 $\mathbf{jc}$ 和 $\mathbf{univ}$ 两根灰色基矢坐标标出拟合点；换装后保留 $\mathbf{jc}$，把第二根轴沿对角线画成 $\mathbf{totcoll} = \mathbf{jc} + \mathbf{univ}$（深蓝色），阴影点 $\hat{\mathbf{y}}$ 与铅垂残差 $\hat{\mathbf{u}}$ 纹丝不动，唯独在 $\mathbf{jc}$ 轴上的坐标读数精准切换为 $\hat{\theta}_1 = \hat{\beta}_1 - \hat{\beta}_2$。
+\end{itemize}
+\textbf{图注建议}：“协方差项 $-2s_{12}$ 决定了组合标准误是收缩还是膨胀；重参数化是在不改动投影地板的前提下换用新基矢，直接由软件吐出组合标准误。”
+\end{academicAsset}
+
+\subsection{精讲例 7（比较大专与大学回报）与考场万能改写模板}
+
+来看课件中的真实回归对比（样本量 $n = 6763$，括号内为对应标准误）：
+
+\textbf{变换前（原模型）}：
+
+\[
+\widehat{\log(wage)} = \underset{(0.021)}{1.472} + \underset{(0.0068)}{0.0667}\, jc + \underset{(0.0023)}{0.0769}\, univ + \underset{(0.0002)}{0.0049}\, exper, \qquad n = 6763,\; R^2 = 0.222
+\]
+
+\textbf{变换后（构造 $totcoll = jc + univ$ 后重跑模型 4.26）}：
+
+\[
+\widehat{\log(wage)} = \underset{(0.021)}{1.472} - \underset{(0.0069)}{0.0102}\, jc + \underset{(0.0023)}{0.0769}\, totcoll + \underset{(0.0002)}{0.0049}\, exper, \qquad n = 6763,\; R^2 = 0.222
+\]
+
+\textbf{逐项比对看门道}：
+\begin{enumerate}
+  \item \textbf{验算几何不变量}：截距 $1.472\,(0.021)$、\texttt{totcoll} 系数 $0.0769\,(0.0023)$、\texttt{exper} 系数 $0.0049\,(0.0002)$ 以及 $R^2 = 0.222$ 全部一丝不动！
+  \item \textbf{核对差值}：变换后 \texttt{jc} 的系数是 $-0.0102$，心算检验：$0.0667 - 0.0769 = -0.0102$，分毫不差！
+  \item \textbf{终于拿到了梦寐以求的唯一未知数}：$\mathrm{se}(\hat{\theta}_1) = 0.0069$（顺便反推一下：如果忘了协方差直接算 $\sqrt{0.0068^2 + 0.0023^2} \approx 0.0072$，与真实值 $0.0069$ 有偏差，隐含 $s_{12} \approx +1.96 \times 10^{-6}$）。
+  \item \textbf{算出 $t$ 值并按不同显著性水平准确下结论}（补齐原材未说明检验水平的缺口！）：
+   \[
+   t_{\mathrm{obs}} = \frac{-0.0102}{0.0069} \approx -1.478 \approx -1.48
+   \]
+   自由度 $df = 6763 - 3 - 1 = 6759$。针对左尾备择假设 $H_1: \beta_1 < \beta_2$（即 $\theta_1 < 0$），$t_{\mathrm{obs}} = -1.48$ 正好落在备择指向的负方向！
+   查左尾面积得 \textbf{$p \approx 0.0697 \approx 0.07$}。
+   \begin{itemize}
+     \item \textbf{在 10\% 显著性水平下}：由于 $p = 0.0697 < 0.10$（左尾 10\% 临界值约 $-1.282$），\textbf{拒绝 $H_0$}，有温和证据支持大专一年回报低于大学一年；
+     \item \textbf{在常规 5\% 显著性水平下}：由于 $p = 0.0697 > 0.05$（左尾 5\% 临界值约 $-1.645$），\textbf{不能拒绝 $H_0$}！
+   \end{itemize}
+  \item \textbf{再顺手算一个 $\theta_1 = \beta_1 - \beta_2$ 的 95\% 置信区间}：
+   用正态近似第 97.5 分位 $1.96$：
+   \[
+   -0.0102 \pm 1.96 \times 0.0069 = -0.0102 \pm 0.0135 \;\Longrightarrow\; (-0.0237,\; 0.0033)
+   \]
+   你看！$0$ 恰好擦着上边缘落在了 95\% 置信区间里面，这和“双侧 5\% 水平不拒绝（甚至单侧 5\% 都不拒绝）”完全自洽！
+\end{enumerate}
+
+\subsubsection{考场“万能重参数化改写”三套经典模板}
+
+考试大题最爱把两个系数的线性关系换个花样来考：“请写出如何改造原模型 $y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + u$，以便直接从一次 OLS 回归的输出里检验如下假设？”背熟这三步套路，秒杀一切变形：
+
+{\small
+\noindent\begin{tabularx}{\linewidth}{@{}L L L L@{}}
+\toprule
+\textbf{待检验的单个线性假设} & \textbf{定义新参数 $\theta$} & \textbf{代回消元关系} & \textbf{改造后的回归方程（直接跑它！）} \\
+\midrule
+\textbf{$H_0: \beta_1 - \beta_2 = a$}（差值等于常数） & $\theta = \beta_1 - \beta_2$ & $\beta_1 = \theta + \beta_2$ & $y = \beta_0 + \theta x_1 + \beta_2(x_1 + x_2) + u$，随后检验 $H_0: \theta = a$ \\
+\textbf{$H_0: \beta_1 + \beta_2 = 1$}（和等于 1，如规模报酬不变） & $\theta = \beta_1 + \beta_2 - 1$（或直接 $\theta = \beta_1 + \beta_2$） & $\beta_1 = \theta - \beta_2$（若设 $\theta=\beta_1+\beta_2$） & \textbf{$y = \beta_0 + \theta x_1 + \beta_2(x_2 - x_1) + u$}，随后对 $x_1$ 的系数直接检验 $H_0: \theta = 1$！（\emph{注意：若把 $1$ 也消掉写成 $\theta=\beta_1+\beta_2-1$，则左边变成 $y - x_1$，右侧是 $\theta x_1 + \beta_2(x_2 - x_1)$，检验 $\theta = 0$，但前者不改因变量更简单！}） \\
+\textbf{$H_0: \beta_1 = 2\beta_2$}（倍数关系） & $\theta = \beta_1 - 2\beta_2$ & $\beta_1 = \theta + 2\beta_2$ & $y = \beta_0 + \theta x_1 + \beta_2(2x_1 + x_2) + u$，随后检验 $H_0: \theta = 0$ \\
+\bottomrule
+\end{tabularx}
+\par}
+
+\emph{（顺手验算一下我们上面 6 家门店的检验 $H_0: \beta_1 + \beta_2 = 0$：设 $\theta = \beta_1 + \beta_2 \implies \beta_1 = \theta - \beta_2$，代入原模型得到 $y = \beta_0 + \theta x_1 + \beta_2(x_2 - x_1) + u$。用 6 行数据跑一次 OLS，直接打印出 $x_1$ 的系数 $\hat{\theta} = -4.000$，标准误 $\mathrm{se}(\hat{\theta}) = 0.6325$，与矩阵协方差算法丝毫不差！）}
+
+\subsubsection{U4 动手自测题}
+
+\begin{enumerate}
+  \item \textbf{（基础）} 检验 $H_0: \beta_1 = \beta_2$ 和检验 $H_0: \beta_1 = \beta_2 = 0$，各自施加了几条约束（$q$ 等于多少）？如果 $\hat{\beta}_1 = 0.50,\; \mathrm{se}(\hat{\beta}_1) = 0.20$ 且 $\hat{\beta}_2 = 0.30,\; \mathrm{se}(\hat{\beta}_2) = 0.15$，另外给出 $s_{12} = 0.020$，请手算检验 $H_0: \beta_1 = \beta_2$ 的 $t$ 统计量。
+  \item \textbf{（理解）} 在例 7 中，为什么把原模型改写成 $\log(wage) = \beta_0 + \theta_1\, jc + \beta_2\, totcoll + \beta_3\, exper + u$ 后，$R^2$ 还是精确等于 $0.222$、\texttt{exper} 的系数还是 $0.0049$、\texttt{totcoll} 的系数和标准误居然和原来 \texttt{univ} 一模一样？
+  \item \textbf{（迁移）} 设某生产函数模型为 $\log(Q) = \beta_0 + \beta_1 \log(K) + \beta_2 \log(L) + u$，经济学关心\textbf{规模报酬不变}假设 $H_0: \beta_1 + \beta_2 = 1$（针对双侧备择 $H_1: \beta_1 + \beta_2 \neq 1$）。如果手里只能运行普通 OLS 回归命令、不能直接计算协方差 $s_{12}$，请写出一种\textbf{不需要改动因变量 $\log(Q)$} 的重参数化回归方程，并说明跑完后要对哪个变量做检验、检验什么值！
+\end{enumerate}
+
+\begin{academicAns}[点击核对 U4 自测题答案要点]
+\begin{enumerate}
+  \item $H_0: \beta_1 = \beta_2$ 只包含 \textbf{1 条}线性约束（$q = 1$）；而 $H_0: \beta_1 = \beta_2 = 0$ 包含 $\beta_1 = 0$ 和 $\beta_2 = 0$ \textbf{两条}独立约束（$q = 2$，必须用 U5 的联合 $F$ 检验）。
+
+  手算标准误：$\mathrm{se}(\hat{\beta}_1 - \hat{\beta}_2) = \sqrt{0.20^2 + 0.15^2 - 2 \times 0.020} = \sqrt{0.04 + 0.0225 - 0.04} = \sqrt{0.0225} = 0.15$。因此 $t = (0.50 - 0.30) / 0.15 \approx 1.333$。
+  \item 因为新变量 $totcoll = jc + univ$ 只是原来两个自变量的线性组合，整个回归方程的自变量张成的线性子空间（“地板”）\textbf{完全没有变化}！既然地板和因变量都没变，拟合值 $\hat{y}$、残差 $\hat{u}$、$SSR$ 与 $R^2$ 必然纹丝不动。从代数上看，模型里包含 $\theta_1\, jc + \beta_2(jc + univ) = (\theta_1 + \beta_2)jc + \beta_2\, univ$，由于只要给定 $jc$ 的变动（$\theta_1$ 管了 $jc$ 多出来的那部分差异），再变动 $totcoll$ 就相当于按住 $jc$ 只增加 $univ$，所以 $totcoll$ 的系数恰好继承了 $\beta_2$（及其完全相同的标准误）！
+  \item 设 $\theta = \beta_1 + \beta_2$，则 $\beta_1 = \theta - \beta_2$。代入原生产函数整理得：
+   \[
+   \log(Q) = \beta_0 + \theta \log(K) + \beta_2\bigl[\log(L) - \log(K)\bigr] + u = \beta_0 + \theta \log(K) + \beta_2 \log(L/K) + u
+   \]
+   只需构造新自变量 $\log(L/K) = \log(L) - \log(K)$，拿 $\log(Q)$ 对 $\log(K)$ 和 $\log(L/K)$ 跑一次 OLS 回归，然后查看 \textbf{$\log(K)$ 的估计系数 $\hat{\theta}$ 及其标准误}，计算 $t = (\hat{\theta} - 1) / \mathrm{se}(\hat{\theta})$，检验 $H_0: \theta = 1$ 即可！
+\end{enumerate}
+\end{academicAns}
+
+\clearpage
