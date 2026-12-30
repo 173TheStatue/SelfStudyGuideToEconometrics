@@ -1,0 +1,2044 @@
+\phantomsection
+\section*{本讲全景路线图：我们要解决哪 6 个痛点？}
+\addcontentsline{toc}{section}{本讲全景路线图：我们要解决哪 6 个痛点？}
+\markboth{本讲全景路线图}{}
+
+
+在前面第 2 到第 5 讲，我们手握一件威力巨大的武器——\textbf{普通最小二乘法（OLS）}。
+
+
+只要误差项 $u$ 里藏着的东西乖乖听话，不跟自变量 $x$ 勾结（即满足零条件均值，进而满足 $\Cov(x, u) = 0$），OLS 就能精准锁定因果斜率。
+
+
+但一走入真实的经济数据里，这件武器常常\textbf{当场失灵}：你想研究教育对工资的影响，可“先天能力”根本测不出来；你想研究价格对销量的影响，可价格和销量在市场上是同时谈出来的。
+
+
+当重要因素\textbf{漏在外面}、\textbf{测不准}或者\textbf{互为因果}时，$x$ 就变成了一个“被污染的变量”。这时，\textbf{工具变量（Instrumental Variables, 简称 IV）}与\textbf{两阶段最小二乘法（2SLS）}登场了。
+
+
+整节课只做 6 件事：
+
+
+\begingroup
+\small
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.155\linewidth} L L@{}}
+\toprule
+单元 & 核心问题 & 学完这一单元你能做到什么 \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\textbf{第 0 节｜起步补给站} & 学 IV 前，哪些基础工具必须擦亮？ & 分清总体矩与样本矩、看懂中心化、算得懂样品内积 $\langle p, q\rangle$ 与正交投影 \\
+\textbf{U1｜从遗漏变量到简单 IV} & 当教育和能力纠缠在一起，怎么“隔山打牛”测出纯净的教育回报？ & 说清内生性三大来源；判断候选工具的\textbf{外生性}与\textbf{相关性}；手算 Wald 与协方差比估计量 \\
+\textbf{U2｜工具够强吗？代价与灾难} & 工具变弱、或工具自己也不干净时，IV 会变成什么样？ & 算出 IV 的同方差标准误；解释为何 IV 精度低于 OLS；用公式对比 \textbf{OLS 与 IV 渐近偏差}；说明 IV 的 $R^2$ 为何可能为负 \\
+\textbf{U3｜从供需结构到多元回归 IV} & 市场成交价由供需共同决定，怎么借“降雨”识别需求曲线？ & 区分结构方程、市场出清与简约式；推导供需简约式；理解控制变量后的\textbf{条件相关性}；读懂 \textbf{Card (1995)} 教育回报实证表 \\
+\textbf{U4｜把多个工具合成 2SLS} & 手里有不止一个好工具，怎么合成最强投影？手工算两步哪里会翻车？ & 用 8 行数据完整手算第一、二阶段；证明手工两阶段系数等于 2SLS 投影矩估计；算对\textbf{结构残差}与标准误；判别多内生变量的\textbf{阶条件与秩条件} \\
+\textbf{U5｜原材补全：测量误差与内生性检验} & 自变量测不准怎么办？怎么检验到底“需不需要用 IV”？ & 推导经典测量误差的衰减偏误；用第二次独立测量作 IV；用\textbf{控制函数法（第一阶段残差检验）}判断内生性 \\
+\textbf{实战营｜考场大题与速查卡} & 知识怎么稳稳变成卷面分数？ & 厘清工作区作业文件归属；练透 6 道覆盖全章考点的压轴题、避坑红线与终极速查表 \\
+\end{xltabular}
+\endgroup
+
+
+
+\clearpage
+\phantomsection
+\section*{第 0 节｜起步补给站：学 IV 前，先备好 4 件轻便小工具}
+\addcontentsline{toc}{section}{第 0 节｜起步补给站：学 IV 前，先备好 4 件轻便小工具}
+\markboth{第 0 节}{}
+
+
+在正式拆解工具变量之前，我们先用 3 分钟把整章反复出现的 4 个小概念摆到桌面上。每次只记一件事，后面推公式就像搭积木一样顺滑。
+
+
+\phantomsection
+\subsection*{工具 1：什么是“内生变量”和“外生变量”？}
+\addcontentsline{toc}{subsection}{工具 1：什么是“内生变量”和“外生变量”？}
+
+
+你可以把方程右边的解释变量分成两个阵营：
+
+
+\begin{itemize}
+\item \textbf{外生变量（Exogenous variable）}：干干净净、清清白白。它与误差项 $u$ \textbf{不相关}（$\Cov(x, u) = 0$）。在模型世界里，它就像“外面吹来的一阵风”，自己怎么变，完全不受系统内部黑箱杂音 $u$ 的牵连。
+\item \textbf{内生变量（Endogenous variable）}：被黑箱污染了。它与误差项 $u$ \textbf{相关}（$\Cov(x, u) \neq 0$）。只要出现这种勾连，OLS 就分不清“哪些结果变化是 $x$ 引起的，哪些是黑箱 $u$ 顺手捎来的”。
+\end{itemize}
+\begin{academicNote}
+\textbf{一句话记住}：外生 $=$ 跟误差项 $u$ \textbf{零关联}（清白）；内生 $=$ 跟误差项 $u$ \textbf{有勾连}（受污染）。
+
+\end{academicNote}
+
+
+
+\phantomsection
+\subsection*{工具 2：什么是“总体矩”、“样本矩”与“一致估计”？}
+\addcontentsline{toc}{subsection}{工具 2：什么是“总体矩”、“样本矩”与“一致估计”？}
+
+
+第 2–4 讲我们老谈\textbf{无偏性}（抽样一万次，平均值对准真靶心），但在这一讲里，主角换成了\textbf{一致性（Consistency）}。
+
+
+为什么不继续讲无偏性？因为 IV 估计量是一个\textbf{“分子除以分母”的比值}！随机变量相除时，平均值的计算非常麻烦，IV 在小样本里\textbf{通常不是严格无偏的}（甚至在极端小样本下连数学期望都可能不存在）。
+
+
+但是别慌！随着样本量 $n$ 越来越大（独立同分布随机抽样，且相关方差和协方差有限），根据\textbf{大数定律（Law of Large Numbers, LLN）}：
+
+\begin{itemize}
+\item 样本平均数 $\bar{x}$ 会死死收敛逼近总体期望 $\E(x)$；
+\item 样本协方差 $\frac{1}{n}\sum (z_i - \bar{z})(y_i - \bar{y})$ 会死死收敛逼近总体协方差 $\Cov(z, y)$。
+\end{itemize}
+这件神奇的“大样本越瞄越准”的本领，就叫\textbf{一致性}，数学上用概率极限 $\plim\,\hat{\beta}_1 = \beta_1$ 表示。
+
+
+\begin{itemize}
+\item \textbf{总体矩}：上帝视角的总体规律（如 $\Cov(z, u) = 0$、$\E(z u) = 0$）。
+\item \textbf{样本矩}：我们拿着手里这 $n$ 行表格，按同样结构算出来的平均数（如 $\frac{1}{n}\sum (z_i - \bar{z})\hat{u}_i = 0$）。
+\item \textbf{识别（Identification）}：只要能把未知的真斜率 $\beta_1$，唯一地写成一堆\textbf{可观测总体矩的公式}（比如两个总体协方差相除），就叫“参数被识别了”。把公式里的总体矩换成样本矩，就长出了估计量！
+\end{itemize}
+
+\phantomsection
+\subsection*{工具 3：一列数据就是一个“箭头”，以及“内积” $\langle p, q \rangle$}
+\addcontentsline{toc}{subsection}{工具 3：一列数据就是一个“箭头”，以及“内积” $\langle p, q \rangle$}
+
+
+后面算 2SLS 时，如果只写密密麻麻的 $\sum$ 连加号，很容易眼花。我们沿用教学蓝图里极优雅的记号——\textbf{把表格里长度为 $n$ 的整列数字，看作 $n$ 维空间里的一支箭头（向量）}。
+
+
+如果有两列长度都是 $n$ 的数字 $p = (p_1, \dots, p_n)^{\mathrm{T}}$ 和 $q = (q_1, \dots, q_n)^{\mathrm{T}}$，定义它们的\textbf{样本内积（Inner Product）}：
+
+
+\[\langle p, q \rangle \equiv \sum_{i=1}^{n} p_i q_i = p_1 q_1 + p_2 q_2 + \cdots + p_n q_n\]
+
+
+这个简单的乘法累加，自带三个惊人的几何意义：
+
+
+\begin{enumerate}
+\item \textbf{自己跟自己的内积 $\langle p, p \rangle = \sum p_i^2$}：就是这支箭头\textbf{长度的平方}（平方和）。
+\item \textbf{正交（垂直）}：如果 \textbf{$\langle p, q \rangle = 0$}，代表这两列数字在几何上\textbf{呈 $90^\circ$ 直角垂直}（完全不沾边、线性方向互不干扰）！
+\item \textbf{中心化与截距列 $\mathbf{1}$}：设 $\mathbf{1} = (1, 1, \dots, 1)^{\mathrm{T}}$ 是全为 $1$ 的截距列。如果一列数据 $p$ 满足 $\langle \mathbf{1}, p \rangle = \sum p_i = 0$，说明它的\textbf{样本平均值为 $0$}（即它已经完成了中心化）。这时，另一列数据 $q$ 与 $p$ 的样本协方差分子就是：
+\[\sum_{i=1}^{n}(p_i - \bar{p})(q_i - \bar{q}) = \sum_{i=1}^{n} p_i (q_i - \bar{q}) = \langle p, q \rangle\]
+
+于是，过原点的简单回归斜率（或中心化之后的斜率），就是一句超级干净的话：\textbf{“目标与方向的内积 $\div$ 方向自己的平方和”}：
+
+\[\hat{\text{斜率}} = \frac{\langle p, q \rangle}{\langle p, p \rangle}\]
+
+\end{enumerate}
+
+\phantomsection
+\subsection*{工具 4：什么是“投影”与“部分化（扣除控制变量）”？}
+\addcontentsline{toc}{subsection}{工具 4：什么是“投影”与“部分化（扣除控制变量）”？}
+
+
+当你手里有一组干净箭头（比如截距 $\mathbf{1}$ 和控制变量 $w$），它们在 $n$ 维空间里共同铺出了一块平坦的\textbf{“地板”}。
+
+
+如果把另一支箭头 $d$ 垂直往下打一束平行手电筒光，它在地板上落下的\textbf{影子}，就是 $d$ 在这块地板上的\textbf{正交投影（Orthogonal Projection）}，通常记作 $\hat{d}$。
+
+
+\begin{itemize}
+\item \textbf{影子 $\hat{d}$}：完全由地板里的变量线性拼出来，是 $d$ 当中“能被地板解释的部分”。
+\item \textbf{铅垂线 $v = d - \hat{d}$}：从影子尖端垂直连回 $d$ 尖端的剩余箭头（即\textbf{回归残差}）。正因为光线垂直打下，这根铅垂线 $v$ \textbf{与地板里的每一支箭头都呈 $90^\circ$ 正交}（内积全部等于 $0$）！
+\end{itemize}
+而在多元回归里，“控制变量 $w$ 不变”到底是怎么实现的？
+
+
+其实就是第 3 讲学过的\textbf{部分化（Partialling-out / FWL 剥洋葱）}：
+
+\begin{enumerate}
+\item 先把主要关注变量 $d$ 对截距和 $w$ 回归，\textbf{扣掉影子}，只留垂直净变化 $g$；
+\item 再把结果 $y$ 对截距和 $w$ 回归，\textbf{也扣掉影子}，只留垂直净变化 $h$；
+\item 最后算 $\dfrac{\langle g, h \rangle}{\langle g, g \rangle}$——这就把混在里面的控制变量 $w$ 干干净净地剥出去了！
+\end{enumerate}
+
+\clearpage
+\phantomsection
+\section*{第一单元（U1）：从遗漏变量到简单 IV——用“干净的推手”隔山打牛}
+\addcontentsline{toc}{section}{第一单元（U1）：从遗漏变量到简单 IV——用“干净的推手”隔山打牛}
+\markboth{第一单元（U1）}{}
+
+
+\phantomsection
+\subsection*{1.1 出发点：重要变量漏掉了，我们怎么办？}
+\addcontentsline{toc}{subsection}{1.1 出发点：重要变量漏掉了，我们怎么办？}
+
+
+原课件开篇抛出了一个灵魂拷问：
+
+
+\begin{academicNote}
+\textbf{如果一些重要的变量被遗漏，我们应当怎么办？}
+
+\end{academicNote}
+
+
+通常只有三条路可走：
+
+
+\begin{enumerate}
+\item \textbf{假装它不存在（忽略问题）}：闭着眼睛继续跑 OLS，硬把有偏误的斜率当真值——这显然自欺欺人。
+\item \textbf{找一个代理变量（Proxy Variable）}：比如能力测不到，我找智商测验分数（IQ）顶替它放进回归方程里。可惜现实中，IQ 测试成绩往往根本收集不到！
+\item \textbf{换用一种对遗漏变量稳健的估计方法}：就算能力永远缺席、永远留在误差项 $u$ 里，我也能从外部绕个弯，照样把教育系数准确捞出来！
+\end{enumerate}
+这第三条路，就是\textbf{工具变量（Instrumental Variables, 简称 IV）估计法}。
+
+
+
+\phantomsection
+\subsection*{1.2 为什么需要 IV？内生性的三大“病根”}
+\addcontentsline{toc}{subsection}{1.2 为什么需要 IV？内生性的三大“病根”}
+
+
+只要模型的解释变量存在\textbf{内生性}——也就是 $\Cov(x, u) \neq 0$——OLS 就会把 $u$ 的影响错算到 $x$ 头上。
+
+
+原课件点明了内生性最经典的三大来源（对应我们本讲要解决的全部战场）：
+
+
+\begin{enumerate}
+\item \textbf{遗漏变量偏差（Omitted Variable Bias）}：某个重要的隐藏变量（比如个人能力、家庭资源、企业管理水平）既影响结果 $y$，又影响解释变量 $x$，因为没数据被扔进了 $u$，导致 $\Cov(x, u) \neq 0$。
+\item \textbf{测量误差（Errors-in-Variables）}：你手里表格记下的解释变量 $x$ 并不准确（比如受访者记错了自己的年收入或受教育年数），真值和汇报值之间的差距溜进了误差项 $u$，结果 $x$ 自动和 $u$ 相关！
+\item \textbf{双向因果 / 联立性（Reverse Causality / Simultaneity）}：不仅是 $x$ 影响 $y$，同时 $y$ 也在反过来决定 $x$！比如市场上的价格与成交量、警力配置与犯罪率——谁先动谁后动根本分不清。
+\end{enumerate}
+\par\vspace{8pt}
+\noindent{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}{\sffamily\bfseries\color{AcadBlue}视觉资产 7-1\hspace{0.7em}内生性病根 vs 工具变量“纯净通道”因果链}\par
+\vspace{6pt}
+\noindent\includegraphics[width=\linewidth]{figs/7-1.pdf}\par
+\vspace{5pt}
+{\small\color{SubTextGray}\noindent $u$ 同时牵连 $x$ 与 $y$ 造成内生污染；有效工具 $z$ 只推动 $x$，不与 $u$ 沾边，也不绕开 $x$ 直接影响 $y$。}\par
+\vspace{8pt}
+
+
+
+
+\phantomsection
+\subsection*{1.3 什么样的变量才配做“工具变量”？两大黄金条件}
+\addcontentsline{toc}{subsection}{1.3 什么样的变量才配做“工具变量”？两大黄金条件}
+
+
+在单变量模型
+
+
+\[y = \beta_0 + \beta_1 x + u\]
+
+
+中，如果 $x$ 是内生的（$\Cov(x, u) \neq 0$），我们想找一个外部变量 $z$ 来当 $x$ 的\textbf{工具变量（IV）}。
+
+
+这个“干净推手” $z$ 必须同时通过两道铁门槛：
+
+
+\subsubsection*{条件一：工具变量必须是外生的（Instrument Exogeneity）}
+
+
+\[\Cov(z, u) = 0 \qquad(15.4)\]
+
+
+用大白话说：\textbf{$z$ 跟黑箱误差 $u$ 必须清清白白、毫无瓜葛。}
+
+
+在具体的实证研究设计里，这背后包含两层意思：
+
+\begin{enumerate}
+\item \textbf{$z$ 本身来得“足够随机/外生”}：没有任何藏在 $u$ 里的遗漏因素（如个人天赋）反过来决定 $z$（即没有 $u \to z$ 的通道）。
+\item \textbf{排除限制（Exclusion Restriction）}：$z$ 影响 $y$ 的\textbf{唯一通道}，必须是通过先改变 $x$，再由 $x$ 传给 $y$（$z \to x \to y$）。如果 $z$ 自己抄近道直接影响 $y$，那这段直接影响就会被关进 $u$ 里，立刻导致 $\Cov(z, u) \neq 0$！
+\end{enumerate}
+\subsubsection*{条件二：工具变量必须与内生变量 $x$ 相关（Instrument Relevance）}
+
+
+\[\Cov(z, x) \neq 0 \qquad(15.5)\]
+
+
+用大白话说：\textbf{$z$ 必须真的推得动 $x$！} 如果你找来一个跟“个人能力”八竿子打不着的因素（比如个人身份证号最后一位数），它确实外生（满足条件一），但它完全改变不了受教育年数 $x$——推都推不动，还怎么借力打力？
+
+
+
+\phantomsection
+\subsection*{1.4 怎么检验这两个条件？——一个可测，一个靠“讲道理”}
+\addcontentsline{toc}{subsection}{1.4 怎么检验这两个条件？——一个可测，一个靠“讲道理”}
+
+
+\textbf{这是所有考研、期末必考的概念分水岭！}
+
+
+\begin{enumerate}
+\item \textbf{条件二 $\Cov(z, x) \neq 0$：可以用数据直接检验！}
+把内生变量 $x$ 对工具变量 $z$ 跑一条简单回归：
+
+\[x = \pi_0 + \pi_1 z + v\]
+
+这条专门用来看工具“推不推得动 $x$”的回归，叫做\textbf{第一阶段回归（First-Stage Regression）}。 因为 $\pi_1 = \frac{\Cov(z, x)}{\Var(z)}$，所以检验 $\Cov(z, x) \neq 0$，就等价于检验：
+
+\[H_0: \pi_1 = 0 \quad \text{vs} \quad H_1: \pi_1 \neq 0\]
+
+我们只要看 $t$ 检验（或者后面的 $F$ 检验）是不是显著拒绝 $\pi_1 = 0$，就能用数据拍板：$z$ 到底推不推得动 $x$！
+
+\item \textbf{条件一 $\Cov(z, u) = 0$：原则上无法直接检验！}
+为什么？因为误差项 $u$ 里装着像“先天能力”这样\textbf{根本观测不到}的东西！你手里压根没有 $u$ 的数据列，当然没法算 $z$ 和 $u$ 的样本相关系数。
+
+\mdaside{(千万避坑：有人跑去用 IV 算出来的残差 $\hat{u}$ 和 $z$ 求相关系数，一看等于 $0$ 就欢呼“我证明了外生性”！这是彻头彻尾的循环论证——IV 估计量本身就是\textbf{强行令 $\sum (z_i - \bar{z})\hat{u}_i = 0$} 解出来的，算出来永远是 0，丝毫不能证明真误差满足 $\Cov(z, u) = 0$！)}
+因此，为了辩护 $\Cov(z, u) = 0$ 是否合理，我们不得不依赖于\textbf{经济理论、制度背景和生活常识}（仅当你手里有“多余的工具”时，才能借过度识别检验侧面查它们互相打不打架，见 U5）。
+
+\end{enumerate}
+
+\phantomsection
+\subsection*{1.5 经典案例辨析：工资方程里谁能当教育的工具？}
+\addcontentsline{toc}{subsection}{1.5 经典案例辨析：工资方程里谁能当教育的工具？}
+
+
+假设真实的总体工资模型是：
+
+
+\[\log(\text{wage}) = \beta_0 + \beta_1\,\text{educ} + \beta_2\,\text{abil} + e\]
+
+
+现在“能力（$\text{abil}$）”观测不到，而且手里也没有代理变量 $\text{IQ}$。于是研究者实际只能跑简化模型：
+
+
+\[\log(\text{wage}) = \beta_0 + \beta_1\,\text{educ} + u, \qquad \text{其中 } u = \beta_2\,\text{abil} + e\]
+
+
+由于能力高的人往往受教育年数也更长（$\Cov(\text{educ}, \text{abil}) > 0$），$\text{educ}$ 与结构误差 $u$ 相关，出现严重内生性。
+
+
+我们来审视几个候选工具变量，看看谁能过关、谁会翻车：
+
+
+\begin{enumerate}
+\item \textbf{假如有个人把智商分数 $\text{IQ}$ 当成 $\text{educ}$ 的工具变量，行不行？——绝对不行！}
+\begin{itemize}
+\item \textbf{检验相关性}：$\text{IQ}$ 高的人书读得多，$\Cov(\text{IQ}, \text{educ}) \neq 0$（过关）。
+\item \textbf{检验外生性}：$\text{IQ}$ 和被遗漏在 $u$ 里的“先天能力 $\text{abil}$”高度正相关！所以 $\Cov(\text{IQ}, u) \neq 0$（\textbf{彻底崩盘！}）。
+\item \emph{(原材勘误小提醒：原课件简写为“误差包含 IQ”，精确的意思是：设定中遗漏了能力 $\text{abil}$ 在误差 $u$ 中，而 $\text{IQ}$ 与能力高度相关，故与误差 $u$ 相关，绝不能用作 IV。实际上如果手里真有 $\text{IQ}$，把它当成能力的}\emph{代理变量直接放进控制变量}\emph{里更好，而不是拿来当工具！)}
+\end{itemize}
+\item \textbf{文献里常试过的两个候选工具：母亲教育水平（\texttt{motheduc}）与兄弟姐妹数目（\texttt{sibs}）}
+\begin{itemize}
+\item \textbf{候选 A：母亲受教育年限（\texttt{motheduc}）}
+\item 相关性：书香门第或母亲学历高的孩子，通常自己受教育也更久（$\Cov(\text{motheduc}, \text{educ}) > 0$，第一阶段强）。
+\item 外生性争议：它真的和孩子的误差项 $u$（能力、家庭资源、人脉）无关吗？非常可疑！父母的高学历既可能遗传较高的认知能力，也可能伴随着更充裕的家庭人脉和教育环境，这些因素如果进了 $u$，外生性就站不住了。
+\item \textbf{候选 B：兄弟姐妹数目（\texttt{sibs}）}
+\item 相关性：经济学假说认为，家庭教育经费和父母精力有限，兄弟姐妹越多，分摊到每个孩子身上的教育投资越少，平均受教育年限越低（$\Cov(\text{sibs}, \text{educ}) < 0$，第一阶段有相关性）。
+\item 外生性争议：它比母亲学历稍微干净一些，但也并非完美无缺——大家庭父母的平均收入、观念或出生顺序会不会同时直接影响子女未来的职业网络或能力培养？如果会，同样需要仔细讨论并在多元回归里尽可能控制住家庭背景变量！
+\end{itemize}
+\end{enumerate}
+\begin{academicNote}
+\textbf{实证金句}：找不到完美工具时，先想清楚“误差 $u$ 里到底装了谁”，再逐一盘问你的工具 $z$ 跟 $u$ 里的这些角色有没有半点关系。
+
+\end{academicNote}
+
+
+
+\phantomsection
+\subsection*{1.6 当好工具 $z$ 存在时：两步算出识别公式与一致估计量}
+\addcontentsline{toc}{subsection}{1.6 当好工具 $z$ 存在时：两步算出识别公式与一致估计量}
+
+
+现在假设你真的找到了一枚符合 (15.4) $\Cov(z, u) = 0$ 和 (15.5) $\Cov(z, x) \neq 0$ 的好工具 $z$。看看 $\beta_1$ 是怎么被魔法般“拧”出来的！
+
+
+对总体结构方程 $y = \beta_0 + \beta_1 x + u$，两边同时与工具变量 $z$ 取总体协方差（利用协方差的线性分配律，常数 $\beta_0$ 与任何变量协方差为 $0$）：
+
+
+\[\Cov(z, y) = \Cov(z,\; \beta_0 + \beta_1 x + u) = \beta_1 \Cov(z, x) + \underbrace{\Cov(z, u)}_{=\;0\text{（由条件一）}}\]
+
+
+只剩下一项：
+
+
+\[\Cov(z, y) = \beta_1 \Cov(z, x)\]
+
+
+因为条件二保证分母 $\Cov(z, x) \neq 0$，两边直接一除，总体真斜率 $\beta_1$ 就被唯一地\textbf{识别（Identified）}出来了：
+
+
+\[\beta_1 = \frac{\Cov(z, y)}{\Cov(z, x)}\]
+
+
+\subsubsection*{这一步的物理直觉简直美极了！}
+
+\begin{itemize}
+\item 分子 $\Cov(z, y)$：工具 $z$ 变动时，结果 $y$ 跟着一起变动了多少。
+\item 分母 $\Cov(z, x)$：工具 $z$ 变动时，内生变量 $x$ 被它推动了多少。
+\item 两者一除：\textbf{每靠工具 $z$ 成功推动 $1$ 单位的 $x$，究竟带动了多少单位的 $y$？} 因为 $z$ 自己绝不碰 $u$，所以这段“$y$ 的联动 $\div$ $x$ 的联动”，百分之百是纯净的因果斜率 $\beta_1$！
+\end{itemize}
+\subsubsection*{变成手里可算的样本公式：IV 估计量}
+
+
+把上面式子里的总体协方差，全部换成“样本离差乘积之和”（分子分母的 $\frac{1}{n-1}$ 刚好约掉），立即得到\textbf{简单回归的 IV 估计量}：
+
+
+\[\hat{\beta}_{1,\text{IV}} = \frac{\sum_{i=1}^{n}(z_i - \bar{z})(y_i - \bar{y})}{\sum_{i=1}^{n}(z_i - \bar{z})(x_i - \bar{x})}, \qquad \hat{\beta}_{0,\text{IV}} = \bar{y} - \hat{\beta}_{1,\text{IV}}\bar{x}\]
+
+
+\subsubsection*{两个一眼看穿本质的特例！}
+
+
+\begin{enumerate}
+\item \textbf{特例一：当 $z = x$ 时，IV 估计量自动退化为 OLS！}
+把上面公式里的所有 $z_i$ 替换成 $x_i$，分子变成 $\sum (x_i - \bar{x})(y_i - \bar{y})$，分母变成 $\sum (x_i - \bar{x})^2$——这\textbf{一模一样就是 OLS 估计量}！ 这意味着：\textbf{当 $x$ 本来就是外生的时候，它可以当自己的完美工具变量，此时 IV 和 OLS 恒等。}
+
+\item \textbf{特例二（做题高频！）：当 $z$ 是“0/1”或二值指示变量时——Wald 估计量}
+假设 $z$ 只有两种取值（例如政策抽签“中签 $z=1$ vs 未中签 $z=0$”，或“住在大学附近 vs 远离大学”）。这时经过代数化简，上面的协方差比居然等价于一个初中生都会算的“均值差之比”：
+
+\[\hat{\beta}_{1,\text{Wald}} = \frac{\bar{y}_{z=1} - \bar{y}_{z=0}}{\bar{x}_{z=1} - \bar{x}_{z=0}}\]
+
+先算“中签组和未中签组的平均工资差”，再除以“中签组和未中签组的平均受教育年限差”，商就是教育回报率！
+
+\end{enumerate}
+\subsubsection*{为什么说 IV 估计量是一致的（Consistent）？}
+
+
+只要样本满足独立同分布（i.i.d.）随机抽样、相关方差和协方差存在有限，并且工具的两个核心条件 (15.4) 和 (15.5) 成立，把分子分母同时除以 $n$，根据\textbf{大数定律}与连续映射定理：
+
+
+\[
+\begin{aligned}
+\plim\,\hat{\beta}_{1,\text{IV}} &= \frac{\plim\left[\frac{1}{n}\sum (z_i - \bar{z})(y_i - \bar{y})\right]}{\plim\left[\frac{1}{n}\sum (z_i - \bar{z})(x_i - \bar{x})\right]} = \frac{\Cov(z, y)}{\Cov(z, x)} \\
+&= \frac{\beta_1 \Cov(z, x) + \Cov(z, u)}{\Cov(z, x)} = \beta_1 + \frac{0}{\Cov(z, x)} = \beta_1
+\end{aligned}
+\]
+
+
+随着样本量 $n$ 趋于无穷大，$\hat{\beta}_{1,\text{IV}}$ 会稳稳当当地收拢到真实总体斜率 $\beta_1$ 上！
+
+
+
+\phantomsection
+\subsection*{1.7 动手算一遍：8 位打工人的迷你实验班（U1 \& U2 贯穿案例）}
+\addcontentsline{toc}{subsection}{1.7 动手算一遍：8 位打工人的迷你实验班（U1 \& U2 贯穿案例）}
+
+
+光看符号不过瘾，我们造一个\textbf{只用笔算就能核对}的 8 人样本，亲自看看 OLS 怎么算偏、IV 又怎么把它救回来！
+
+
+\mdaside{(说明：这组 8 行数据与 U4 的 2SLS 实验属于同一套正交编码家族，这里先只放 1 个内生变量 $x$ 和 1 个工具 $z$，方便零基础手算。)}
+
+设 $y$ 是小时工资指数，$x$ 是受教育年数，$z$ 是外生奖学金/助学资格编码（$-1$ 表示无资格，$+1$ 表示有资格）。隐藏变量是个人能力 $v \in \{-1, +1\}$ 和纯工资运气 $e \in \{-1, +1\}$。真实世界的生成机制是：
+
+
+\[x_i = 12 + 2z_i + v_i\]
+
+\[u_i = 2v_i + e_i\]
+
+\[y_i = 20 + 3x_i + u_i \quad (\text{真实斜率 }\beta_1 = 3,\; \text{截距 }\beta_0 = 20)\]
+
+
+看清其中的污染机制：\textbf{$v$ 同时跑进了教育 $x$ 和工资误差 $u$}！
+
+
+\begingroup
+\small
+\begin{xltabular}{\linewidth}{@{}*{7}{C}@{}}
+\toprule
+编号 $i$ & 工具 $z$ & 隐藏能力 $v$ & 纯运气 $e$ & 实际教育 $x$ & 真实误差 $u = 2v+e$ & 观测工资 $y$ \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+1 & $-1$ & $-1$ & $-1$ & $9$ & $-3$ & $44$ \\
+2 & $-1$ & $-1$ & $+1$ & $9$ & $-1$ & $46$ \\
+3 & $-1$ & $+1$ & $-1$ & $11$ & $+1$ & $54$ \\
+4 & $-1$ & $+1$ & $+1$ & $11$ & $+3$ & $56$ \\
+5 & $+1$ & $-1$ & $-1$ & $13$ & $-3$ & $56$ \\
+6 & $+1$ & $-1$ & $+1$ & $13$ & $-1$ & $58$ \\
+7 & $+1$ & $+1$ & $-1$ & $15$ & $+1$ & $66$ \\
+8 & $+1$ & $+1$ & $+1$ & $15$ & $+3$ & $68$ \\
+\end{xltabular}
+\endgroup
+
+
+先心算平均值：$\bar{z} = 0$，$\bar{x} = 12$，$\bar{y} = 56$。再检查两个核心内积：
+
+\begin{itemize}
+\item \textbf{工具是否外生？} $\langle z, u \rangle = (-1)(-3-1+1+3) + (+1)(-3-1+1+3) = 0 + 0 = 0$！$z$ 与误差 $u$ 完全正交。
+\item \textbf{工具是否相关？} 当 $z=-1$ 时，$x$ 均值为 $10$；当 $z=+1$ 时，$x$ 均值为 $14$。说明资格 $z$ 实打实让人均学历高了 $4$ 年！
+\end{itemize}
+\subsubsection*{第一步：直接跑 OLS 会算出什么歪斜率？}
+
+
+计算中心化离差乘积：
+
+\begin{itemize}
+\item $SST_x = \sum (x_i - 12)^2 = (-3)^2 + (-3)^2 + (-1)^2 + (-1)^2 + 1^2 + 1^2 + 3^2 + 3^2 = 40$
+\item $\sum (x_i - 12)(y_i - 56) = (-3)(-12) + (-3)(-10) + (-1)(-2) + (-1)(0) + (1)(0) + (1)(2) + (3)(10) + (3)(12) = 36 + 30 + 2 + 0 + 0 + 2 + 30 + 36 = 136$
+\end{itemize}
+于是 \textbf{OLS 斜率}为：
+
+
+\[\hat{\beta}_{1,\text{OLS}} = \frac{136}{40} = 3.4\]
+
+
+看！真实回报是 $3$，OLS 却高估成了 \textbf{$3.4$}（多出了 $+0.4$ 的向上偏误，因为高学历的人里能力 $v$ 也偏高，把能力的功劳算在了学历头上！）。
+
+
+\subsubsection*{第二步：请出工具变量 $z$ 做提纯！}
+
+
+\begin{itemize}
+\item 分子：$\sum (z_i - 0)(y_i - 56) = (-1)(-12 - 10 - 2 + 0) + (+1)(0 + 2 + 10 + 12) = 24 + 24 = 48$
+\item 分母：$\sum (z_i - 0)(x_i - 12) = (-1)(-3 - 3 - 1 - 1) + (+1)(1 + 1 + 3 + 3) = 8 + 8 = 16$
+\end{itemize}
+于是 \textbf{IV 斜率}为：
+
+
+\[\hat{\beta}_{1,\text{IV}} = \frac{48}{16} = 3\]
+
+
+截距 $\hat{\beta}_{0,\text{IV}} = 56 - 3 \times 12 = 20$！
+
+
+\textbf{也可以用更直觉的 Wald 均值分组法秒算}：
+
+\begin{itemize}
+\item $z = -1$ 四人的平均教育 $= 10$，平均工资 $= 50$；
+\item $z = +1$ 四人的平均教育 $= 14$，平均工资 $= 62$；
+\item 斜率 $= \dfrac{62 - 50}{14 - 10} = \dfrac{12}{4} = 3$！
+\end{itemize}
+不多不少，严丝合缝恢复出了真实斜率 \textbf{$3$}！
+
+
+\par\vspace{8pt}
+\noindent{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}{\sffamily\bfseries\color{AcadBlue}视觉资产 7-2\hspace{0.7em}从“斜着抢功”到“垂直提纯”：8 人样本的 OLS 偏斜 vs IV 正解}\par
+\vspace{6pt}
+\noindent\begin{minipage}{\linewidth}\centering
+\animategraphics[controls,loop,autoplay,width=\linewidth]{7}{figs/anim_7-2/f}{0}{24}
+\end{minipage}\par
+\vspace{5pt}
+{\small\color{SubTextGray}\noindent 组内由于能力 $v$ 造成斜率过陡，OLS 把组内组外混在一起算成 $3.4$；IV 只对比受工具推动的组间重心落差 $(62-50)/(14-10)$，准确还原真实斜率 $3.0$。}\par
+\vspace{3pt}
+{\footnotesize\color{VibrantMagenta}\noindent \textbf{动态回放}（7 帧/秒）：用 Adobe Acrobat、PDF-XChange 等支持 PDF 脚本的阅读器打开，点下方控制条播放／暂停／单步步进；其他阅读器只显示首帧。静态单帧见 \texttt{gallery/SVG/第7讲/7-2.svg}，可手动拖滑块的交互版见 \texttt{打开图册.html\#7-2}。}\par
+\vspace{8pt}
+
+
+
+\subsubsection*{U1 动手自测题（先遮住答案自己想一遍！）}
+
+
+\begin{enumerate}
+\item \textbf{（基础）} 某样本算出 $\sum (z_i - \bar{z})(x_i - \bar{x}) = 150$，$\sum (z_i - \bar{z})(y_i - \bar{y}) = -90$，$\sum (x_i - \bar{x})(y_i - \bar{y}) = 40$。请问 $\hat{\beta}_{1,\text{IV}}$ 是多少？如果想检验工具相关性条件，我们需要在哪个方程里检验哪个系数的显著性？
+\item \textbf{（理解）} 一位同学在做“读书对收入的影响”时，用 OLS 算完之后跑了一个工具变量估计，然后自豪地汇报：“我计算了我的工具 $z$ 与 IV 估计后残差 $\hat{u}_i = y_i - \hat{\beta}_{0,\text{IV}} - \hat{\beta}_{1,\text{IV}} x_i$ 的相关系数，结果精确等于 $0.000000$，证明我的工具满足外生性条件 (15.4)！”请指出他犯了什么逻辑错误。
+\item \textbf{（迁移）} 设在某市随机发放了“入学交通补贴抽签券”（$z=1$ 表示中签，占样本一半；$z=0$ 表示未中签，占样本一半）。中签组平均多读了 $0.8$ 年书，平均月薪比未中签组高了 $400$ 元。请问用该抽签券做工具变量得到的“每多读一年书的月薪回报”估计值是多少？如果另外告诉你，当年其实没有任何补贴效应（两组平均受教育年数都是 $12.0$ 年，只是一模一样），这个估计量会出什么问题？
+\end{enumerate}
+\begin{solbox}[点击核对 U1 自测题答案要点]
+
+
+\begin{enumerate}
+\item $\hat{\beta}_{1,\text{IV}} = \dfrac{-90}{150} = -0.60$（注意：不要错把 $\sum (x_i-\bar{x})(y_i-\bar{y}) = 40$ 代入分子！那是算 OLS 用的）。检验相关性条件需跑第一阶段回归 $x = \pi_0 + \pi_1 z + v$，检验原假设 $H_0: \pi_1 = 0$。
+\item 犯了\textbf{循环论证}的错误。简单 IV 估计量 $\hat{\beta}_{1,\text{IV}}$ 的定义公式本身就是从样本矩条件 $\sum (z_i - \bar{z})(y_i - \hat{\beta}_0 - \hat{\beta}_1 x_i) = 0$ 强行解出来的！因此\textbf{无论 $z$ 实际上有多么内生，算完之后的样本残差 $\hat{u}_i$ 永远必然与 $z$ 正交（样本相关系数恒为 $0$）}。真正的外生性条件 $\Cov(z, u) = 0$ 涉及不可观测的总体误差 $u$，无法通过这一个样本相关系数来验证，只能靠经济理论和制度设计辩护。
+\item 由 Wald 估计量：$\hat{\beta}_{1,\text{IV}} = \dfrac{400}{0.8} = 500$ 元/年。如果两组平均受教育年数完全相同（$\bar{x}_1 - \bar{x}_0 = 0$），则分母 $\Cov(z, x) = 0$，\textbf{条件二相关性彻底失效}，公式除以零无法计算，教育回报根本无法被识别。
+\end{enumerate}
+\end{solbox}
+
+
+
+\clearpage
+\phantomsection
+\section*{第二单元（U2）：工具够强吗？IV 的精度代价、坏工具灾难与 $R^2$ 之谜}
+\addcontentsline{toc}{section}{第二单元（U2）：工具够强吗？IV 的精度代价、坏工具灾难与 $R^2$ 之谜}
+\markboth{第二单元（U2）}{}
+
+
+上一单元看着很美好：只要有工具 $z$，IV 就能稳稳抓住真靶心 $\beta_1$。
+
+
+\textbf{但天下没有免费的午餐！} 这一单元我们要搞清楚使用 IV 要付出什么代价，以及万一找错了工具会发生多可怕的灾难。
+
+
+
+\phantomsection
+\subsection*{2.1 IV 估计的统计推断：为什么标准误总是更大？}
+\addcontentsline{toc}{subsection}{2.1 IV 估计的统计推断：为什么标准误总是更大？}
+
+
+假设工具条件 (15.4) $\Cov(z, u) = 0$、条件 (15.5) $\Cov(z, x) \neq 0$ 成立，而且我们加上一条\textbf{同方差假定（Homoskedasticity）}：
+
+
+\[\E(u^2 \mid z) = \sigma^2 = \Var(u) \qquad(15.11)\]
+
+
+\mdaside{(人话翻译：无论工具 $z$ 取大值还是小值，结构误差 $u$ 的波动方差都保持同一个固定常数 $\sigma^2$。)}
+
+在这些假定和随机抽样下，当样本量 $n$ 足够大时，IV 估计量 $\hat{\beta}_{1,\text{IV}}$ 近似服从以真值 $\beta_1$ 为中心、方差如下的正态分布（严密地说，这叫做大样本下的\textbf{渐近抽样方差 / 近似方差}）：
+
+
+\[\Avar(\hat{\beta}_{1,\text{IV}}) \approx \frac{\sigma_u^2}{n\,\sigma_x^2\,\rho_{x,z}^2}\]
+
+
+我们来逐个认清楚公式里的每个字母：
+
+\begin{itemize}
+\item $\sigma_u^2$：结构误差 $u$ 的总体方差；
+\item $n$：样本容量；
+\item $\sigma_x^2$：内生解释变量 $x$ 的总体方差；
+\item $\rho_{x,z}^2$：$x$ 与 $z$ 之间总体相关系数的平方（记住：因为 $0 < \rho_{x,z}^2 \le 1$，而且 $z$ 只是推动 $x$ 的局部因素，它通常严格小于 $1$！）。
+\end{itemize}
+\mdaside{(术语纠偏提醒：原课件第 108 行直接写作 $\Var(\hat{\beta}_1)$，更严谨的说法是大样本近似抽样方差，因为 IV 估计量在有限样本下甚至可能没有有限方差；第 114 行把开根号后的公式叫作“估计的渐近方差”，实际上它是\textbf{估计的标准误 $\SE$}！另外第 120 行里的 $\hat{\sigma}$ 是误差\textbf{标准差} $\sigma_u$ 的一致估计，而不是方差 $\sigma_u^2$。记住这几个名词，选择题绝不丢分！)}
+
+把总体量全部换成样本统计量，就得到了做题必用的\textbf{IV 标准误（Standard Error）公式}：
+
+
+\[\SE(\hat{\beta}_{1,\text{IV}}) = \frac{\hat{\sigma}}{\sqrt{SST_x \cdot R_{x,z}^2}}\]
+
+
+这里：
+
+\begin{itemize}
+\item $SST_x = \sum_{i=1}^n (x_i - \bar{x})^2$ 是 $x$ 的总平方和；
+\item $R_{x,z}^2$ 是把 $x$ 对 $z$ 做\textbf{第一阶段简单回归}得到的判定系数 $R^2$（显然，$SST_x \cdot R_{x,z}^2$ 其实就是第一阶段拟合值 $\hat{x}$ 的平方和 $SSE_{\text{一阶段}} = \sum (\hat{x}_i - \bar{x})^2$！）；
+\item $\hat{\sigma} = \sqrt{\frac{1}{n-2}\sum_{i=1}^n \hat{u}_i^2}$，其中 $\hat{u}_i = y_i - \hat{\beta}_{0,\text{IV}} - \hat{\beta}_{1,\text{IV}} x_i$ 是\textbf{用实际 $x_i$ 算出的结构残差}（在大数据渐近中分母也可写成 $n$，软件小样本常规修正为 $n-2$）。
+\end{itemize}
+\subsubsection*{对比 OLS 与 IV 的标准误：为什么 IV 总是“晃得更厉害”？}
+
+
+还记得第 2 讲的 OLS 常规同方差标准误吗？
+
+
+\[\SE(\hat{\beta}_{1,\text{OLS}}) = \frac{\hat{\sigma}_{\text{OLS}}}{\sqrt{SST_x}}\]
+
+
+假如我们站在一个\textbf{可比的基准设定}下（比如 $x$ 其实本身就是外生的，所以 OLS 和 IV 都一致，且同方差误差标准差都可以用同一个一致估计 $\hat{\sigma}$ 来衡量）：
+
+
+\begin{itemize}
+\item OLS 的分母是 $\sqrt{SST_x}$（用到了 $x$ \textbf{全部 $100\%$ 的变异}）；
+\item IV 的分母是 $\sqrt{SST_x \cdot R_{x,z}^2}$（\textbf{只用到了 $x$ 当中能被 $z$ 解释的那一部分变异}！）。
+\end{itemize}
+因为 $R_{x,z}^2 \le 1$（通常远远小于 $1$），分母变小，商就变大！两者的标准误比值恰好等于：
+
+
+\[\frac{\SE(\hat{\beta}_{1,\text{IV}})}{\SE(\hat{\beta}_{1,\text{OLS}})_{\text{同 }\hat{\sigma}}} = \frac{1}{\sqrt{R_{x,z}^2}} \ge 1\]
+
+
+\subsubsection*{几何与物理直觉：为什么分母缩水了？}
+
+
+回到我们第 0 节的向量几何！
+
+\begin{itemize}
+\item 在 $n$ 维空间里，$R_{x,z}^2 = \cos^2 \theta_{x,z}$，其中 $\theta_{x,z}$ 是中心化向量 $\mathbf{x}^c$ 与工具向量 $\mathbf{z}^c$ 之间的\textbf{夹角}。
+\item 当你把 $\mathbf{x}^c$ 投影到 $\mathbf{z}^c$ 上时，投影影子 $\hat{\mathbf{x}}^c$ 的长度只有原来的 $\cos\theta_{x,z}$ 倍（长度平方缩水为 $SST_x \cdot R_{x,z}^2$）！
+\item 这就像第 2 讲的跷跷板：$x$ 左右摆得越宽，跷跷板压得越稳；IV 扔掉了所有受污染的摆动，\textbf{只敢靠被工具 $z$ 撬动的那一小截干净摆幅来估算斜率}。可用信息变窄了，估计出来的线自然就晃得更厉害（\textbf{IV 标准误更大}）！
+\end{itemize}
+\textbf{代入 8 人实验班手算核验一下：}
+
+\begin{itemize}
+\item 上单元算出 $SST_x = 40$，第一阶段 $\hat{x}_i = 12 + 2z_i$，拟合变动平方和 $\sum (\hat{x}_i - 12)^2 = 8 \times 4 = 32$，所以 $R_{x,z}^2 = \frac{32}{40} = 0.80$。
+\item IV 结构残差 $\hat{u}_i = y_i - 20 - 3x_i = u_i$，平方和 $SSR_{\text{IV}} = \sum u_i^2 = 8 \times \frac{9+1+1+9}{4} = 40$。
+\item 自由度 $n - 2 = 6$，故 $\hat{\sigma}_{\text{IV}} = \sqrt{40 / 6} \approx 2.582$。
+\item \textbf{IV 标准误}：$\SE(\hat{\beta}_{1,\text{IV}}) = \dfrac{\sqrt{40/6}}{\sqrt{40 \times 0.80}} = \sqrt{\dfrac{40}{6 \times 32}} = \sqrt{\dfrac{5}{24}} \approx 0.456$。
+\item 若同样使用 $\hat{\sigma}_{\text{IV}}$ 作精度对比，OLS 的同基准标准误是 $\dfrac{\sqrt{40/6}}{\sqrt{40}} \approx 0.408$。可见 IV 确实更大（$0.456 / 0.408 = 1/\sqrt{0.80} \approx 1.118$）。
+\item \emph{(记住核心权衡：当 $x$ 真正内生时，OLS 算出来的线是}\emph{歪的（不一致）}\emph{，哪怕它标准误再小、线再稳，也只是稳稳地钉在错误的靶心上！而只要 $z$ 有效，$x$ 与 $z$ 的相关性 $\rho_{x,z}^2$ 越强，IV 的标准误就越小！)}
+\end{itemize}
+
+\phantomsection
+\subsection*{2.2 “坏工具”导致的灾难：外生性失效、弱工具与渐近偏差大比拼}
+\addcontentsline{toc}{subsection}{2.2 “坏工具”导致的灾难：外生性失效、弱工具与渐近偏差大比拼}
+
+
+原课件只点了一句“如果 $\Cov(z, u) = 0$ 不成立，IV 将不再一致，可以对比 OLS 和 IV 的渐近偏差”。这一块在考试里极其重要，我们直接把这层窗户纸捅破！
+
+
+不管条件 (15.4) 成不成立，只要 $\Cov(z, x) \neq 0$，我们把 $y = \beta_0 + \beta_1 x + u$ 代回 $\hat{\beta}_{1,\text{IV}}$ 并取概率极限，立刻得到\textbf{绝对通用的渐近偏差对比公式}：
+
+
+\[\plim\,\hat{\beta}_{1,\text{OLS}} - \beta_1 = \frac{\Cov(x, u)}{\Var(x)} = \Corr(x, u) \cdot \frac{\sigma_u}{\sigma_x}\]
+
+
+\[\plim\,\hat{\beta}_{1,\text{IV}} - \beta_1 = \frac{\Cov(z, u)}{\Cov(z, x)} = \frac{\Corr(z, u)}{\Corr(z, x)} \cdot \frac{\sigma_u}{\sigma_x}\]
+
+
+\textbf{请用 10 秒钟死死盯住这两个分式——它是计量经济学最让人后背发凉的公式之一！}
+
+
+比较两者的绝对偏差大小，只需要比较 $\bigl|\Corr(x, u)\bigr|$ 和 $\left|\dfrac{\Corr(z, u)}{\Corr(z, x)}\right|$ 谁更大：
+
+
+\begin{enumerate}
+\item \textbf{灾难一：外生性轻微失效 + 弱工具（$\Corr(z, x)$ 很小）$\implies$ 偏差大爆炸！}
+假设大家怀疑 $x$ 内生，$\Corr(x, u) = 0.30$。你千辛万苦找了个自以为不错、只有一丁点儿毛病的工具 $z$（$\Corr(z, u) = 0.05$，比 $x$ 干净多了对吧？）。 \textbf{但是}，这个 $z$ 和 $x$ 的相关性很弱，只有 $\Corr(z, x) = 0.10$！ 代进公式算一下：
+
+\begin{itemize}
+\item \textbf{OLS 的相关比}：$0.30$；
+\item \textbf{IV 的相关比}：$\dfrac{0.05}{0.10} = \mathbf{0.50} > 0.30$！！
+\textbf{看见了吗？！} 就因为分母 $\Corr(z, x) = 0.10$ 太小，把原本只有 $0.05$ 的小瑕疵硬生生放大了 \textbf{10 倍}！此时，\textbf{用这个“弱而不纯”的工具跑出来的 IV，渐近偏差比本来就坏掉的 OLS 还要糟糕得多！}
+
+\end{itemize}
+\item \textbf{灾难二：就算完全外生（$\Corr(z, u) = 0$），只要是“弱工具”（$\Corr(z, x) \approx 0$），小样本也会全线崩溃！}
+哪怕 $\Cov(z, u) = 0$ 严格成立，只要第一阶段推力非常微弱（$R_{x,z}^2$ 极小，第一阶段 $F$ 统计量通常小于经验门槛 $10$）：
+
+\begin{itemize}
+\item \textbf{标准误暴涨}：分母 $\sqrt{SST_x \cdot R_{x,z}^2}$ 趋近于 $0$，置信区间宽到毫无意义；
+\item \textbf{有限样本强烈偏态、偏回 OLS 方向}：因为分母随机估计出来的样本协方差 $\widehat{\Cov}(z, x)$ 在 $0$ 附近乱晃甚至可能变号，此时连常规的 $t$ 检验和正态近似都彻底失灵！（这就是为什么现代实证极度警惕“弱工具变量 Weak Instruments”！）
+\end{itemize}
+\end{enumerate}
+\par\vspace{8pt}
+\noindent{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}{\sffamily\bfseries\color{AcadBlue}视觉资产 7-3\hspace{0.7em}坏工具的放大镜效应：什么时候 IV 比 OLS 还要烂？}\par
+\vspace{6pt}
+\noindent\includegraphics[width=\linewidth]{figs/7-3.pdf}\par
+\vspace{5pt}
+{\small\color{SubTextGray}\noindent 使用工具变量不是只要比 $x$ 更外生就赢了：一旦工具与 $x$ 的相关性很弱，哪怕极轻微的外生性违背也会被分母急剧放大，使 IV 偏误反超 OLS。}\par
+\vspace{8pt}
+
+
+
+\phantomsection
+\subsection*{2.3 计算 IV 估计后的 $R^2$：为什么可能比 OLS 小，甚至变成负数？}
+\addcontentsline{toc}{subsection}{2.3 计算 IV 估计后的 $R^2$：为什么可能比 OLS 小，甚至变成负数？}
+
+
+很多同学刚用 Stata 跑完 IV，会吓一跳：“老师，我跑 OLS 时 $R^2$ 还有 $0.30$，怎么一换 IV，软件报错或者干脆打出一个\textbf{负的 $R^2$}？！”
+
+
+我们先看怎么算 IV 的常规 $R^2$：
+
+
+\[R_{\text{IV}}^2 = 1 - \frac{SSR_{\text{IV}}}{SST_y}, \qquad \text{其中 } SSR_{\text{IV}} = \sum_{i=1}^{n} \hat{u}_{i,\text{IV}}^2 = \sum_{i=1}^{n}\bigl(y_i - \hat{\beta}_{0,\text{IV}} - \hat{\beta}_{1,\text{IV}} x_i\bigr)^2\]
+
+
+\textbf{请牢记以下三件事，考试必考：}
+
+
+\begin{enumerate}
+\item \textbf{残差必须用“实际 $x_i$”来算，不能用第一阶段的拟合 $\hat{x}_i$！}
+因为我们的结构方程讨论的是实际 $x_i$ 对 $y_i$ 的影响，真正结构误差的估计就是 $y_i - \hat{\beta}_{0,\text{IV}} - \hat{\beta}_{1,\text{IV}} x_i$。
+
+\item \textbf{为什么 $R_{\text{IV}}^2$ 几乎永远小于 $R_{\text{OLS}}^2$？}
+回忆第 2、3 讲：OLS 这把算法机器生来只干一件事——在所有可能的斜率和截距里，死磕出那个\textbf{让残差平方和 $SSR$ 达到全局绝对最小值}的组合！ 而 IV 估计量放弃了“强行贴合这批样本点”，它为了抓准因果真斜率 $\beta_1$，主动把斜率扳离了 OLS 拟合线。既然 OLS 已经是最小值，那把 IV 斜率代回去算出来的残差平方和 $SSR_{\text{IV}}$，就\textbf{一定大于或等于 $SSR_{\text{OLS}}$}！于是 $1 - SSR_{\text{IV}}/SST_y$ 必然变小！
+
+\item \textbf{为什么 $R_{\text{IV}}^2$ 甚至可能是负数？}
+在含截距 OLS 里，$SSR_{\text{OLS}}$ 永远小于等于 $SST_y$（因为 OLS 至少比永远预测均值 $\bar{y}$ 要贴合），所以 $R_{\text{OLS}}^2 \in [0, 1]$。 \textbf{但 IV 没有最小化 $SSR$ 的约束！} 想象一个极端情况：真实因果效应 $\beta_1 = +1$，但由于误差项里藏着强大的负向内生干扰，数据点表面上甚至呈现负斜率（OLS 算出 $-0.6$）。此时 IV 咬牙还原了真实正斜率 $+1$，结果这条正斜率直线横穿这群向右下倾斜的散点时，产生的残差平方和 $SSR_{\text{IV}}$ 就会\textbf{比全样本总平方和 $SST_y$ 还要大}！ 举个一眼算透的小数字验证：在脚本 \texttt{verify\_\allowbreak{}ch7\_\allowbreak{}numbers.py} 里，令 $x_i = 10 + z_i + 2v_i$，$u_i = -4v_i + e_i$，$y_i = 10 + x_i + u_i$（真斜率 $\beta_1 = 1$）。结果 OLS 算出来 $-0.60$，IV 精准抓回 $+1.0$；此时结构残差平方和 $SSR_{\text{IV}} = 136$，而 $SST_y = 48$，所以：
+
+\[R_{\text{IV}}^2 = 1 - \frac{136}{48} = -\frac{11}{6} \approx -1.833 < 0\]
+
+正因如此，\textbf{在 IV 估计里，$R^2$ 几乎没有任何用于评判模型优劣或因果识别成败的价值}（甚至某些统计软件在出现负值时干脆拒绝打印 $R^2$）。
+
+\end{enumerate}
+\par\vspace{8pt}
+\noindent{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}{\sffamily\bfseries\color{AcadBlue}视觉资产 7-4\hspace{0.7em}为什么 IV 的 $R^2$ 可以是负数？}\par
+\vspace{6pt}
+\noindent\includegraphics[width=\linewidth]{figs/7-4.pdf}\par
+\vspace{5pt}
+{\small\color{SubTextGray}\noindent IV 追求的是无偏/一致地还原真实斜率，而非迎合样本表象；当内生干扰与真实因果方向相反时，真实结构线到样本点的残差平方和可超过 $SST_y$，从而算出负的 $R^2$。}\par
+\vspace{8pt}
+
+
+
+\subsubsection*{U2 动手自测题}
+
+
+\begin{enumerate}
+\item \textbf{（基础）} 在同方差简单 IV 模型中，已知样本容量 $n = 200$，结构误差标准差一致估计 $\hat{\sigma} = 4.0$，$x$ 的总平方和 $SST_x = 800$，第一阶段 $x$ 对 $z$ 回归的判定系数 $R_{x,z}^2 = 0.25$。请问 IV 斜率估计量 $\hat{\beta}_{1,\text{IV}}$ 的标准误是多少？如果假设 $x$ 本身外生并同样使用 $\hat{\sigma} = 4.0$ 计算，可比基准 OLS 标准误是多少？两者相差几倍？
+\item \textbf{（理解）} 假设真实因果斜率 $\beta_1 = 2.0$，$\sigma_u = 3$，$\sigma_x = 1$。已知 $x$ 存在内生性，总体相关系数 $\Corr(x, u) = +0.20$。现有候选工具 $z$，与 $x$ 的相关性 $\Corr(z, x) = +0.10$，但它不小心也与 $u$ 有微小正相关 $\Corr(z, u) = +0.04$。请问大样本下 OLS 和 IV 分别会收敛到多少？在这个例子里用 $z$ 做 IV 比用有偏的 OLS 更好还是更坏？
+\item \textbf{（迁移）} 某同学用 Stata 跑完 \texttt{ivregress 2sls} 后发现 $R^2$ 竟然输出了一个小数点前带负号的值（或空缺），而用常规 OLS 跑同一个方程却有 $R^2 = 0.42$。他怀疑软件出 Bug 了，打算自己用第一阶段拟合值 $\hat{x}_i$ 代入 $y_i - \hat{\beta}_0 - \hat{\beta}_1 \hat{x}_i$ 重算一个“好看一点的 $R^2$”。请从技术上评价他的困惑和打算。
+\end{enumerate}
+\begin{solbox}[点击核对 U2 自测题答案要点]
+
+
+\begin{enumerate}
+\item $\SE(\hat{\beta}_{1,\text{IV}}) = \dfrac{4.0}{\sqrt{800 \times 0.25}} = \dfrac{4.0}{\sqrt{200}} = \dfrac{4.0}{10\sqrt{2}} \approx 0.283$。可比基准 OLS 标准误为 $\dfrac{4.0}{\sqrt{800}} = \dfrac{4.0}{20\sqrt{2}} \approx 0.141$。IV 标准误恰好是 OLS 的 $\dfrac{1}{\sqrt{0.25}} = 2$ 倍！
+\item OLS 渐近极限：$\beta_1 + \Corr(x,u)\frac{\sigma_u}{\sigma_x} = 2.0 + 0.20 \times \frac{3}{1} = 2.60$（偏差 $+0.60$）；
+\begin{itemize}
+\item IV 渐近极限：$\beta_1 + \frac{\Corr(z,u)}{\Corr(z,x)}\frac{\sigma_u}{\sigma_x} = 2.0 + \frac{0.04}{0.10} \times \frac{3}{1} = 2.0 + 1.20 = 3.20$（偏差 $+1.20$！）。
+\item \textbf{用 IV 反而更坏！} 尽管 $z$ 的外生瑕疵（$0.04$）表面上远低于 $x$（$0.20$），但由于相关性太弱（$0.10$），偏差被放大了整整 10 倍，渐近偏差反而是 OLS 的两倍。
+\end{itemize}
+\item 软件没有 Bug！IV 的常规 $R^2$ 是拿\textbf{实际 $x_i$} 计算结构残差 $y_i - \hat{\beta}_0 - \hat{\beta}_1 x_i$ 得到的；因为 IV 并不最小化这组残差的平方和，$SSR_{\text{IV}}$ 随时可能大于 $SST_y$ 从而得出负的 $R^2$。用 $\hat{x}_i$ 算出来的是第二阶段回归的拟合优度，既不反映结构方程对实际结果的解释力，也不能拿来评判工具是否有效，在实证论文中通常根本不需要关心 IV 的常规 $R^2$。
+\end{enumerate}
+\end{solbox}
+
+
+
+\clearpage
+\phantomsection
+\section*{第三单元（U3）：从供需结构到多元回归 IV——联立世界里的工具寻找法则}
+\addcontentsline{toc}{section}{第三单元（U3）：从供需结构到多元回归 IV——联立世界里的工具寻找法则}
+\markboth{第三单元（U3）}{}
+
+
+真实世界绝不止一个变量。当方程里同时摆上好几个控制变量，甚至价格和数量同时纠缠在一起时，工具变量怎么用？
+
+
+这一单元我们打通“多变量结构方程 $\to$ 简约式 $\to$ 多元 IV 条件”的完整链条！
+
+
+
+\phantomsection
+\subsection*{3.1 为什么价格和数量会“互相缠绕”？——结构方程与市场出清}
+\addcontentsline{toc}{subsection}{3.1 为什么价格和数量会“互相缠绕”？——结构方程与市场出清}
+
+
+先看经济学最经典的一幕：农产品市场（原课件例）。
+
+
+市场上有三条关系：
+
+\begin{enumerate}
+\item \textbf{需求方程（结构方程 1）}：价格 $p$ 越高，买得越少（通常 $\alpha_1 < 0$）；居民收入（$\text{income}$）越高，买得越多。
+\[(\text{quantity})_D = \delta_1 + \alpha_1 (\text{price}) + \beta_1 (\text{income}) + \varepsilon_D\]
+
+\item \textbf{供给方程（结构方程 2）}：价格 $p$ 越高，农民愿意卖得越多（通常 $\alpha_2 > 0$）；天气降雨（$\text{rainfall}$）风调雨顺，产量越高。
+\[(\text{quantity})_S = \delta_2 + \alpha_2 (\text{price}) + \beta_2 (\text{rainfall}) + \varepsilon_S\]
+
+\item \textbf{市场出清均衡条件（Equilibrium Condition）}：每一天市场上成交时，买方买到的等于卖方卖出的：
+\[(\text{quantity})_D = (\text{quantity})_S\]
+
+\end{enumerate}
+\mdaside{(审校澄清提醒：原课件第 159 行把这三条统称为结构方程，严谨来说，前两条刻画买卖双方经济行为的方程才叫\textbf{结构方程（Structural Equations）}，里面的 $\alpha_1, \alpha_2, \beta_1, \beta_2$ 是有明确经济行为含义的\textbf{结构参数}；第三条 $(\text{quantity})_D = (\text{quantity})_S$ 是市场均衡恒等式。)}
+
+\subsubsection*{致命痛点：如果你直接拿市场上成交的 $(p, q)$ 跑 OLS 会怎样？}
+
+
+假设某天需求突然爆发（$\varepsilon_D$ 突然变大，需求曲线向右上方平移），于是市场上的均衡价格 $p$ 被推高，成交量 $q$ 也跟着变多！
+
+
+你看：\textbf{价格 $p$ 的身上，已经深深沾上了需求冲击 $\varepsilon_D$（以及供给冲击 $\varepsilon_S$）的指纹！}
+
+
+所以，直接把成交量 $q$ 对价格 $p$ 跑 OLS，算出来的既不是需求曲线的负斜率 $\alpha_1$，也不是供给曲线的正斜率 $\alpha_2$——而是一条把供需两条线搅成一团浆糊的混合线！
+
+
+
+\phantomsection
+\subsection*{3.2 什么是简约式方程（Reduced-Form Equation）？——把内生缠绕彻底解开！}
+\addcontentsline{toc}{subsection}{3.2 什么是简约式方程（Reduced-Form Equation）？——把内生缠绕彻底解开！}
+
+
+在上面这个市场模型里，\textbf{价格 $p$ 和数量 $q$} 是市场上同时决定的\textbf{内生变量}；而\textbf{居民收入 $I$} 和\textbf{降雨量 $r$} 不受这个农产品市场牵制，是\textbf{外生变量}。
+
+
+把均衡条件 $(\text{quantity})_D = (\text{quantity})_S = q$ 代进去，当两条曲线不平行（即 \textbf{$\alpha_2 - \alpha_1 \neq 0$}，这在正常商品 $\alpha_1 < 0, \alpha_2 > 0$ 下自然成立！）时，我们解这个二元一次方程组，把内生变量 $p$ 和 $q$ 全部写成\textbf{纯外生变量 $(I, r)$ 和扰动 $(\varepsilon_D, \varepsilon_S)$} 的函数：
+
+
+\[\delta_1 + \alpha_1 p + \beta_1 I + \varepsilon_D = \delta_2 + \alpha_2 p + \beta_2 r + \varepsilon_S \;\Longrightarrow\; (\alpha_2 - \alpha_1) p = (\delta_1 - \delta_2) + \beta_1 I - \beta_2 r + (\varepsilon_D - \varepsilon_S)\]
+
+
+两边除以 $(\alpha_2 - \alpha_1)$，得到价格 $p$ 的\textbf{简约式方程（Reduced-Form Equation）}：
+
+
+\[p = \frac{\delta_1 - \delta_2}{\alpha_2 - \alpha_1} + \frac{\beta_1}{\alpha_2 - \alpha_1}\, I - \frac{\beta_2}{\alpha_2 - \alpha_1}\, r + \frac{\varepsilon_D - \varepsilon_S}{\alpha_2 - \alpha_1}\]
+
+
+再把这个 $p$ 代回需求方程（或供给方程），化简即得数量 $q$ 的\textbf{简约式方程}：
+
+
+\[q = \frac{\alpha_2 \delta_1 - \alpha_1 \delta_2}{\alpha_2 - \alpha_1} + \frac{\alpha_2 \beta_1}{\alpha_2 - \alpha_1}\, I - \frac{\alpha_1 \beta_2}{\alpha_2 - \alpha_1}\, r + \frac{\alpha_2 \varepsilon_D - \alpha_1 \varepsilon_S}{\alpha_2 - \alpha_1}\]
+
+
+\mdaside{(小技巧：化简 $q$ 时自己通分一遍，比如 $I$ 的系数是 $\beta_1 + \alpha_1 \frac{\beta_1}{\alpha_2 - \alpha_1} = \frac{\alpha_2 \beta_1}{\alpha_2 - \alpha_1}$；$r$ 的系数直接由需求式里的 $-\frac{\alpha_1 \beta_2}{\alpha_2 - \alpha_1}$ 得出，注意需求式本身没有 $r$，所以符号一眼就对得上！)}
+
+\subsubsection*{盯着简约式看 5 秒钟：工具变量的真身浮出水面了！}
+
+
+你想估计\textbf{需求曲线的斜率 $\alpha_1$}，怎么把它从这一堆分式里“拎”出来？
+
+
+看一眼 $r$（降雨量）前面在两个简约式里的系数：
+
+\begin{itemize}
+\item 在 $q$ 的简约式里，降雨 $r$ 的系数是：$-\dfrac{\alpha_1 \beta_2}{\alpha_2 - \alpha_1}$；
+\item 在 $p$ 的简约式里，降雨 $r$ 的系数是：$-\dfrac{\beta_2}{\alpha_2 - \alpha_1}$。
+\end{itemize}
+把这两个系数一除：
+
+
+\[\frac{q \text{ 简约式里 } r \text{ 的系数}}{p \text{ 简约式里 } r \text{ 的系数}} = \frac{-\alpha_1 \beta_2 / (\alpha_2 - \alpha_1)}{-\beta_2 / (\alpha_2 - \alpha_1)} = \mathbf{\alpha_1} \quad (\text{只要 }\beta_2 \neq 0\text{！})\]
+
+
+\textbf{几何画面瞬间亮了！}
+
+\begin{itemize}
+\item 降雨量 $r$ 只改变农民的收成（只平移\textbf{供给曲线}），\textbf{老天爷下不下雨本身并不改变市民有多想吃这种菜（不影响需求曲线，即不在需求方程里出现，且与 $\varepsilon_D$ 无关）}！
+\item 所以，当降雨 $r$ 推动供给曲线左右滑动时，所有市场成交点就像沿着一条固定不动的轨道滑动——\textbf{被外生推手“描”出来的那条轨道，正是我们梦寐以求的需求曲线！}
+\item \textbf{完美对偶}：用\textbf{降雨 $r$} 作工具（控制收入 $I$），能识别\textbf{需求斜率 $\alpha_1$}；反过来，用\textbf{收入 $I$} 作工具（控制降雨 $r$），只推需求曲线不动供给曲线，就能描出\textbf{供给斜率 $\alpha_2$}！
+\end{itemize}
+\subsubsection*{一组 8 行小数字眼见为实（来自验证脚本）}
+
+
+设真实需求曲线是 $q = 100 - 2p + I + \varepsilon_D$（真实价格斜率 $\alpha_1 = -2$），真实供给曲线是 $q = 10 + 4p + 3r + \varepsilon_S$（真实斜率 $\alpha_2 = +4$）。在正交构造的 8 个市场观测里（具体数值见 \texttt{scripts/\allowbreak{}verify\_\allowbreak{}ch7\_\allowbreak{}numbers.py}）：
+
+\begin{itemize}
+\item 盲目用 $q$ 对 $p$ 跑简单 OLS，居然算出正斜率 \textbf{\texttt{+1.00}}（完全不是需求曲线的 \texttt{-2}！）；
+\item 即使在需求式里老老实实控制了收入 $I$，用 $q$ 对 $(p, I)$ 跑 OLS，价格斜率也只恢复到 \textbf{\texttt{-1.00}}（依然严重向零偏误了一半，因为 $p$ 还受 $\varepsilon_D$ 污染！）；
+\item 只要请出降雨量 $r$ 当工具（在控制 $I$ 的前提下用 $r$ 工具化 $p$），IV 算出来的需求方程系数不多不少，精准恢复 \textbf{\texttt{[100, -2, +1]}}！
+\end{itemize}
+\par\vspace{8pt}
+\noindent{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}{\sffamily\bfseries\color{AcadBlue}视觉资产 7-5\hspace{0.7em}马歇尔剪刀的破局术：降雨怎样“描出”需求曲线？}\par
+\vspace{6pt}
+\noindent\begin{minipage}{\linewidth}\centering
+\animategraphics[controls,loop,autoplay,width=\linewidth]{7}{figs/anim_7-5/f}{0}{24}
+\end{minipage}\par
+\vspace{5pt}
+{\small\color{SubTextGray}\noindent 让读者用眼睛看懂“为什么联立方程下 OLS 会糊成一团，而外部冲击平移供给线就能描出需求线”。}\par
+\vspace{3pt}
+{\footnotesize\color{VibrantMagenta}\noindent \textbf{动态回放}（7 帧/秒）：用 Adobe Acrobat、PDF-XChange 等支持 PDF 脚本的阅读器打开，点下方控制条播放／暂停／单步步进；其他阅读器只显示首帧。静态单帧见 \texttt{gallery/SVG/第7讲/7-5.svg}，可手动拖滑块的交互版见 \texttt{打开图册.html\#7-5}。}\par
+\vspace{8pt}
+
+
+
+\phantomsection
+\subsection*{3.3 多元单方程回归中的 IV 假定：区分“外生控制”和“排除工具”}
+\addcontentsline{toc}{subsection}{3.3 多元单方程回归中的 IV 假定：区分“外生控制”和“排除工具”}
+
+
+现在把刚才的直觉一般化为标准的多元结构模型。
+
+
+\mdaside{(记号规范化：原课件 L147 把左端写成 $y_i$ 而下文写 $y_1$，我们统一按 L174 的标准多元记法写作 $y_1$ 和 $y_2$！注意，虽然 $y_1$ 和 $y_2$ 都在整个经济系统里具有内生性，但在下面这条单方程里，$y_1$ 在等号左边是被解释变量，我们真正要找工具去“提纯”的，是等号右边的内生解释变量 $y_2$！)}
+
+考虑含一个内生解释变量 $y_2$ 和一个外生控制变量 $x_1$ 的\textbf{多元结构方程}：
+
+
+\[y_1 = \beta_0 + \beta_1 y_2 + \beta_2 x_1 + u_1\]
+
+
+这里：
+
+\begin{itemize}
+\item $y_2$ 是内生的（$\Cov(y_2, u_1) \neq 0$）；
+\item $x_1$ 是已经放进方程里的外生控制变量（$\Cov(x_1, u_1) = 0$）。
+\end{itemize}
+为了识别 $(\beta_0, \beta_1, \beta_2)$ 这\textbf{三个未知数}，我们从方程外部借来一个工具变量 $z_1$（所谓\textbf{被排除的外生变量}，即它不在 $y_1$ 的结构方程里出现）。
+
+
+我们需要的总体矩条件（外生性假定）正好凑成\textbf{三个方程、三个未知数}：
+
+
+\begin{enumerate}
+\item $\E(u_1) = 0$
+\item $\Cov(x_1, u_1) = 0 \;\Longrightarrow\; \E(x_1 u_1) = 0$
+\item $\Cov(z_1, u_1) = 0 \;\Longrightarrow\; \E(z_1 u_1) = 0$
+\end{enumerate}
+把 $u_1 = y_1 - \beta_0 - \beta_1 y_2 - \beta_2 x_1$ 代入这三条总体矩条件并换成样本矩，就得到一个三元一次方程组，解出唯一的 $(\hat{\beta}_0, \hat{\beta}_1, \hat{\beta}_2)$！
+
+
+\subsubsection*{关键陷阱！多元回归的“相关性条件”必须看“控制 $x_1$ 之后”！}
+
+
+在多元回归里，千万不要只跑 $y_2$ 对 $z_1$ 的简单回归就下结论！
+
+
+你必须把内生变量 $y_2$ 对\textbf{工具 $z_1$ 以及结构方程里所有的外生控制变量 $x_1$} 一起回归，写出 $y_2$ 的\textbf{第一阶段回归（也是 $y_2$ 的简约式方程）}：
+
+
+\[y_2 = \pi_0 + \pi_1 x_1 + \pi_2 z_1 + v_2\]
+
+
+多元回归下的相关性条件要求的是——\textbf{偏相关系数非零}：
+
+
+\[\pi_2 \neq 0\]
+
+
+\textbf{为什么必须控制 $x_1$ 后再检查 $\pi_2 \neq 0$？} 想象一个极端的反例：在表面上，$z_1$ 跟 $y_2$ 好像相关（简单相关系数不等于 0），但仔细一看，原来 $z_1$ 只是跟已有的控制变量 $x_1$ 高度相关（极端情况比如 $z_1 = 2x_1$，或者 $z_1$ 仅仅通过 $x_1$ 间接跟 $y_2$ 沾边）。一旦把 $x_1$ 控制住（或者用部分化扣掉 $x_1$ 之后），$z_1$ \textbf{对 $y_2$ 根本提供不了一丁点儿额外的纯净推动力}（$\pi_2 = 0$）！这时分母还是 $0$，照样无法识别！
+
+
+\begin{academicNote}
+\textbf{一句话死记}：多元 IV 的第一阶段回归，永远要把\textbf{“结构方程里自带的所有外生控制变量 + 方程外借来的所有工具变量”}全部放进去！而且要检验的是\textbf{被排除工具的系数 $\pi_2$ 在控制了 $x_1$ 之后仍然显著不为零}。
+
+\end{academicNote}
+
+
+
+\phantomsection
+\subsection*{3.4 经典实证解剖：Card (1995) 大学距离与教育回报}
+\addcontentsline{toc}{subsection}{3.4 经典实证解剖：Card (1995) 大学距离与教育回报}
+
+
+来看看原课件重点介绍的经济学名篇——David Card (1995) 用 1976 年美国男性工资与教育数据（$n = 3010$）估计教育回报率。
+
+
+\begin{itemize}
+\item \textbf{痛点}：在 $\log(\text{wage})$ 对 $\text{educ}$、$\text{exper}$、$\text{exper}^2$、$\text{black}$、$\text{south}$ 等变量的回归里，$\text{educ}$ 因为遗漏了个人能力而内生。
+\item \textbf{Card 找到的工具变量}：\textbf{\texttt{nearc4}}——一个\textbf{二值指示变量（Dummy Variable）}，如果受访者成长在四年制大学附近则取 \texttt{1}，否则取 \texttt{0}。\emph{(注：原课件口头上把 \texttt{nearc4} 简称为“距离”，但根据原材说明与原论文口径，它实际是一个 \texttt{0/\allowbreak{}1} 虚拟变量而非连续的公里数！)}
+\end{itemize}
+\subsubsection*{逐关审查 \texttt{nearc4} 是否合格：}
+
+
+\begin{enumerate}
+\item \textbf{相关性（第一阶段检验）}：
+把 \texttt{educ} 对 \texttt{nearc4} 以及方程中\textbf{所有其他外生控制变量}一起做 OLS 回归（这就是 \texttt{educ} 的简约式方程）。 结果 \texttt{nearc4} 的系数为 \textbf{\texttt{0.32}}，标准误为 \textbf{\texttt{0.088}}（$t = 0.32 / 0.088 \approx 3.64$，高度显著！）。
+
+\begin{itemize}
+\item \textbf{含义解读}：在 1976 年，控制住经验、种族、地区等其他外生变量后，平均而言，从小住在四年制大学附近的男性，比远离大学的男性多受约 \texttt{0.32} 年教育——换算成月份是 $0.32 \times 12 = 3.84$ 个月（大约 \textbf{4 个月}）。条件二稳稳过关！
+\end{itemize}
+\item \textbf{外生性（不能直接检验，必须认真辩护与质疑）}：
+\texttt{nearc4} 真的与影响工资的误差项 $u$（能力、城市资源等）毫无关系吗？
+
+\begin{itemize}
+\item 支持思路：小时候家附近有没有四年制大学，很大程度取决于几十年前建校选址的历史因素，主要降低了上大学的交通和住宿成本，孩子个人通常决定不了。
+\item 质疑声音：大学往往建在经济发达、文化氛围浓厚的大都会区；而在大城市长大的人即使不考虑多上的这 4 个月大学，其家庭背景、当地劳动力市场机会或中小学教育质量是不是本来就更高？因此实证研究中，Card 还需要同时控制大量地区、家庭背景和都市区变量来尽可能堵住后门。
+\end{itemize}
+\end{enumerate}
+\subsubsection*{OLS 与 IV 估计结果全表对比}
+
+
+下表忠实呈现原课件的数据，并对标出异常之处作出审校提示：
+
+
+\begingroup
+\small
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.29\linewidth} C C@{}}
+\toprule
+解释变量 & OLS 估计系数 (括号内为标准误) & IV 估计系数 (括号内为标准误) \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\textbf{\texttt{educ}（受教育年限）} & \textbf{\texttt{0.075} (\texttt{0.003})} & \textbf{\texttt{0.132} (\texttt{0.055})} \\
+\texttt{exper}（工作经验） & \texttt{0.085} (\texttt{0.007}) & \texttt{0.108} (\texttt{0.024}) \\
+\texttt{exper\textsuperscript{2}}（工作经验平方） & \texttt{$-$0.0023} (\texttt{0.003}*) & \texttt{$-$0.0023} (\texttt{$-$0.003}*) \\
+\texttt{black}（黑人指示变量） & \texttt{$-$0.199} (\texttt{0.018}) & \texttt{$-$0.147} (\texttt{0.032}) \\
+\texttt{south}（南方指示变量） & \texttt{$-$0.148} (\texttt{0.026}) & \texttt{$-$0.145} (\texttt{0.027}) \\
+\textbf{观测数 $n$} & \texttt{3010} & \texttt{3010} \\
+\textbf{$R^2$} & \texttt{0.300} & \texttt{0.238} \\
+\end{xltabular}
+\endgroup
+
+
+\mdaside{（表注：模型还包含其他地区与背景控制变量。*审校勘误提醒：原课件表头将括号记作 \texttt{sd}，实际报告的都是\textbf{标准误 se}；此外，\texttt{exper\textsuperscript{2}} 一行在原课件转录表中出现负号括号 \texttt{($-$0.003)} 且两列数值存疑——\textbf{标准误绝不可能为负数}！此行明显为原课件排版或转录笔误，做题与引用时请以原论文/教材核对后为准，此处忠实标注待核。）}
+
+\subsubsection*{读懂这张表格的 3 个硬核发现（考试最爱问！）：}
+
+
+\begin{enumerate}
+\item \textbf{IV 的标准误剧烈暴涨（精度代价）}：
+看 \texttt{educ} 的标准误——从 OLS 的 \texttt{0.003} 猛增到 IV 的 \texttt{0.055}，足足扩大了 \textbf{$0.055 \div 0.003 \approx 18.3$ 倍}！（对应 $t$ 值从 $25.0$ 掉到了 $2.40$。） 为什么？因为用 \texttt{nearc4} 撬动 \texttt{educ} 的变异只占总教育变异的很小一块（还记得分母里的 $R_{\text{一阶段偏}}^2$ 吗？）。想要消除内生性拿到一致估计，\textbf{极宽的置信区间就是我们不得不付出的代价}！
+
+\item \textbf{IV 的 $R^2$ 更小（$0.238 < 0.300$）}：
+这完全在意料之中！因为 OLS 专门负责最小化样本残差平方和，任何偏离 OLS 系数的估计代回原方程，算出来的 $R^2$ 都不可能比 OLS 高。
+
+\item \textbf{为什么这里 IV 的教育回报估计（$13.2\%$）几乎是 OLS（$7.5\%$）的两倍（精确比值 $0.132 / 0.075 = 1.76$ 倍）？}
+\emph{(高分思考题！)} 很多初学者一听“遗漏了高能力”，就下意识觉得“OLS 肯定高估了教育回报，改用 IV 后系数应该比 OLS \textbf{小}才对吧？”怎么 Card 算出来反而\textbf{大了快一倍}？！ 实证计量学家给出了三大经典解释：
+
+\begin{itemize}
+\item \textbf{可能性一（测量误差的反向拉扯）}：现实调研里的教育年限常有填写误差，经典测量误差会把 OLS 斜率\textbf{往零方向压低}（U5 立刻证明！），IV 顺手治好了测量误差，把斜率抬了回来。
+\item \textbf{可能性二（局部平均处理效应 LATE）}：\texttt{nearc4} 这个工具，推得动的是谁？不是那些家里有矿、不管家门口有没有大学都要去读名校的学霸，而是那些\textbf{“如果家旁边正好有所大学就去读、如果远了就干脆不读”}的工薪阶层边缘孩子！这批受制于信贷约束的孩子如果能多读一年书，边际回报往往远高于普通平均人群！
+\item \textbf{可能性三（样本抽样波动 / 潜在外生性问题）}：注意到 IV 标准误高达 $0.055$，它的 $95\%$ 置信区间宽达 $(0.024, 0.240)$，其实把 OLS 的 $0.075$ 也包在里面了！同时如果 \texttt{nearc4} 依然残留一丝和地区工资水平的正相关，也会把 IV 系数推高。
+\mdaside{(最重要的一句话：千万别背诵“IV 永远比 OLS 大”或“IV 永远比 OLS 小”！不同数据集里的误差机制和工具力量不同，大小关系全看具体研究场景。)}
+\end{itemize}
+\end{enumerate}
+
+\subsubsection*{U3 动手自测题}
+
+
+\begin{enumerate}
+\item \textbf{（基础）} 某商品市场的需求和供给方程与均衡条件如下：
+\[Q_D = 80 - 3p + 2I + \varepsilon_D, \qquad Q_S = 20 + 2p + 5r + \varepsilon_S, \qquad Q_D = Q_S\]
+
+其中 $I$（收入）与 $r$（降雨）为外生变量，均与 $(\varepsilon_D, \varepsilon_S)$ 不相关。请写出价格 $p$ 和交易量 $q$ 的简约式方程，并说明用什么工具可以识别需求曲线斜率 $-3$，怎么从简约式系数中直接算出来？
+
+\item \textbf{（理解）} 在多元结构方程 $y_1 = \beta_0 + \beta_1 y_2 + \beta_2 x_1 + u_1$ 中，$y_2$ 内生，$x_1$ 外生。某研究者提出用 $z_1$ 作为 $y_2$ 的工具，于是先跑了简单回归 $y_2 = \alpha_0 + \alpha_1 z_1 + \text{error}$，看到 $\alpha_1$ 在 1\% 水平显著，就放心宣布“相关性条件已经过关”。他忽略了什么关键步骤？在什么情况下简单回归显著、多元第一阶段却会挂掉？
+\item \textbf{（迁移）} 查看前面 Card (1995) 的表格，用 IV 估计出来的教育回报率大约是 $13.2\%$，标准误 $0.055$（大样本 $n=3010$）。请心算：如果用大样本 $95\%$ 置信区间（近似 $\pm 1.96\times \SE$），IV 给出的教育回报率区间范围大约是多少？它排除了 $0$ 吗？排除了 OLS 点估计 $0.075$ 吗？
+\end{enumerate}
+\begin{solbox}[点击核对 U3 自测题答案要点]
+
+
+\begin{enumerate}
+\item 令 $80 - 3p + 2I + \varepsilon_D = 20 + 2p + 5r + \varepsilon_S$，因为斜率差 $2 - (-3) = 5 \neq 0$，解得：
+\begin{itemize}
+\item 价格简约式：$p = 12 + 0.4\,I - 1.0\,r + \frac{1}{5}(\varepsilon_D - \varepsilon_S)$；
+\item 数量简约式：$q = 44 + 0.8\,I + 3.0\,r + \frac{1}{5}(2\varepsilon_D + 3\varepsilon_S)$。
+用\textbf{降雨 $r$} 作工具（控制收入 $I$），在两个简约式中取 $r$ 的系数比：$\dfrac{3.0}{-1.0} = -3.0$，恰好等于需求曲线价格斜率！
+
+\end{itemize}
+\item 他忽略了在第一阶段回归中\textbf{同时控制结构方程内的外生变量 $x_1$}，即应跑 $y_2 = \pi_0 + \pi_1 x_1 + \pi_2 z_1 + v_2$ 并检验 $H_0: \pi_2 = 0$。如果 $z_1$ 表面上只因为自己与 $x_1$ 高度相关才连带跟 $y_2$ 有表面相关性（但控制住 $x_1$ 后，$z_1$ 对 $y_2$ 并无独立推动力），那么简单回归会误报显著，但完整第一阶段里 $\pi_2$ 会掉成 $0$，无法识别！
+\item 大致 $95\%$ 置信区间为 $0.132 \pm 1.96 \times 0.055 = 0.132 \pm 0.1078 \approx (0.024,\; 0.240)$（约 $2.4\%$ 到 $24.0\%$）。因为 $0$ 在区间之外（$t = 2.40 > 1.96$），所以在 $5\%$ 水平上显著排除了零回报；但 OLS 的点估计 $0.075$ 依然落在宽大的区间里面（在 $5\%$ 水平上无法仅凭这个大区间就说 IV 和 $0.075$ 有统计显著差异）。
+\end{enumerate}
+\end{solbox}
+
+
+
+\clearpage
+\phantomsection
+\section*{第四单元（U4）：把多个工具合成 2SLS——合成最强预测与标准误大拆解}
+\addcontentsline{toc}{section}{第四单元（U4）：把多个工具合成 2SLS——合成最强预测与标准误大拆解}
+\markboth{第四单元（U4）}{}
+
+
+在 U3 末尾我们尝到了用 1 个工具解决 1 个内生变量的甜头。现在问题升级了：
+
+
+\textbf{如果手里同时有 2 个（甚至 5 个）都很好、都外生的候选工具（比如既有 \texttt{a} 又有 \texttt{b}），而工资方程里还要留着背景控制变量 \texttt{w}，我们该只选一个，还是把它们合起来一起用？怎么合？}
+
+
+答案就是计量经济学里赫赫有名的核心方法——\textbf{两阶段最小二乘法（Two Stage Least Squares，简称 2SLS）}！
+
+
+这一单元我们用教学蓝图里设计得如同瑞士钟表般精密的 \textbf{8 行人工实验室数据}，带你亲手把 2SLS 从头算到尾，彻底打破黑箱！
+
+
+
+\phantomsection
+\subsection*{4.1 为什么不挑一个单用，而要合成“最好的工具变量”？}
+\addcontentsline{toc}{subsection}{4.1 为什么不挑一个单用，而要合成“最好的工具变量”？}
+
+
+假设还是前面那条结构模型（先把记号说清）：
+
+\begin{itemize}
+\item 结构方程里有 1 个内生变量 $y_2$，以及若干外生控制变量（比如 $x_1$）；
+\item 同时我们从外部借来了多个被排除的工具变量（记作 $z_2, z_3$——\emph{记号避坑提示：原课件第 222 行突然把结构内原有的外生控制变量也顺手写成了 $z_1$，导致第一阶段写成 $y_2 = \pi_0 + \pi_1 z_1 + \pi_2 z_2 + \pi_3 z_3 + v_2$。请你心里永远像照妖镜一样分清：这里面的 $z_1$ 是原本就待在工资方程里的}\emph{方程内外生控制}\emph{，而 $z_2, z_3$ 才是工资方程里没出现的}\emph{被排除工具变量}\emph{！}）。
+\end{itemize}
+既然 $z_2$ 和 $z_3$ 都是合格的工具变量（控制了 $z_1$ 之后都推得动 $y_2$，且各自都与 $u_1$ 不相关）：
+
+\begin{itemize}
+\item 你可以单用 $z_2$ 算一个 IV 估计；
+\item 也可以单用 $z_3$ 算另一个 IV 估计；
+\item \textbf{甚至}，由于线性组合依然与 $u_1$ 不相关，任何 $z_1, z_2, z_3$ 的线性组合都能拿来当工具！
+\end{itemize}
+\textbf{哪一个组合才是最好的（在同方差等条件下渐近方差最小的）？}
+
+
+答案直觉到令人拍案叫绝：\textbf{能最大程度解释和预测内生变量 $y_2$ 变动的那条线性组合！} 这不正是第一阶段用 OLS 把 $y_2$ 对所有外生变量回归出来的拟合部分吗？！
+
+
+\[y_2^* = \pi_0 + \pi_1 z_1 + \pi_2 z_2 + \pi_3 z_3\]
+
+
+因为 OLS 天生就会自动给每一个工具挑出“预测 $y_2$ 能力最强、使第一阶段 $R^2$ 最大化”的黄金权重 $(\hat{\pi}_0, \hat{\pi}_1, \hat{\pi}_2, \hat{\pi}_3)$！用这个黄金组合 $\hat{y}_2$ 去代替原来混着垃圾杂质的 $y_2$，我们得到的可利用变异最大、算出来的标准误也就最小！
+
+
+这就是 \textbf{2SLS 的两步曲直觉}：
+
+\begin{enumerate}
+\item \textbf{第一阶段（提纯）}：把内生变量对\textbf{结构内所有外生控制变量 + 所有被排除的工具变量}做 OLS 回归，把能用干净变量解释出来的那部分预测值保存下来，记作 $\hat{y}_2$。
+\item \textbf{第二阶段（代回回归）}：回到结构方程，把混浊的真实 $y_2$ \textbf{替换}成刚刚洗出来的纯净预测值 $\hat{y}_2$，再连同原有的外生控制变量一起跑一次 OLS！
+\end{enumerate}
+
+\phantomsection
+\subsection*{4.2 贯穿实验室：用 8 行人工数据手算两阶段全流程！}
+\addcontentsline{toc}{subsection}{4.2 贯穿实验室：用 8 行人工数据手算两阶段全流程！}
+
+
+光背步骤不踏实，我们来当回实验室观测员！为了避免原材里 $y_1, y_2, z_1, z_2$ 下标打架，我们采用教学蓝图里极其清晰的单字母命名：
+
+\begin{itemize}
+\item $y$：工资指数（因变量）
+\item $d$：实际受教育年限（\textbf{内生}解释变量）
+\item $w$：观测到的家庭背景控制（\textbf{方程内外生}控制变量，$-1$ 或 $+1$）
+\item $a, b$：两种模拟的外部助学资格指标（\textbf{被排除的纯净工具变量}，$-1$ 或 $+1$）
+\end{itemize}
+开一下“上帝视角”，看看这 8 名学生的数据是怎么造出来的：
+
+\begin{itemize}
+\item 第一阶段隐藏干扰 $v = a \times b$，额外背景扰动 $e = w \times a$；
+\item 工资方程的结构误差 $u = 2v + e$；
+\item 教育方程：$d = 10 + w + 2a + b + v$；
+\item 真实工资结构方程：$y = 5 + 3d + 2w + u$（我们要还原的真系数是：\textbf{截距 $5$，教育回报 $3$，背景系数 $2$}！）。
+\end{itemize}
+先把工资列稍微遮一下，先看自变量和工具是如何组合的：
+
+
+\begingroup
+\small
+\begin{xltabular}{\linewidth}{@{}*{7}{C}@{}}
+\toprule
+学生编号 $i$ & 背景控制 $w$ & 工具 $a$ & 工具 $b$ & 实际教育 $d$ & （待算）拟合教育 $\hat{d}$ & 观测工资 $y$ \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+1 & $-1$ & $-1$ & $-1$ & $7$ & $6$ & $27$ \\
+2 & $-1$ & $-1$ & $+1$ & $7$ & $8$ & $23$ \\
+3 & $-1$ & $+1$ & $-1$ & $9$ & $10$ & $27$ \\
+4 & $-1$ & $+1$ & $+1$ & $13$ & $12$ & $43$ \\
+5 & $+1$ & $-1$ & $-1$ & $9$ & $8$ & $35$ \\
+6 & $+1$ & $-1$ & $+1$ & $9$ & $10$ & $31$ \\
+7 & $+1$ & $+1$ & $-1$ & $11$ & $12$ & $39$ \\
+8 & $+1$ & $+1$ & $+1$ & $15$ & $14$ & $55$ \\
+\end{xltabular}
+\endgroup
+
+
+\subsubsection*{先检查一下这 8 行表的“正交神力”}
+
+
+任意挑两列（例如 $w$ 和 $a$），你会发现这 8 行里恰有 4 行乘积是 $+1$、另外 4 行乘积是 $-1$！
+
+
+也就是说：\textbf{截距列 $\mathbf{1}$、控制列 $w$、工具列 $a$、工具列 $b$、交互干扰 $v = ab$、额外噪音 $e = wa$，这六支向量全部两两正交（内积全为 $0$）}，而且每列自己跟自己的内积（平方和）全都是 \textbf{$8$}！
+
+
+因此，结构误差 $u = 2v + e$ 与所有工具及控制列 $(\mathbf{1}, w, a, b)$ 的内积通通等于 $0$——外生性完美成立！
+
+
+那为什么直接拿实际教育 $d$ 跑 OLS 会偏？因为把 $d = \hat{d} + v$ 拆开看，内生性来自 $v$ 的两边串门：
+
+
+\[\langle d, u \rangle = \langle \hat{d} + v,\; 2v + e \rangle = 0 + 2\langle v, v \rangle + \langle v, e \rangle = 2 \times 8 + 0 = 16 \neq 0\]
+
+
+
+\subsubsection*{第一阶段：量出控制量和工具能解释的教育变化}
+
+
+正因为 $(\mathbf{1}, w, a, b)$ 四列两两正交且各自平方和都是 $8$，做多元 OLS 根本不用求复杂逆矩阵！每一列的回归系数就等于\textbf{“该列与 $d$ 的内积 $\div 8$”}：
+
+
+\begingroup
+\small
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.32\linewidth} C C@{}}
+\toprule
+第一阶段回归用列 & 与实际教育 $d$ 的内积 & 除以本列平方和 $8$ \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+截距列 $\mathbf{1}$ & $7+7+9+13+9+9+11+15 = 80$ & $80 \div 8 = \mathbf{10}$ \\
+背景控制 $w$ & $-(7+7+9+13) + (9+9+11+15) = -36 + 44 = 8$ & $8 \div 8 = \mathbf{1}$ \\
+工具 $a$ & $(-7-7+9+13) + (-9-9+11+15) = 8 + 8 = 16$ & $16 \div 8 = \mathbf{2}$ \\
+工具 $b$ & $(-7+7-9+13) + (-9+9-11+15) = 4 + 4 = 8$ & $8 \div 8 = \mathbf{1}$ \\
+\end{xltabular}
+\endgroup
+
+
+立刻写出\textbf{第一阶段拟合教育方程}：
+
+
+\[\hat{d} = 10 + w + 2a + b\]
+
+
+\mdaside{(看看实际直觉：在背景 $w$ 相同的一组人里，$a$ 从 $-1$ 跳到 $+1$ 让拟合教育增加 $4$ 年，$b$ 从 $-1$ 跳到 $+1$ 让拟合教育增加 $2$ 年！)}
+
+剩下的第一阶段残差就是 $d - \hat{d} = v$（第 1 至 8 行依次为 $+1, -1, -1, +1, +1, -1, -1, +1$）。这个残差 $v$ 垂直于所有干净工具列，却死死勾着误差 $u$——我们把它成功剥离出去了！
+
+
+
+\subsubsection*{第二阶段：先部分化扣除 $w$，再用净拟合教育解释净工资！}
+
+
+现在请出第 0 节的“部分化规则”，看看怎么用初等算术把第二阶段斜率 $\hat{\beta}_1$ 算出来：
+
+
+\begin{enumerate}
+\item \textbf{先把结构方程里的真实教育 $d$ 写成 $\hat{d} + v$，看清我们要抓谁}：
+\[\begin{aligned}
+   y &= 5 + 3d + 2w + u \\
+   &= 5 + 3(\hat{d} + v) + 2w + (2v + e) \\
+   &= 5 + 3\hat{d} + 2w + 5v + e \\
+   &= 5 + 3(10 + w + 2a + b) + 2w + 5v + e \\
+   &= 35 + 5w + 3(2a + b) + 5v + e
+\end{aligned}\]
+
+\item \textbf{部分化：从 $\hat{d}$ 和 $y$ 当中，各自扣掉截距 $\mathbf{1}$ 和控制变量 $w$ 的影子}：
+\begin{itemize}
+\item 拟合教育 $\hat{d}$ 扣掉 $(10 + w)$，剩下的\textbf{净拟合教育}叫作 $g$：
+\[g = \hat{d} - (10 + w) = 2a + b\]
+
+\item 工资 $y$ 对 $(\mathbf{1}, w)$ 回归的投影正是 $(35 + 5w)$（因为 $2a+b, v, e$ 全都与 $\mathbf{1}, w$ 正交！），扣掉它之后，剩下的\textbf{净工资}叫作 $h$：
+\[h = y - (35 + 5w) = 3g + 5v + e\]
+
+\end{itemize}
+\item \textbf{一句话算斜率}：净教育平方和与内积分别是：
+\[\langle g, g \rangle = 4\langle a, a \rangle + 4\langle a, b \rangle + \langle b, b \rangle = 4(8) + 0 + 8 = \mathbf{40}\]
+
+\[\langle g, h \rangle = 3\langle g, g \rangle + 5\langle g, v \rangle + \langle g, e \rangle = 3(40) + 0 + 0 = \mathbf{120}\]
+
+所以 \textbf{2SLS 教育斜率}：
+
+\[\hat{\beta}_{1,\text{2SLS}} = \frac{\langle g, h \rangle}{\langle g, g \rangle} = \frac{120}{40} = \mathbf{3}\]
+
+\item \textbf{恢复背景系数与截距}：把 $y - 3\hat{d} = 5 + 2w + 5v + e$ 分别与 $w$ 和 $\mathbf{1}$ 取内积，得到 $16$ 和 $40$，各自除以 $8$，稳稳拿回背景系数 \textbf{$2$} 与截距 \textbf{$5$}！
+\end{enumerate}
+\subsubsection*{对照组：如果不分青红皂白用实际教育 $d$ 跑 OLS 呢？}
+
+
+同样扣除 $(\mathbf{1}, w)$ 之后，净实际教育是 $g + v$，它的平方和是 $40 + 8 = 48$。净工资 $h$ 与净实际教育 $(g + v)$ 的内积是 $3 \times 48 + 16 = 160$。于是 OLS 算出来的斜率是：
+
+
+\[\hat{\beta}_{1,\text{OLS}} = \frac{160}{48} = \frac{10}{3} \approx 3.333\]
+
+
+OLS 偏高了 $1/3$，而 2SLS 干干净净命中真值 \textbf{$3$}！
+
+
+\mdaside{(同时检查单独使用工具：如果只用 $a$ 不用 $b$，$\langle g_a, g_a \rangle = 4 \times 8 = 32$；如果只用 $b$ 不用 $a$，$\langle g_b, g_b \rangle = 8$。两者算出来的斜率也全都是 $3$，但把两个有效工具合起来的 2SLS 让净可用变异扩大到 $40$，精度最高！)}
+
+\par\vspace{8pt}
+\noindent{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}{\sffamily\bfseries\color{AcadBlue}视觉资产 7-6\hspace{0.7em}2SLS 的三幕解剖戏：剥离残差、部分化散点与组均值正交}\par
+\vspace{6pt}
+\noindent\includegraphics[width=\linewidth]{figs/7-6.pdf}\par
+\vspace{5pt}
+{\small\color{SubTextGray}\noindent 第一阶段从 $d$ 中剥离出混杂变化 $v$；扣除控制变量 $w$ 后，第二阶段斜率 $3$ 恰好让四组净工资差与净拟合教育 $g$ 的加权乘积之和精确为零。}\par
+\vspace{8pt}
+
+
+
+\phantomsection
+\subsection*{4.3 关键证明：为什么“手动跑两次 OLS”算出的系数，正好等于 2SLS？}
+\addcontentsline{toc}{subsection}{4.3 关键证明：为什么“手动跑两次 OLS”算出的系数，正好等于 2SLS？}
+
+
+学到这里，有爱钻牛角尖的同学一定会问一个超级深刻的问题：
+
+
+\begin{itemize}
+\item \textbf{2SLS 的正式定义}要求的是“投影后的干净工具，要与\textbf{包含实际 $X$ 的结构残差 $\mathbf{y} - \mathbf{X}\hat{\boldsymbol{\beta}}$} 正交”；
+\item 可\textbf{手动第二阶段 OLS} 跑出来的是“投影回归量，与\textbf{包含拟合 $\hat{\mathbf{X}}$ 的手工残差 $\mathbf{y} - \hat{\mathbf{X}}\hat{\boldsymbol{\beta}}$} 正交”！
+\end{itemize}
+两套残差明明不一样，为什么解出来的系数向量 $\hat{\boldsymbol{\beta}}$ 居然一模一样呢？
+
+
+用 5 行漂亮的投影矩阵代数，30 秒看穿真相！
+
+
+记：
+
+\begin{itemize}
+\item $\mathbf{X}$：实际结构方程里的 $n \times (k+1)$ 回归矩阵（在我们的例子里包含三列 $(\mathbf{1}, d, w)$）；
+\item $\mathbf{Z}$：第一阶段用到的所有外生列矩阵（包含所有结构内控制列和被排除的工具列，例如 $(\mathbf{1}, w, a, b)$）；
+\item $\mathbf{P} = \mathbf{Z}(\mathbf{Z}^{\mathrm{T}}\mathbf{Z})^{-1}\mathbf{Z}^{\mathrm{T}}$：将任意向量正交投影到 $\mathbf{Z}$ 所铺“工具地板”上的投影矩阵（因为是正交投影，它同时满足\textbf{对称} $\mathbf{P}^{\mathrm{T}} = \mathbf{P}$ 和\textbf{幂等} $\mathbf{P}\mathbf{P} = \mathbf{P}$，即垂直投影两次跟投影一次完全一样！）；
+\item $\hat{\mathbf{X}} = \mathbf{P}\mathbf{X}$：第一阶段将 $\mathbf{X}$ 逐列投影到工具地板上得到的拟合矩阵（由于截距 $\mathbf{1}$ 和外生控制 $w$ 本来就躺在 $\mathbf{Z}$ 地板里，它们的影子就是它们自己！）。
+\end{itemize}
+现在盯住\textbf{手动第二阶段 OLS 的正规方程}，一路化简下去：
+
+
+\[\begin{aligned}
+\hat{\mathbf{X}}^{\mathrm{T}}(\mathbf{y} - \hat{\mathbf{X}}\hat{\boldsymbol{\beta}}) &= \mathbf{0} \quad &\text{（手工第二阶段 OLS 正规方程）} \\
+\hat{\mathbf{X}}^{\mathrm{T}}\hat{\mathbf{X}}\hat{\boldsymbol{\beta}} &= \hat{\mathbf{X}}^{\mathrm{T}}\mathbf{y} \quad &\text{（移项）} \\
+(\mathbf{P}\mathbf{X})^{\mathrm{T}}(\mathbf{P}\mathbf{X})\hat{\boldsymbol{\beta}} &= (\mathbf{P}\mathbf{X})^{\mathrm{T}}\mathbf{y} \quad &\text{（代入 }\hat{\mathbf{X}} = \mathbf{P}\mathbf{X}\text{）} \\
+\mathbf{X}^{\mathrm{T}}\mathbf{P}^{\mathrm{T}}\mathbf{P}\mathbf{X}\hat{\boldsymbol{\beta}} &= \mathbf{X}^{\mathrm{T}}\mathbf{P}^{\mathrm{T}}\mathbf{y} \quad &\text{（展开转置）} \\
+\mathbf{X}^{\mathrm{T}}\mathbf{P}\mathbf{P}\mathbf{X}\hat{\boldsymbol{\beta}} &= \mathbf{X}^{\mathrm{T}}\mathbf{P}\mathbf{y} \quad &\text{（对称性 }\mathbf{P}^{\mathrm{T}} = \mathbf{P}\text{）} \\
+\mathbf{X}^{\mathrm{T}}\mathbf{P}\mathbf{X}\hat{\boldsymbol{\beta}} &= \mathbf{X}^{\mathrm{T}}\mathbf{P}\mathbf{y} \quad &\text{（幂等性 }\mathbf{P}\mathbf{P} = \mathbf{P}\text{）} \\
+\mathbf{X}^{\mathrm{T}}\mathbf{P}(\mathbf{y} - \mathbf{X}\hat{\boldsymbol{\beta}}) &= \mathbf{0} \quad &\text{（移回并提取公因子）}
+\end{aligned}\]
+
+
+最后一行就是 $\hat{\mathbf{X}}^{\mathrm{T}}(\mathbf{y} - \mathbf{X}\hat{\boldsymbol{\beta}}) = \mathbf{0}$——\textbf{它正是 2SLS 的标准投影矩条件！}
+
+
+\mdaside{(直觉解谜：为什么 $\hat{\mathbf{X}}^{\mathrm{T}}$ 分别乘以 $\hat{\mathbf{X}}\hat{\boldsymbol{\beta}}$ 和 $\mathbf{X}\hat{\boldsymbol{\beta}}$ 会一模一样？因为第一阶段残差 $(\mathbf{X} - \hat{\mathbf{X}})$ 垂直于整块工具地板，当然也垂直于躺在地板上的 $\hat{\mathbf{X}}$！于是 $\hat{\mathbf{X}}^{\mathrm{T}}(\mathbf{X} - \hat{\mathbf{X}}) = \mathbf{0}$，两套残差相差的正好就是那部分“完全正交于 $\hat{\mathbf{X}}$ 的东西”，往正规方程里一投影，直接归零了！)}
+
+当 $\mathbf{X}^{\mathrm{T}}\mathbf{P}\mathbf{X} = \hat{\mathbf{X}}^{\mathrm{T}}\hat{\mathbf{X}}$ 可逆时，这组系数唯一确定：
+
+
+\[\hat{\boldsymbol{\beta}}_{\text{2SLS}} = (\mathbf{X}^{\mathrm{T}}\mathbf{P}\mathbf{X})^{-1}\mathbf{X}^{\mathrm{T}}\mathbf{P}\mathbf{y} = (\hat{\mathbf{X}}^{\mathrm{T}}\hat{\mathbf{X}})^{-1}\hat{\mathbf{X}}^{\mathrm{T}}\mathbf{y}\]
+
+
+
+\phantomsection
+\subsection*{4.4 超级考场陷阱！为什么绝对不能用手工第二阶段报出的“标准误”？}
+\addcontentsline{toc}{subsection}{4.4 超级考场陷阱！为什么绝对不能用手工第二阶段报出的“标准误”？}
+
+
+原课件明确警告：\textbf{“虽然系数相同，上述手工方法得到的标准误是不正确的，所以让 Stata 帮你计算！”}
+
+
+为什么不对？\textbf{千万别只背结论！} 用上面第 1 行数据（$w=-1, d=7, \hat{d}=6, y=27$）算一眼你就终身难忘：
+
+
+\begin{itemize}
+\item \textbf{手工第二阶段的残差 $e_m = y - \hat{\beta}_0 - \hat{\beta}_1 \hat{d} - \hat{\beta}_2 w$}：
+第 1 行把 $\hat{d}=6$ 代进去，拟合工资是 $5 + 3\times 6 - 2 = 21$，于是手工残差是 $27 - 21 = \mathbf{6}$！
+
+\item \textbf{真正 2SLS 的结构残差 $\hat{u} = y - \hat{\beta}_0 - \hat{\beta}_1 d - \hat{\beta}_2 w$}：
+第 1 行要把\textbf{实际教育 $d=7$} 代回结构方程！拟合工资是 $5 + 3\times 7 - 2 = 24$，于是结构残差是 $27 - 24 = \mathbf{3}$！
+
+\end{itemize}
+两套残差整整差出了 $\hat{\beta}_1 (d_1 - \hat{d}_1) = 3 \times (7 - 6) = 3$！为什么？因为手工第二阶段偷懒把 $\hat{\beta}_1 v$ 这一块原本属于教育变动的能量，错误地当成工资方程的噪声残差算进去了！
+
+
+来看看全部 8 行的对比表：
+
+
+\begingroup
+\small
+\begin{xltabular}{\linewidth}{@{}*{4}{C}@{}}
+\toprule
+编号 $i$ & 第一阶段残差 $v = d - \hat{d}$ & 正确 2SLS 结构残差 $\hat{u} = y - 5 - 3d - 2w$ & 错误手工残差 $e_m = y - 5 - 3\hat{d} - 2w$ \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+1 & $+1$ & $3$ & $6$ \\
+2 & $-1$ & $-1$ & $-4$ \\
+3 & $-1$ & $-3$ & $-6$ \\
+4 & $+1$ & $1$ & $4$ \\
+5 & $+1$ & $1$ & $4$ \\
+6 & $-1$ & $-3$ & $-6$ \\
+7 & $-1$ & $-1$ & $-4$ \\
+8 & $+1$ & $3$ & $6$ \\
+\end{xltabular}
+\endgroup
+
+
+现在用同方差公式（自由度修正 $n - 3 = 5$，扣除截距、$d$、$w$ 三个参数）并排对比两者算出来的标准误：
+
+
+\begin{enumerate}
+\item \textbf{分母部分完全一致}：两种算法用的都是第二阶段的净拟合教育平方和 $\langle g, g \rangle = 40$。
+\item \textbf{分子部分差出天壤之别}：
+\begin{itemize}
+\item \textbf{正确 2SLS}：结构残差平方和 $= 40$ $\;\Longrightarrow\;$ $\hat{\sigma}^2_{\text{2SLS}} = \dfrac{40}{5} = 8$ $\;\Longrightarrow\;$ \textbf{$\SE(\hat{\beta}_1) = \sqrt{\dfrac{8}{40}} = \sqrt{0.2} \approx \mathbf{0.447}$}！
+\item \textbf{错误手工第二阶段}：手工残差平方和 $= 208$ $\;\Longrightarrow\;$ $\hat{\sigma}^2_{\text{手工}} = \dfrac{208}{5} = 41.6$ $\;\Longrightarrow\;$ \textbf{$\SE_{\text{手工}} = \sqrt{\dfrac{41.6}{40}} = \sqrt{1.04} \approx \mathbf{1.020}$}！
+\end{itemize}
+\end{enumerate}
+\mdaside{(注意：由于 $v$ 和 $u$ 本身存在相关性，实践中手工残差平方和并不总是像本例这样比结构残差更大，有时甚至可能偏小；关键在于\textbf{手工第二阶段估错了误差方差 $\sigma^2$，所以千万别自己手跑两步 OLS 并直接抄第二步打印出来的标准误和 $t$ 值！} 在 Stata 里应直接运行 \texttt{ivregress 2sls y w (d = a b), small} 或等效命令让软件用正确结构残差计算！)}
+
+\par\vspace{8pt}
+\noindent{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}{\sffamily\bfseries\color{AcadBlue}视觉资产 7-7\hspace{0.7em}一模一样的系数，截然不同的残差：为什么手工两步的标准误是错的？}\par
+\vspace{6pt}
+\noindent\includegraphics[width=\linewidth]{figs/7-7.pdf}\par
+\vspace{5pt}
+{\small\color{SubTextGray}\noindent 手工第二阶段把第一阶段残差里的信号 $\hat{\beta}_1(d-\hat{d})$ 误算进了工资噪声，导致残差平方和从 $40$ 错算成 $208$，进而报出完全失真的标准误。}\par
+\vspace{8pt}
+
+
+
+\phantomsection
+\subsection*{4.5 边界与陷阱：多个工具与多个内生变量的“阶条件”和“秩条件”}
+\addcontentsline{toc}{subsection}{4.5 边界与陷阱：多个工具与多个内生变量的“阶条件”和“秩条件”}
+
+
+把 2SLS 推广到有多个内生解释变量的模型时，原课件第 237 行说：“我们需要的工具变量（被排除的外生变量）数目至少等于结构方程中内生变量的数目。”
+
+
+\textbf{注意！这句话只是必要前提，还不够充分！} 考场最喜欢在这里设套。一定要分清两个条件：
+
+
+\begin{enumerate}
+\item \textbf{阶条件（Order Condition，只数个数）——必要但不充分}
+\[\text{被排除的工具变量个数 } m \;\ge\; \text{内生解释变量个数 } g\]
+
+\begin{itemize}
+\item 当 $m < g$：方程\textbf{欠识别（Underidentified）}，绝对没法解；
+\item 当 $m = g$：叫\textbf{恰好识别（Just Identified）}，此时 2SLS 自动等价于传统 IV 估计；
+\item 当 $m > g$：叫\textbf{过度识别（Overidentified）}，此时有富余工具，2SLS 能合并最强线性组合并可进一步检验工具间是否一致。
+\end{itemize}
+\item \textbf{秩条件（Rank Condition，看独立方向）——真正的生死关！}
+光凑够工具个数还不行！把每一个内生变量都拿去对全部外生变量跑第一阶段，得到各自的预测列，再各自扣除结构内控制变量。\textbf{完整识别要求：这 $g$ 组净拟合列必须是线性独立的（不能共线重合，矩阵满列秩）！}
+
+\end{enumerate}
+来看教学蓝图给出的绝妙反例（两个内生变量 $d_1, d_2$，两个外生工具 $a, b$）：
+
+\begin{itemize}
+\item \textbf{反例（个数够了，秩不够！$m=2 \ge g=2$ 但无法识别）}：
+假设第一阶段扣除控制后，工具 $(a, b)$ 推动 $d_1$ 的系数向量是 $(2, 1)$，推动 $d_2$ 的系数向量是 $(4, 2)$。 算算行列式：$\det \begin{pmatrix} 2 & 4 \\ 1 & 2 \end{pmatrix} = 2\times 2 - 4\times 1 = 0$！ 第二个预测方向正好是第一个的 2 倍（共线）！两个内生变量的预测值都沿着同一条直线 $(2a + b)$ 变动，秩只有 $1$，就像一个方程里有两个同方向绑定的未知数，\textbf{谁也别想把 $\beta_1$ 和 $\beta_2$ 分开！}
+
+\item \textbf{正例（替换第二个工具向量为 $(0, 1)$）}：
+行列式变为 $\det \begin{pmatrix} 2 & 0 \\ 1 & 1 \end{pmatrix} = 2 \times 1 - 0 \times 1 = 2 \neq 0$！两个预测方向线性独立、铺满整个二维平面，两个结构系数才得以分别识别！
+
+\end{itemize}
+\par\vspace{8pt}
+\noindent{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}{\sffamily\bfseries\color{AcadBlue}视觉资产 7-8\hspace{0.7em}工具够多还不够：二维平面上的“秩条件塌缩” vs “满秩张开”}\par
+\vspace{6pt}
+\noindent\includegraphics[width=\linewidth]{figs/7-8.pdf}\par
+\vspace{5pt}
+{\small\color{SubTextGray}\noindent 用高中平面向量箭头瞬间讲清什么是高大上的“识别秩条件”。}\par
+\vspace{8pt}
+
+
+
+\phantomsection
+\subsection*{4.6 两组对照实验看穿工具的“力道”与“纯洁度”（含敏感性检验）}
+\addcontentsline{toc}{subsection}{4.6 两组对照实验看穿工具的“力道”与“纯洁度”（含敏感性检验）}
+
+
+回到我们的 8 行实验室，做两组只改一个旋钮的对照实验（已由脚本 \texttt{scripts/\allowbreak{}verify\_\allowbreak{}ch7\_\allowbreak{}numbers.py} 精确算出）：
+
+
+\begin{enumerate}
+\item \textbf{实验一：纯相关性强弱对照（保持外生性完美，缩放工具推力）}
+只把教育方程 $d = 10 + w + (2a + b) + v$ 里的 $(2a + b)$ 乘上一个强度旋钮 $c$，即 $d = 10 + w + c(2a + b) + v$，结构系数和噪音 $(v, e, w)$ 全部不动：
+
+\begin{itemize}
+\item \textbf{$c = 1$（强工具基准）}：$\langle g, g \rangle = 40$，$\hat{\beta}_1 = 3.00$，结构残差平方和 $= 40$，$\SE \approx \mathbf{0.447}$；
+\item \textbf{$c = 0.5$（推力减半）}：可用变动平方和缩水为 $0.5^2 \times 40 = 10$，系数依然正确等于 $3.00$，但标准误直接翻倍至 $\sqrt{8 / 10} \approx \mathbf{0.894}$；
+\item \textbf{$c = 0$（完全无关）}：$\langle g, g \rangle = 0$，分母归零，\textbf{无法识别}！
+\end{itemize}
+\item \textbf{实验二：强工具也救不了“外生性失效”（在工资里悄悄加一项 $+2a$）}
+把 $c$ 调回 $1$（第一阶段数据完全不动，$a$ 和 $b$ 照样强壮有力），只在工资结构方程里偷偷加上 $+2a$（假设工具 $a$ 不干净，竟直接影响工资！）。
+
+\begin{itemize}
+\item \textbf{第一阶段完全看不出异样}：因为第一阶段只看教育 $d$，系数依然是 $(10, 1, 2, 1)$，超级显著！
+\item \textbf{第二阶段全盘污染}：因为 $\langle g, 2a \rangle = 2\langle 2a+b, a \rangle = 32$，合用 $(a, b)$ 跑出来的 2SLS 教育斜率直接歪成了：
+\[\hat{\beta}_{1,\text{2SLS}} = 3 + \frac{32}{40} = \mathbf{3.8}\]
+
+（而且如果单独只用坏工具 $a$，会歪到 $3 + 32/32 = 4.0$；而如果改用依然干净的纯工具 $b$，由于 $b$ 与 $a$ 正交，只用 $b$ 算出的斜率竟然还能保持精确的 $3.0$！）
+
+\end{itemize}
+\end{enumerate}
+\par\vspace{8pt}
+\noindent{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}{\sffamily\bfseries\color{AcadBlue}视觉资产 7-9\hspace{0.7em}工具强度缩放 vs 外生性破坏的实验室验证}\par
+\vspace{6pt}
+\noindent\begin{minipage}{\linewidth}\centering
+\animategraphics[controls,loop,autoplay,width=\linewidth]{7}{figs/anim_7-9/f}{0}{24}
+\end{minipage}\par
+\vspace{5pt}
+{\small\color{SubTextGray}\noindent 一眼区分“弱工具打击精度（但仍瞄准真值）”与“坏工具直接打偏靶心（即使再强也错）”。}\par
+\vspace{3pt}
+{\footnotesize\color{VibrantMagenta}\noindent \textbf{动态回放}（7 帧/秒）：用 Adobe Acrobat、PDF-XChange 等支持 PDF 脚本的阅读器打开，点下方控制条播放／暂停／单步步进；其他阅读器只显示首帧。静态单帧见 \texttt{gallery/SVG/第7讲/7-9.svg}，可手动拖滑块的交互版见 \texttt{打开图册.html\#7-9}。}\par
+\vspace{8pt}
+
+
+
+\subsubsection*{U4 动手自测题（检验你是否真懂 2SLS！）}
+
+
+\begin{enumerate}
+\item \textbf{（基础）} 回到本单元的 8 行实验室，第 2 行的数据是 $w = -1,\; a = -1,\; b = +1$，实际教育 $d = 7$。请算出该名学生的第一阶段拟合教育 $\hat{d}$ 和第一阶段残差 $\hat{v}$。然后分别指出控制变量 $w$ 和工具变量 $a$ 各出现在哪些回归里？
+\item \textbf{（理解）} 第 4 行的观测数据是 $y = 43,\; d = 13,\; \hat{d} = 12,\; w = -1$。已知 2SLS 估计出的结构参数为截距 $5$、教育 $3$、背景 $2$。请分别计算这一行的“2SLS 结构残差”与“手工第二阶段残差”。全样本计算同方差标准误时，应当把哪一列平方相加？
+\item \textbf{（迁移）} 设结构方程包含 2 个内生变量 $d_1, d_2$ 与若干外生控制，我们手里也恰好收集了 2 个被排除的外生工具 $a, b$。如果扣除控制变量后，$(a, b)$ 在第一阶段对 $d_1$ 和 $d_2$ 的偏斜率向量分别是 $(2, 1)^{\mathrm{T}}$ 和 $(4, 2)^{\mathrm{T}}$，问：是否满足阶条件？是否满足秩条件？能否同时识别两个结构系数？如果把第二组系数改为 $(0, 1)^{\mathrm{T}}$ 呢？
+\end{enumerate}
+\begin{solbox}[点击核对 U4 自测题答案要点]
+
+
+\begin{enumerate}
+\item $\hat{d} = 10 + w + 2a + b = 10 + (-1) + 2(-1) + 1 = 8$。第一阶段残差为 $d - \hat{d} = 7 - 8 = -1$。变量 $w$ 出现在结构方程、第一阶段回归、以及第二阶段回归里；而工具 $a$ 只出现在第一阶段回归里，第二阶段使用的是已包含 $a$ 预测信息的 $\hat{d}$。
+\item 结构拟合工资：$5 + 3 \times 13 + 2 \times (-1) = 42$，因此\textbf{结构残差}为 $43 - 42 = 1$；
+\begin{itemize}
+\item 手工第二阶段拟合工资：$5 + 3 \times 12 + 2 \times (-1) = 39$，因此\textbf{手工残差}为 $43 - 39 = 4$。
+全样本估计结构误差方差 $\hat{\sigma}^2$ 与计算 2SLS 同方差标准误时，必须把\textbf{结构残差}平方相加。
+
+\end{itemize}
+\item 第一种情况：被排除工具数 $2 \ge$ 内生变量数 $2$，\textbf{满足阶条件}；但两个一阶段方向向量构成的矩阵 $\begin{pmatrix} 2 & 4 \\ 1 & 2 \end{pmatrix}$ 行列式为 $2\times 2 - 4\times 1 = 0$，两列完全线性相关（共线），\textbf{不满足秩条件}，因此\textbf{不能分别识别}两个结构系数。
+\begin{itemize}
+\item 改为 $(0, 1)^{\mathrm{T}}$ 后：矩阵 $\begin{pmatrix} 2 & 0 \\ 1 & 1 \end{pmatrix}$ 行列式为 $2\times 1 - 0\times 1 = 2 \neq 0$，两列线性独立（满秩），在工具外生性及其余矩条件成立下，\textbf{可以分别识别}两个结构系数。
+\end{itemize}
+\end{enumerate}
+\end{solbox}
+
+
+
+\clearpage
+\phantomsection
+\section*{第五单元（U5）：原材提要补全——用 IV 治好“测量误差”与做一次“内生性体检”}
+\addcontentsline{toc}{section}{第五单元（U5）：原材提要补全——用 IV 治好“测量误差”与做一次“内生性体检”}
+\markboth{第五单元（U5）}{}
+
+
+\mdaside{(本单元对应原课件提要中的必学专题“用工具变量解决测量误差问题”与“检验内生性”，其具体推导与控制函数检验方法依据教学蓝图作为必要前置补充为您完整补齐！)}
+
+
+\phantomsection
+\subsection*{5.1 用工具变量解决经典测量误差问题（Errors-in-Variables）}
+\addcontentsline{toc}{subsection}{5.1 用工具变量解决经典测量误差问题（Errors-in-Variables）}
+
+
+很多时候，数据里的偏误并不是因为漏掉了什么高深变量，仅仅是因为\textbf{调查问卷填不准}！
+
+
+假设真实的世界模型干净无比，没有任何遗漏变量：
+
+
+\[y = \beta_0 + \beta_1 x^* + u_0, \qquad \Cov(x^*, u_0) = 0\]
+
+
+这里 $x^*$ 是你想知道的\textbf{真实解释变量}（比如某人真正的年均真实工资，或者真实学习小时数），可惜我们观测不到它！
+
+
+问卷填回来、放在表格里的，是带着记忆偏差或抄写误差的\textbf{观测值 $x$}：
+
+
+\[x = x^* + e_1\]
+
+
+其中 $e_1$ 就是测量误差。在经济学里最经典的假设叫作\textbf{经典测量误差（Classic Error-in-Variables, 简称 CEV）}：假定测量误差 $e_1$ 均值为 $0$，且\textbf{与真实值 $x^*$ 和结构扰动 $u_0$ 都完全不相关}（$\Cov(x^*, e_1) = 0$，即人们多报或少报纯属随机手抖，不因收入高就故意少报）。
+
+
+\subsubsection*{把观测值 $x$ 代回方程，灾难发生了！}
+
+
+因为 $x^* = x - e_1$，直接代入真实模型：
+
+
+\[y = \beta_0 + \beta_1 (x - e_1) + u_0 = \beta_0 + \beta_1 x + \underbrace{(u_0 - \beta_1 e_1)}_{\text{新的合成误差 } u}\]
+
+
+\textbf{盯住这个新的合成误差 $u = u_0 - \beta_1 e_1$ 和你的自变量 $x = x^* + e_1$}：
+
+
+它们俩的身体里，\textbf{同时住着同一个 $e_1$}！
+
+
+我们来算算 $\Cov(x, u)$ 和 $\Var(x)$：
+
+\begin{itemize}
+\item $\Cov(x, u) = \Cov(x^* + e_1,\; u_0 - \beta_1 e_1) = -\beta_1\,\Var(e_1) \neq 0$（只要 $\beta_1 \neq 0$ 且有测量误差 $\Var(e_1) > 0$）；
+\item $\Var(x) = \Var(x^* + e_1) = \Var(x^*) + \Var(e_1)$。
+\end{itemize}
+所以直接拿 $y$ 对有误差的 $x$ 跑 OLS，大样本极限是：
+
+
+\[\plim\,\hat{\beta}_{1,\text{OLS}} = \beta_1 + \frac{\Cov(x, u)}{\Var(x)} = \beta_1 - \beta_1 \frac{\Var(e_1)}{\Var(x^*) + \Var(e_1)} = \beta_1 \cdot \underbrace{\frac{\Var(x^*)}{\Var(x^*) + \Var(e_1)}}_{\in\,(0, 1)}\]
+
+
+这个位于 $0$ 到 $1$ 之间的缩小比例因子，在计量里极其出名，叫做\textbf{衰减偏误（Attenuation Bias）}——\textbf{经典测量误差永远把 OLS 的斜率估计值向 $0$ 的方向拉扁（压低幅度）！}
+
+
+\begin{itemize}
+\item \textbf{几何画面（橡皮筋拉宽）}：$x$ 轴上本来很瘦的一排数据，因为叠加了左右随机乱跳的测量误差 $e_1$，在水平方向上被对称地“拉宽”了，但纵轴 $y$ 完全没变！一根原本斜率很陡的线，被水平拉宽以后，自然变平了（斜率缩水向零）！
+\end{itemize}
+\subsubsection*{IV 如何像手术刀一样切除测量误差？——独立重复测量！}
+
+
+如果能找到对同一个真实量 $x^*$ 的\textbf{第二次独立测量值 $z$}（比如调查了受访者自己填写的受教育年限 $x$，又请他的配偶或父母独立汇报一次他的受教育年限 $z$）：
+
+
+\[z = x^* + e_2\]
+
+
+只要第二次测量误差 $e_2$ 与结构扰动 $u_0$ 不相关，并且\textbf{两次测量犯错互相独立}（$\Cov(e_1, e_2) = 0$，即夫妻俩不会串通着往同一个方向记错）：
+
+
+\begin{enumerate}
+\item \textbf{检查外生性}：$\Cov(z, u) = \Cov(x^* + e_2,\; u_0 - \beta_1 e_1) = 0 + 0 = \mathbf{0}$！完美！
+\item \textbf{检查相关性}：$\Cov(z, x) = \Cov(x^* + e_2,\; x^* + e_1) = \Var(x^*) > \mathbf{0}$！完美！
+\end{enumerate}
+两项条件全部过关！用第二次测量 $z$ 当作第一次测量 $x$ 的工具变量，一除就直接把 $\Var(e_1)$ 剔除干净：
+
+
+\[\plim\,\hat{\beta}_{1,\text{IV}} = \frac{\Cov(z, y)}{\Cov(z, x)} = \frac{\beta_1 \Var(x^*)}{\Var(x^*)} = \mathbf{\beta_1}\]
+
+
+\mdaside{(思考陷阱：如果这是对\textbf{因变量 $y$} 的经典测量误差，即 $y = y^* + e_0$ 且 $e_0$ 与 $x$ 无关，会造成斜率偏误吗？\textbf{不会！} 因为 $e_0$ 直接进到误差项里不跟 $x$ 相关，只增大估计的标准误，不影响 OLS 无偏性和一致性！记住口诀：\textbf{测错 $y$ 只增方差，测错 $x$ 拉向零！})}
+
+\par\vspace{8pt}
+\noindent{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}{\sffamily\bfseries\color{AcadBlue}视觉资产 7-10\hspace{0.7em}橡皮筋向零拉平：经典测量误差的衰减偏误与独立测量 IV 复原}\par
+\vspace{6pt}
+\noindent\begin{minipage}{\linewidth}\centering
+\animategraphics[controls,loop,autoplay,width=\linewidth]{7}{figs/anim_7-10/f}{0}{24}
+\end{minipage}\par
+\vspace{5pt}
+{\small\color{SubTextGray}\noindent 一眼看懂水平噪声怎样把斜率拉扁，以及第二次测量怎样复原真斜率。}\par
+\vspace{3pt}
+{\footnotesize\color{VibrantMagenta}\noindent \textbf{动态回放}（7 帧/秒）：用 Adobe Acrobat、PDF-XChange 等支持 PDF 脚本的阅读器打开，点下方控制条播放／暂停／单步步进；其他阅读器只显示首帧。静态单帧见 \texttt{gallery/SVG/第7讲/7-10.svg}，可手动拖滑块的交互版见 \texttt{打开图册.html\#7-10}。}\par
+\vspace{8pt}
+
+
+
+\phantomsection
+\subsection*{5.2 检验内生性（Testing for Endogeneity）：到底需不需要用 IV？}
+\addcontentsline{toc}{subsection}{5.2 检验内生性（Testing for Endogeneity）：到底需不需要用 IV？}
+
+
+学到这里，你已经深刻体会到：\textbf{用 IV 的代价很大}（标准误动辄扩大几倍甚至十几倍）。
+
+
+于是做实证前必问一个非常实际的问题：\textbf{“万一我的担心是多余的，$y_2$ 其实本来就是外生的呢？”}
+
+\begin{itemize}
+\item 如果 $y_2$ 真的外生，那直接用 OLS 又一致、方差又最小（效率最高）！
+\item 只有确定 $y_2$ \textbf{真的存在内生性}时，我们才忍痛承担大标准误改用 2SLS。
+\end{itemize}
+怎么用数据正式检验 $H_0: y_2\text{ 是外生的}$（等价于 $\Cov(y_2, u_1) = 0$）？
+
+
+\subsubsection*{最直观实用的方法：回归型 Hausman 检验（控制函数法）}
+
+
+还是回到多元结构方程：
+
+
+\[y_1 = \beta_0 + \beta_1 y_2 + \beta_2 x_1 + u_1\]
+
+
+假定我们已经有一个或多个可靠的外生工具 $z_1, z_2$，我们把检验流程浓缩成极其干脆的\textbf{两步}：
+
+
+\begin{itemize}
+\item \textbf{第 1 步（跑第一阶段，保存残差 $\hat{v}_2$）}：
+把怀疑内生的变量 $y_2$ 对所有外生变量（方程内控制 $x_1$ + 外部工具 $z_1, z_2$）做 OLS 回归：
+
+\[y_2 = \pi_0 + \pi_1 x_1 + \pi_2 z_1 + \pi_3 z_2 + v_2\]
+
+算出残差：$\hat{v}_2 = y_2 - \hat{y}_2$。
+
+\item \textbf{第 2 步（把 $\hat{v}_2$ 放回原结构方程做一次普通 OLS！）}：
+\[y_1 = \beta_0 + \beta_1 y_2 + \beta_2 x_1 + \delta_1 \hat{v}_2 + \text{error}\]
+
+然后直接盯紧 $\hat{v}_2$ 前面的系数 $\hat{\delta}_1$，做一个普通的 \textbf{$t$ 检验}（原假设 $H_0: \delta_1 = 0$）：
+
+\item \textbf{如果显著拒绝 $\delta_1 = 0$}（比如 $|t|$ 很大，$p < 0.05$）：说明 $y_2$ 中那些\textbf{工具解释不了的剩余变动 $v_2$} 真的跟结构误差 $u_1$ 高度纠缠在一起——\textbf{$y_2$ 确实是内生的，必须坚持使用 IV / 2SLS！}
+\item \textbf{如果不能拒绝 $\delta_1 = 0$}：说明没有证据显示 $y_2$ 存在显著内生性（前提是你的工具自己先得强且外生！），此时 OLS 往往更有效率。
+\end{itemize}
+\mdaside{(惊喜彩蛋：你还记得上面 U1 和 U4 的两个 8 人实验室吗？脚本验证显示：把第一阶段残差 $\hat{v}$ 塞回原方程跑普通 OLS，算出来的教育系数\textbf{精准等于 $3.0$（与 2SLS 一模一样！）}，而 $\hat{v}$ 自己的系数恰好等于 \textbf{$2.0$}（U1 检验 $t = 4.00,\; p = 0.010$；U4 检验 $t = 3.65,\; p = 0.022$，两者都在 5\% 水平显著拒绝外生性，当场把 $v$ 藏在误差里的狐狸尾巴揪了出来！)}
+
+\mdaside{(实用细节补充 1：如果方程里有 $g \ge 2$ 个怀疑内生的变量，那就各自跑第一阶段拿到 $\hat{v}_2, \hat{v}_3, \dots$，全部一起加进结构方程做 OLS，再用 \textbf{$F$ 检验}检验它们系数\textbf{联合为零}！)}
+\mdaside{(实用细节补充 2：当存在异方差时，上述第二步回归请使用\textbf{异方差稳健标准误 / 稳健 $F$ 检验}；此外，千万不要自作聪明拿 $(\hat{\beta}_{\text{IV}} - \hat{\beta}_{\text{OLS}}) / \sqrt{\SE_{\text{IV}}^2 + \SE_{\text{OLS}}^2}$ 直接拼一个粗暴的 $t$ 统计量——两个估计量来自同一份样本，它们高度相关，分母其实是方差之差 $\Var(\hat{\beta}_{\text{IV}}) - \Var(\hat{\beta}_{\text{OLS}})$ 而不是之和，控制函数法最稳最不容易算错！)}
+
+
+\subsubsection*{[补充延伸]：过度识别检验（Sargan 检验） vs 内生性检验，别搞混！}
+
+
+很多考试会把这两个检验放进同一道选择题，10 秒钟划清界限：
+
+
+\begingroup
+\footnotesize
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.155\linewidth} L L L@{}}
+\toprule
+检验名字 & 要检验的核心问题 & 至少需要几个工具？ & 一句话判断标准 \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\textbf{内生性检验}（Hausman / 控制函数） & $y_2$ 自己是不是内生的？（要不要用 IV？） & \textbf{$m \ge g$}（恰好识别 1 个工具就够！） & 把第一阶段残差 $\hat{v}_2$ 放进结构式，看它的系数显著不为 $0$ 吗？ \\
+\textbf{过度识别检验}（Sargan / $J$ 检验） & 在多余的工具里，各工具算出的结果是不是互相打架？ & \textbf{$m > g$}（必须有\textbf{多余}工具！只有一个工具做不了） & 把 2SLS 结构残差 $\hat{u}$ 对所有外生变量做辅助回归，算 $n R_u^2 \sim \chi^2_{m-g}$（大意：如果有某个工具偷偷与误差相关，辅助回归 $R^2$ 会大，检验被拒绝！） \\
+\end{xltabular}
+\endgroup
+
+
+\mdaside{(同时补充拓展一句：在现代实证中，如果模型存在\textbf{异方差}，应开启 Stata 的 \texttt{vce(robust)} 选项获取稳健标准误；而且哪怕加了稳健标准误，如果第一阶段工具太弱，常规 $t$ 检验和区间仍会严重失真，实际论文通常会报告第一阶段偏 $F$ 统计量是否大于经验参考门槛 $10$，并在弱工具风险下采用专门的弱工具稳健推断。)}
+
+
+\subsubsection*{U5 动手自测题}
+
+
+\begin{enumerate}
+\item \textbf{（基础）} 研究者想估计培训小时数 $x^*$ 对工人绩效 $y$ 的真实影响（真系数 $\beta_1 = 2.0$，$\Var(x^*) = 9$）。但工人自行上报的数据 $x = x^* + e_1$ 带有经典测量误差，已知 $\Var(e_1) = 3$。如果直接用 $y$ 对上报值 $x$ 做 OLS 回归，大样本下斜率会收敛到多少？占真值的百分之多少？
+\item \textbf{（理解）} 在第 1 题里，如果研究者还找来了人事部门存档的官方考勤表 $z = x^* + e_2$（考勤记录误差 $e_2$ 均值为 $0$，且与工人自己乱报的误差 $e_1$、真实时长 $x^*$ 及工资扰动都独立）。为什么用 $z$ 作为 $x$ 的工具变量能彻底治好上面的衰减偏误？
+\item \textbf{（迁移）} 研究者估计方程 $y_1 = \beta_0 + \beta_1 y_2 + \beta_2 x_1 + \beta_3 x_2 + u_1$（$n = 305$），先将 $y_2$ 对 $x_1, x_2$ 与工具 $z_1$ 做第一阶段回归得到残差 $\hat{v}_2$，再将 $y_1$ 对 $y_2, x_1, x_2, \hat{v}_2$ 做 OLS 回归，测得 $\hat{v}_2$ 的系数为 $-0.084$，标准误为 $0.028$。请计算检验统计量并下结论（$df=300$ 时 $5\%$ 双侧临界值约 $1.968$）。最后回答：为什么这个检验不需要你有 2 个以上的工具变量也能做？
+\end{enumerate}
+\begin{solbox}[点击核对 U5 自测题答案要点]
+
+
+\begin{enumerate}
+\item 衰减因子为 $\dfrac{\Var(x^*)}{\Var(x^*) + \Var(e_1)} = \dfrac{9}{9 + 3} = 0.75$。大样本下 OLS 会收敛到 $2.0 \times 0.75 = 1.50$，恰好被衰减为真值的 $75\%$（向零偏误低估了 $25\%$）。
+\item 因为 $\Cov(z, u_0 - \beta_1 e_1) = \Cov(x^* + e_2, u_0 - \beta_1 e_1) = 0$（外生性成立，关键靠 $e_2$ 与 $e_1$ 独立！），且 $\Cov(z, x) = \Cov(x^* + e_2, x^* + e_1) = \Var(x^*) = 9 > 0$（相关性成立）。因此 IV 估计量分子分母里都只有 $\Var(x^*)$，大样本精准收敛回真值 $2.0$。
+\item 检验 $H_0: \delta_{\hat{v}_2} = 0$（$y_2$ 外生），$t = \dfrac{-0.084}{0.028} = -3.00$（$df = 305 - 5 = 300$，双侧 $p \approx 0.0029 < 0.01$）。因为 $|t| = 3.00 > 1.968$，在 $5\%$（甚至 $1\%$）水平上强烈拒绝原假设，说明 $y_2$ 确实存在显著内生性，\textbf{必须使用 IV 估计}。它只需要一个有效工具 $z_1$ 就能做，因为只要能从 $y_2$ 中剥出唯一由工具驱动的成分和残差 $\hat{v}_2$，就能用 $\hat{v}_2$ 是否还对 $y_1$ 有剩余解释力来探测 $v_2$ 是否与结构误差 $u_1$ 相关（而只有检验\textbf{工具自身}是否打架的过度识别检验才要求多余工具 $m > g$）。
+\end{enumerate}
+\end{solbox}
+
+
+
+\clearpage
+\phantomsection
+\section*{第六单元（做题实战营）：作业指路、全真压轴大题与考前速查卡}
+\addcontentsline{toc}{section}{第六单元（做题实战营）：作业指路、全真压轴大题与考前速查卡}
+\markboth{第六单元（做题实战营）}{}
+
+
+\phantomsection
+\subsection*{6.1 课后作业指引与工作区文件归属勘误}
+\addcontentsline{toc}{subsection}{6.1 课后作业指引与工作区文件归属勘误}
+
+
+在开始刷题前，先把文件夹里的材料对应关系理顺，防止复习走偏：
+
+
+\begin{enumerate}
+\item \textbf{【重要文件勘误说明】关于工作区中的 \texttt{课后习题.txt} 与 \texttt{第七章.docx}}：
+经材料审校核对，当前文件夹下的 \texttt{课后习题.txt}（以及 \texttt{第七章.docx}）实际收录的是 Wooldridge 教材\textbf{第 7 章（虚拟变量 / 含定性信息的多元回归）}的习题 \textbf{7.2、7.4、7.8、7.10}（它们对应的是本课程的\textbf{第 5 讲}），并非第 7 讲的工具变量（IV）作业！
+
+\item \textbf{本讲（第 7 讲 IV 与 2SLS）原课件布置的教材作业}（对应 Wooldridge 第 15 章）：
+\begin{itemize}
+\item \textbf{教材习题}：\textbf{15.1、15.7}
+\item \textbf{选做上机}：\textbf{C15.2}
+\mdaside{(注：当前工作区未收录上述三道第 15 章教材题目的原题题面。拿教材对照复习时，建议按以下路线秒解：}
+\item \emph{做 }\emph{15.1 / 15.7}\emph{ 时，重点关注}\emph{提出候选工具 $\to$ 逐条用理论检验外生性与条件相关性 $\to$ 分析渐近偏差或讨论为何 OLS 与 IV 存在差异}\emph{；}
+\item \emph{做 Stata 上机 }\emph{C15.2}\emph{ 时，标准命令流依次是：先跑 OLS 作为基准 $\to$ 跑第一阶段并检查被排除工具的 $t$ / $F$ 统计量 $\to$ 用 \texttt{ivregress 2sls y ctrl (endog = iv1 iv2), first small} 对比系数与标准误变化 $\to$ 加上 \texttt{estat endogenous}（或手动控制函数回归）检验内生性，以及当有多个工具时用 \texttt{estat overid} 检查过度识别。)}
+\end{itemize}
+\end{enumerate}
+
+\phantomsection
+\subsection*{6.2 考场全真压轴大题 6 连练（覆盖第 7 讲全部核心考点）}
+\addcontentsline{toc}{subsection}{6.2 考场全真压轴大题 6 连练（覆盖第 7 讲全部核心考点）}
+
+
+既然工作区里的 \texttt{课后习题.txt} 不代表考试范围，我们为你精选并验算了 \textbf{6 道高度浓缩期末/考研高频考点的全真大题}。拿草稿纸遮住折叠答案，逐题做完！
+
+
+
+\subsubsection*{考题 1（简单 IV 手算、第一阶段 $R^2$、标准误与置信区间）}
+
+
+研究工作培训对员工生产力 $y$ 的影响，模型 $y = \beta_0 + \beta_1 x + u$ 中 $x$ 存在内生性，借用随机分发的补贴券 $z$ 作为工具变量。基于 $n = 400$ 名工人的随机样本，算得以下汇总统计量：
+
+\begin{itemize}
+\item $\sum_{i=1}^{400}(z_i - \bar{z})(y_i - \bar{y}) = 600$
+\item $\sum_{i=1}^{400}(z_i - \bar{z})(x_i - \bar{x}) = 200$
+\item $SST_x = \sum_{i=1}^{400}(x_i - \bar{x})^2 = 1600$，$SST_z = \sum_{i=1}^{400}(z_i - \bar{z})^2 = 100$
+\item 使用 IV 估计式算出的结构残差平方和 $SSR_{\text{IV}} = 3582$
+\end{itemize}
+假设满足工具外生性、相关性与同方差假定：
+
+\begin{enumerate}
+\item 求 IV 估计斜率 $\hat{\beta}_{1,\text{IV}}$ 与第一阶段回归 $x$ 对 $z$ 的判定系数 $R_{x,z}^2$。
+\item 计算结构误差标准差估计 $\hat{\sigma}$ 与斜率标准误 $\SE(\hat{\beta}_{1,\text{IV}})$。
+\item 构造 $\beta_1$ 的大样本 $95\%$ 置信区间，并判断能否在 $5\%$ 显著性水平上拒绝 $H_0: \beta_1 = 3.2$？
+\end{enumerate}
+\begin{solbox}[点击核对考题 1 满分过程]
+
+
+\begin{enumerate}
+\item \textbf{斜率与第一阶段 $R^2$}：
+\[\hat{\beta}_{1,\text{IV}} = \frac{\sum (z_i - \bar{z})(y_i - \bar{y})}{\sum (z_i - \bar{z})(x_i - \bar{x})} = \frac{600}{200} = 3.0\]
+
+第一阶段斜率 $\hat{\pi}_1 = \frac{200}{100} = 2.0$，故第一阶段已解释平方和 $SSE_{\text{一阶段}} = \hat{\pi}_1^2 SST_z = 2^2 \times 100 = 400$（也可直接记作简单回归 $R_{x,z}^2 = \frac{[\sum(z_i-\bar{z})(x_i-\bar{x})]^2}{SST_z \cdot SST_x} = \frac{200^2}{100 \times 1600} = \frac{40000}{160000} = 0.25$）。
+
+\item \textbf{结构误差标准差与标准误}：
+自由度 $df = n - 2 = 400 - 2 = 398$：
+
+\[\hat{\sigma} = \sqrt{\frac{SSR_{\text{IV}}}{n - 2}} = \sqrt{\frac{3582}{398}} = \sqrt{9} = 3.0\]
+
+\[\SE(\hat{\beta}_{1,\text{IV}}) = \frac{\hat{\sigma}}{\sqrt{SST_x \cdot R_{x,z}^2}} = \frac{3.0}{\sqrt{1600 \times 0.25}} = \frac{3.0}{\sqrt{400}} = \frac{3.0}{20} = 0.15\]
+
+\item \textbf{置信区间与双侧检验}：
+大样本下用 $1.96$（与精确 $t_{398,0.975} \approx 1.966$ 均得相同结论）：
+
+\[95\%\text{ CI} = 3.0 \pm 1.96 \times 0.15 = 3.0 \pm 0.294 = (2.706,\; 3.294)\]
+
+因为 $3.2$ 落在置信区间 $(2.706, 3.294)$ 内部（验证：$t = \frac{3.0 - 3.2}{0.15} = -1.333$，$|t| < 1.96$），所以在 $5\%$ 水平上\textbf{不能拒绝 $H_0: \beta_1 = 3.2$}。
+
+\end{enumerate}
+\end{solbox}
+
+
+
+\subsubsection*{考题 2（“坏工具”渐近偏差对比：什么时候千万别用 IV？）}
+
+
+设总体模型为 $y = \beta_0 + \beta_1 x + u$，已知总体标准差 $\sigma_u = 2$，$\sigma_x = 1$。因为遗漏了某种正向因素，$x$ 与 $u$ 存在正相关，相关系数为 $\Corr(x, u) = 0.30$。研究者找到一个候选工具 $z$，与 $x$ 的相关系数为 $\Corr(z, x) = 0.10$，但经理论审查发现 $z$ 并没有彻底干净，仍与 $u$ 存在极其微弱的相关性 $\Corr(z, u) = 0.05$。
+
+\begin{enumerate}
+\item 请分别写出 OLS 估计量与 IV 估计量的渐近偏差（$\plim\,\hat{\beta}_1 - \beta_1$）的具体数值。
+\item 相比之下，使用这个工具变量是改善了问题，还是把事情搞砸了？请写出使该候选工具“在渐近偏差上至少好过 OLS”所要求满足的门槛公式。
+\end{enumerate}
+\begin{solbox}[点击核对考题 2 满分过程]
+
+
+\begin{enumerate}
+\item \textbf{算渐近偏差}：
+\begin{itemize}
+\item OLS 渐近偏差：
+\[\plim\,\hat{\beta}_{1,\text{OLS}} - \beta_1 = \Corr(x, u) \cdot \frac{\sigma_u}{\sigma_x} = 0.30 \times \frac{2}{1} = +0.60\]
+
+\item IV 渐近偏差：
+\[\plim\,\hat{\beta}_{1,\text{IV}} - \beta_1 = \frac{\Corr(z, u)}{\Corr(z, x)} \cdot \frac{\sigma_u}{\sigma_x} = \frac{0.05}{0.10} \times \frac{2}{1} = +1.00\]
+
+\end{itemize}
+\item \textbf{对比评价与门槛}：
+\begin{itemize}
+\item \textbf{把事情搞砸了！} 尽管 $z$ 的内生性（$0.05$）看似只有 $x$（$0.30$）的六分之一，但由于 $z$ 与 $x$ 相关性较弱（$0.10$），微弱的误差相关性被分母放大了 $10$ 倍，最终造成 IV 的渐近偏差（$+1.00$）\textbf{远大于}本来已经有偏的 OLS（$+0.60$），同时 IV 方差还更大，全面输给 OLS！
+\item \textbf{渐近偏差小于 OLS 的门槛条件}：必须满足 $\left|\dfrac{\Corr(z, u)}{\Corr(z, x)}\right| < |\Corr(x, u)|$，即在本题下需要 $|\Corr(z, x)| > \dfrac{0.05}{0.30} \approx 0.167$（或者在保持 $0.10$ 相关性下要求 $|\Corr(z, u)| < 0.03$）。
+\end{itemize}
+\end{enumerate}
+\end{solbox}
+
+
+
+\subsubsection*{考题 3（结构方程、简约式与市场识别）}
+
+
+某地区水果市场的均衡体系如下（$I$ 为居民收入，$r$ 为降水量，二者均外生且与扰动 $(\varepsilon_D, \varepsilon_S)$ 不相关）：
+
+\[\text{需求方程：}\; q = \delta_1 + \alpha_1 p + \beta_1 I + \varepsilon_D\]
+
+\[\text{供给方程：}\; q = \delta_2 + \alpha_2 p + \beta_2 r + \varepsilon_S\]
+
+\begin{enumerate}
+\item 在正常商品（需求向下倾斜 $\alpha_1 < 0$，供给向上倾斜 $\alpha_2 > 0$）时，为什么直接用市场成交的 $(p, q)$ 跑 $q$ 对 $p$ 和 $I$ 的 OLS 回归依然不能一致地估计出需求斜率 $\alpha_1$？
+\item 消去内生变量后，写出价格 $p$ 的简约式方程，并明确指出为什么必须有 $\alpha_2 \neq \alpha_1$ 才能求解？
+\item 假如研究者发现降水量 $r$ 其实同时也会直接改变居民出门逛街买水果的胃口（即 $r$ 真实出现在需求方程里，系数 $\gamma_1 \neq 0$）。此时，还能拿降雨量 $r$ 当作需求方程里价格 $p$ 的工具变量吗？还能指望单纯用 $r$ 来识别 $\alpha_1$ 吗？
+\end{enumerate}
+\begin{solbox}[点击核对考题 3 满分过程]
+
+
+\begin{enumerate}
+\item 因为价格 $p$ 是市场供需交汇均衡的结果。从均衡解看，$p$ 的表达式里包含需求扰动 $\varepsilon_D$（当 $\varepsilon_D$ 意外变大、需求上升时，价格 $p$ 自动上升），即 $\Cov(p, \varepsilon_D) = \frac{\Var(\varepsilon_D)}{\alpha_2 - \alpha_1} > 0$（注意分母为正）。哪怕控制住收入 $I$，$p$ 依然与需求方程的误差项 $\varepsilon_D$ 正相关，导致 OLS 向上偏误（斜率比真实负斜率更平甚至变正）。
+\item 令两条曲线相等：$\delta_1 + \alpha_1 p + \beta_1 I + \varepsilon_D = \delta_2 + \alpha_2 p + \beta_2 r + \varepsilon_S$，整理得 $(\alpha_2 - \alpha_1)p = (\delta_1 - \delta_2) + \beta_1 I - \beta_2 r + (\varepsilon_D - \varepsilon_S)$。必须要求 $\alpha_2 - \alpha_1 \neq 0$（即供需曲线价格斜率不相同、两条线能唯一相交，分母才能除得开），解出价格简约式：
+\[p = \frac{\delta_1 - \delta_2}{\alpha_2 - \alpha_1} + \frac{\beta_1}{\alpha_2 - \alpha_1}I - \frac{\beta_2}{\alpha_2 - \alpha_1}r + \frac{\varepsilon_D - \varepsilon_S}{\alpha_2 - \alpha_1}\]
+
+\item \textbf{不能！} 工具变量要识别需求曲线，必须满足\textbf{排除限制}：降雨 $r$ 只能推动供给曲线，而绝不能出现在需求方程里！一旦降雨也直接影响需求（$\gamma_1 \neq 0$），如果不把 $r$ 写进需求方程，它就被关进需求误差里从而使 $\Cov(r, u_D) \neq 0$（违背外生性）；如果把 $r$ 写进需求方程当作控制变量，需求方程外部就再也没有剩下的被排除工具变量，从而欠识别、无法独立识别出 $\alpha_1$！
+\end{enumerate}
+\end{solbox}
+
+
+
+\subsubsection*{考题 4（2SLS 算理、手工标准误错误、单工具替代与秩条件）}
+
+
+某研究者要估计结构方程 $y = \beta_0 + \beta_1 d + \beta_2 w + u$，其中 $d$ 内生，$w$ 外生，$a, b$ 是两个合格的被排除工具变量。他没有使用 \texttt{ivregress}，而是自己跑了两次 OLS：
+
+\begin{itemize}
+\item \textbf{第 1 步}：用 OLS 回归 $d$ 对 $(1, w, a, b)$，保存拟合值 $\hat{d}$；
+\item \textbf{第 2 步}：用 OLS 回归 $y$ 对 $(1, \hat{d}, w)$，直接抄下了第 2 步软件打印出的系数 $\hat{\beta}_1 = 3.0$、残差平方和 $SSR = 208$ 和标准误 $\SE = 1.020$。
+\end{itemize}
+回答以下问题：
+
+\begin{enumerate}
+\item 他抄下的系数 $\hat{\beta}_1 = 3.0$ 对不对？抄下的残差平方和 $208$ 和标准误 $1.020$ 对不对？若不对，应怎样改算才正确？
+\item 如果数据生成中把工具 $b$ 对教育的影响彻底设为 $0$（但 $b$ 仍与 $u$ 完全无关，且 $a$ 依然有效），请问\textbf{同时用 $(a, b)$} 做 2SLS 还能识别吗？\textbf{只单独用 $b$} 做 IV 呢？
+\item 设结构模型换成了含\textbf{两个}内生变量 $d_1, d_2$ 的方程，如果手里也有两个工具 $a, b$，写出只用检查第一阶段系数矩阵就能判断能否同时识别出 $\beta_1, \beta_2$ 的代数条件。
+\end{enumerate}
+\begin{solbox}[点击核对考题 4 满分过程]
+
+
+\begin{enumerate}
+\item \textbf{系数 $\hat{\beta}_1 = 3.0$ 完全正确！}（由投影矩阵幂等性 $\mathbf{P}^{\mathrm{T}}\mathbf{P} = \mathbf{P}$ 可严格证明，手工两步得到的点估计系数与 2SLS 完全恒等。）
+\begin{itemize}
+\item \textbf{残差平方和 $208$ 与标准误 $1.020$ 都不对！} 手工第 2 步用的是拟合值 $\hat{d}$ 计算残差 $y - \hat{\beta}_0 - \hat{\beta}_1\hat{d} - \hat{\beta}_2 w$，混淆了真实结构误差 $u$。正确做法是将点估计系数 $\hat{\boldsymbol{\beta}}$ 与\textbf{实际解释变量 $d$} 代回算结构残差 $\hat{u}_i = y_i - \hat{\beta}_0 - \hat{\beta}_1 d_i - \hat{\beta}_2 w_i$，求得结构残差平方和 $SSR_{\text{结构}}$（如 U4 算例中为 $40$），再除以自由度 $n-3$ 得到一致的 $\hat{\sigma}^2$，进而计算 2SLS 标准误（应直接使用 Stata 的 \texttt{ivregress 2sls}）。
+\end{itemize}
+\item \textbf{同时用 $(a, b)$ 可以识别！} 因为在第一阶段合并了 $a$ 和 $b$ 后，由于 $a$ 的系数非零，净拟合教育依然有足够变异（事实上此时 $b$ 不起作用，2SLS 只从 $a$ 提取识别信息）。
+\begin{itemize}
+\item \textbf{只单独用 $b$ 则无法识别！} 因为控制住 $w$ 后，$b$ 对 $d$ 没有任何解释力（条件相关性系数为 $0$），违背工具变量相关性条件，分母为零。
+\end{itemize}
+\item 不仅需要\textbf{阶条件}（被排除工具个数 $2 \ge$ 内生变量个数 $2$），更必须满足\textbf{秩条件}：在扣除结构方程内全部外生控制变量 $w$ 之后，工具 $(a, b)$ 对两个内生变量 $(d_1, d_2)$ 的第一阶段偏系数向量构成的 $2\times 2$ 矩阵必须\textbf{满秩（行列式不为 $0$，两列线性独立）}，不能出现一列是另一列常数倍的共线情况。
+\end{enumerate}
+\end{solbox}
+
+
+
+\subsubsection*{考题 5（测量误差的证明与比较：测错 $y$ vs 测错 $x$）}
+
+
+考虑简单真实模型 $y^* = \beta_0 + \beta_1 x^* + u_0$（$\beta_1 \neq 0$，满足 $\Cov(x^*, u_0) = 0$）。分别探讨两种测不准的情形（误差项均值为 $0$ 且彼此独立、与 $x^*, u_0$ 均无关）：
+
+\begin{enumerate}
+\item \textbf{情形 A}：$x^*$ 测得很准，但因变量测错了：$y = y^* + e_y$。此时用 $y$ 对 $x^*$ 做 OLS 回归，斜率还是一致的吗？标准误会怎么变？
+\item \textbf{情形 B}：$y^*$ 测得很准，但自变量测错了：$x = x^* + e_x$（$\Var(e_x) > 0$）。请推导出用 $y^*$ 对 $x$ 做 OLS 回归的斜率概率极限，并证明为何它总是向零衰减？如果找来 $x^*$ 的另一份独立重复测量 $z = x^* + e_2$（$e_2$ 与 $e_x, u_0, x^*$ 均无关）当工具变量，请证明 IV 恢复了一致性。
+\end{enumerate}
+\begin{solbox}[点击核对考题 5 满分过程]
+
+
+\begin{enumerate}
+\item \textbf{情形 A（测错 $y$）}：方程变为 $y = \beta_0 + \beta_1 x^* + (u_0 + e_y)$。因为 $e_y$ 与 $x^*$ 无关，所以 $\Cov(x^*, u_0 + e_y) = 0$，OLS 估计量\textbf{依然无偏且一致}！但合成误差方差从 $\Var(u_0)$ 增大为 $\Var(u_0) + \Var(e_y)$，因此回归估计量方差与标准误会\textbf{变大}。
+\item \textbf{情形 B（测错 $x$）}：将 $x^* = x - e_x$ 代入得 $y^* = \beta_0 + \beta_1 x + (u_0 - \beta_1 e_x)$。
+\begin{itemize}
+\item 分子协方差：$\Cov(x, y^*) = \Cov(x^* + e_x,\; \beta_0 + \beta_1 x^* + u_0) = \beta_1\,\Var(x^*)$；
+\item 分母方差：$\Var(x) = \Var(x^*) + \Var(e_x)$；
+\item 故 $\plim\,\hat{\beta}_{1,\text{OLS}} = \beta_1 \dfrac{\Var(x^*)}{\Var(x^*) + \Var(e_x)}$。因为 $\Var(e_x) > 0$，比例因子严格位于 $(0, 1)$ 之间，故无论 $\beta_1$ 为正或为负，OLS 极限都严格被拉向 $0$（\textbf{向零衰减偏误}）。
+\item \textbf{用 $z = x^* + e_2$ 作 IV}：
+\end{itemize}
+\begin{enumerate}
+\item 外生性：$\Cov(z,\; u_0 - \beta_1 e_x) = \Cov(x^*+e_2,\; u_0) - \beta_1 \Cov(x^*+e_2,\; e_x) = 0$；
+\item 相关性：$\Cov(z, x) = \Cov(x^* + e_2,\; x^* + e_x) = \Var(x^*) > 0$；
+\item 概率极限：$\plim\,\hat{\beta}_{1,\text{IV}} = \dfrac{\Cov(z, y^*)}{\Cov(z, x)} = \dfrac{\beta_1 \Var(x^*)}{\Var(x^*)} = \beta_1$，严格一致！
+\end{enumerate}
+\end{enumerate}
+\end{solbox}
+
+
+
+\subsubsection*{考题 6（Stata 实证读表、Card 思路迁移与内生性检验）}
+
+
+一位同学模仿 Card (1995) 的思路，研究受教育年限 \texttt{educ} 对对数小时工资 \texttt{lwage} 的影响（$n = 1000$），控制变量包括工作经验 \texttt{exper} 与地区 \texttt{south}。他找到了两个外生候选工具：\texttt{nearc4}（大学附近长大）与 \texttt{sibs}（兄弟姐妹数）。
+
+\begin{enumerate}
+\item 他执行了第一阶段回归 \texttt{reg educ nearc4 sibs exper south}，发现 \texttt{nearc4} 系数为 $0.30$（$se=0.10$），\texttt{sibs} 系数为 $-0.15$（$se=0.05$）。请简述怎么用一行综合检验来说明这两个工具“合起来”是否通过了相关性条件（而不是只挨个看 $t$ 值）。
+\item 他接着把第一阶段残差 \texttt{v\_\allowbreak{}hat} 保存下来，跑了一条新 OLS：\texttt{reg lwage educ exper south v\_\allowbreak{}hat}。汇报结果如下：
+\[\widehat{\text{lwage}} = 0.50 + 0.11\,\text{educ} + 0.03\,\text{exper} - 0.10\,\text{south} - 0.045\,\hat{v}\]
+
+括号中 \texttt{v\_\allowbreak{}hat} 的标准误是 \texttt{0.025}，其余省略。请问：(a) 在 $5\%$ 水平下能否认为 \texttt{educ} 是外生的？（参考 $5\%$ 双侧临界值 $1.96$）；(b) 从这条带 \texttt{v\_\allowbreak{}hat} 的回归中，不用再跑 \texttt{ivregress 2sls}，你能直接读出 2SLS 算出来的 \texttt{educ} 系数是多少吗？(c) 如果他想再用这俩工具顺便检验一下 \texttt{nearc4} 和 \texttt{sibs} 之间有没有一个不干净，应该在 Stata 里用什么思想去检（哪怕只用 1 句话说清原理）？
+
+\end{enumerate}
+\begin{solbox}[点击核对考题 6 满分过程]
+
+
+\begin{enumerate}
+\item 多工具变量第一阶段检验应做\textbf{联合显著性 $F$ 检验}：检验原假设 $H_0: \pi_{\text{nearc4}} = \pi_{\text{sibs}} = 0$（即控制住 \texttt{exper} 和 \texttt{south} 后，两个被排除工具的系数联合为零）。实践中通常不仅看 $p < 0.05$，还应检查第一阶段偏 $F$ 统计量是否足够大（传统经验门槛常参考 $F > 10$），以防弱工具隐患。
+\item \textbf{(a) 内生性检验结论}：检验控制函数系数 $H_0: \delta_{\hat{v}} = 0$，得 $t = \dfrac{-0.045}{0.025} = -1.80$。因为 $|t| = 1.80 < 1.96$，在 $5\%$ 显著性水平上\textbf{不能拒绝 \texttt{educ} 是外生的原假设}（注：如果在 $10\%$ 水平，临界值约 $1.646$，$|t|=1.80 > 1.646$ 则可拒绝；在考试默认 $5\%$ 水平下不能拒绝！）。
+\begin{itemize}
+\item \textbf{(b) 2SLS 系数直接可读！} 控制函数法跑出来的 \texttt{educ} 系数 \textbf{\texttt{0.11}}，精确等于用 \texttt{(nearc4, sibs)} 作为工具运行 \texttt{ivregress 2sls} 得到的 \texttt{educ} 2SLS 点估计值！（原因在于 $\hat{v}$ 与拟合值 $\widehat{\text{educ}}$ 以及外生控制列完全正交，加回 $\hat{v}$ 恰好把混杂偏误吸收进了 $\hat{v}$ 里。）
+\item \textbf{(c) 过度识别检验（Sargan 检验）}：因为工具数量（$2$ 个）严格大于内生变量数（$1$ 个），属于过度识别，只需先算出 2SLS 的结构残差 $\hat{u}$，再把 $\hat{u}$ 对所有外生变量（\texttt{nearc4}, \texttt{sibs}, \texttt{exper}, \texttt{south}）跑一次辅助回归；如果两个工具算出的结论互相打架、至少有一个违背外生性，辅助回归的 $nR_u^2$ 就会显著偏大，从而拒绝“所有工具都外生”的原假设。
+\end{itemize}
+\end{enumerate}
+\end{solbox}
+
+
+
+\phantomsection
+\subsection*{6.3 考场四步决策流程 \& 高频判断题“绝对词陷阱” Top 8}
+\addcontentsline{toc}{subsection}{6.3 考场四步决策流程 \& 高频判断题“绝对词陷阱” Top 8}
+
+
+\subsubsection*{考场四步决策流程}
+
+
+拿到任何一道第 7 讲的考题，按顺序过这四步，绝不出错：
+
+
+\begin{enumerate}
+\item \textbf{先抓“病根”}：找出谁是内生解释变量（为什么 $\Cov(x, u) \neq 0$？遗漏变量、经典测量误差，还是供需联立/双向因果？）。
+\item \textbf{再审“工具”}：
+\begin{itemize}
+\item 把\textbf{方程内的外生控制变量}和\textbf{方程外借来的被排除工具}严格分开；
+\item 第一步审外生性 $\Cov(z, u) = 0$（靠理论与排除限制，\textbf{绝不能拿 IV 残差相关系数 $=0$ 来“证明”！}）；
+\item 第二步审相关性 $\Cov(z, x) \neq 0$（必须在\textbf{控制住所有外生变量后的第一阶段}里看系数或偏 $F$ 统计量显著非零！）。
+\end{itemize}
+\item \textbf{算准“估计与误差”}：
+\begin{itemize}
+\item 简单 IV 算 $\dfrac{\sum (z_i-\bar{z})(y_i-\bar{y})}{\sum (z_i-\bar{z})(x_i-\bar{x})}$（注意分子是 $y$ 对 $z$ 的离差乘积，别拿 $x$ 替换进去！）；
+\item 多元 2SLS 算标准误时，\textbf{残差必须拿实际 $x$ 代回结构方程来算}，千万不能用第二阶段拟合值 $\hat{x}$ 的残差！
+\end{itemize}
+\item \textbf{选对“检验”}：
+\begin{itemize}
+\item 查“要不要用 IV”（内生性检验）：把第一阶段残差 $\hat{v}$ 放回原方程看 $t / F$ 检验（只需 $m \ge g$）；
+\item 查“多工具打不打架”（过度识别检验）：用 2SLS 结构残差对所有外生变量回归看 $nR^2$（必须 $m > g$）。
+\end{itemize}
+\end{enumerate}
+\subsubsection*{高频判断题“绝对词陷阱” Top 8（考前 1 分钟速扫！）}
+
+
+\begin{enumerate}
+\item \textbf{“跑完 IV 后，我检验工具 $z$ 与 IV 残差 $\hat{u}$ 的样本相关系数为 $0$，所以 $z$ 肯定满足外生性。”} $\;\to\;$ \textbf{错！}（样本残差与 $z$ 正交是求解 IV 公式强行制造的恒等式，不能检验总体外生性！）
+\item \textbf{“只要 $z$ 比 $x$ 更干净（$|\Corr(z,u)| < |\Corr(x,u)|$），用 IV 偏差就一定比 OLS 小。”} $\;\to\;$ \textbf{错！}（看 $\dfrac{\Corr(z, u)}{\Corr(z, x)}$！如果相关性 $\Corr(z, x)$ 太弱，微小外生瑕疵会被分母无限放大，反超 OLS 偏差！）
+\item \textbf{“因为我漏掉了正向影响工资的能力，所以 OLS 一定高估教育回报，IV 估出来必定比 OLS 更小。”} $\;\to\;$ \textbf{错！}（测量误差衰减、LATE 局部高回报群体等因素都可能使 IV 大于 OLS，如 Card 1995 中 $0.132 > 0.075$。）
+\item \textbf{“IV 算出来的 $R^2$ 比 OLS 小（甚至为负），说明这个工具变量无效或模型很差。”} $\;\to\;$ \textbf{错！}（IV 不最小化结构残差平方和，$R^2_{\text{IV}} \le R^2_{\text{OLS}}$ 是数学必然，甚至可能为负，完全不影响 IV 的一致性。）
+\item \textbf{“在多元回归里，只要工具 $z_1$ 与内生变量 $y_2$ 的简单相关系数显著不为 $0$，就满足相关性条件。”} $\;\to\;$ \textbf{错！}（必须是在\textbf{控制了结构方程里所有其他外生变量之后}的条件相关性 $\pi_2 \neq 0$！）
+\item \textbf{“手里有几个内生解释变量，只要找够相同数量的被排除工具，就一定能把每个结构系数都识别出来。”} $\;\to\;$ \textbf{错！}（个数够只满足阶条件；还必须满足\textbf{秩条件}——扣除控制变量后，各第一阶段预测列向量之间必须线性独立！）
+\item \textbf{“用手工两阶段跑两次 OLS，虽然标准误有点小问题，但当有多个工具时还是可以用第二步打印的 $t$ 值做近似显著性判断。”} $\;\to\;$ \textbf{错！}（手工第二阶段把第一阶段残差信号算进残差里，估错了误差方差 $\sigma^2$，标准误与 $t$ 值全面失真，可能大得离谱也可能偏小！）
+\item \textbf{“如果因变量 $y$ 存在经典测量误差（只测错了 $y$，没测错 $x$），OLS 也会出现衰减偏误，必须用 IV 挽救。”} $\;\to\;$ \textbf{错！}（测错 $y$ 不破坏与 $x$ 的零相关性，OLS 仍一致；只有\textbf{测错自变量 $x$} 才会导致向零衰减偏误！）
+\end{enumerate}
+
+\phantomsection
+\subsection*{6.4 全章核心公式与几何直觉总览表（考前速查卡）}
+\addcontentsline{toc}{subsection}{6.4 全章核心公式与几何直觉总览表（考前速查卡）}
+
+
+\begingroup
+\footnotesize
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.145\linewidth} L L L@{}}
+\toprule
+概念 / 定理 & 核心数学公式 & 一句话几何 / 物理直觉 & 必备前提与考场提醒 \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\textbf{工具两黄金条件} & $\Cov(z, u)=0$（外生）\newline{}$\Cov(z, x)\neq 0$（相关） & $z$ 是一根只推得动 $x$、绝不沾边黑箱 $u$ 且不直接连 $y$ 的纯净撬棍 & 相关性在第一阶段可检；外生性原则上靠理论辩护 \\
+\textbf{简单 IV 估计量} & $\hat{\beta}_{1,\text{IV}} = \dfrac{\sum(z_i-\bar{z})(y_i-\bar{y})}{\sum(z_i-\bar{z})(x_i-\bar{x})}$ & 只取顺着工具方向撬动的组间变动比（二值工具即 Wald 均值差比） & 满足 i.i.d.、矩存在及两条件时一致；$z=x$ 退化为 OLS \\
+\textbf{IV 同方差标准误} & $\SE(\hat{\beta}_{1,\text{IV}}) = \dfrac{\hat{\sigma}}{\sqrt{SST_x \cdot R_{x,z}^2}}$ & 只用 $x$ 投在 $z$ 轴上的影子长度，分母缩水导致线更晃 & $R_{x,z}^2 < 1 \implies$ 同基准下 IV 标准误总大于 OLS \\
+\textbf{坏工具渐近偏差} & $\plim\,\hat{\beta}_{\text{IV}}-\beta_1 = \dfrac{\Corr(z,u)}{\Corr(z,x)}\dfrac{\sigma_u}{\sigma_x}$ & 弱工具是错误放大器：分母越小，微小的外生瑕疵炸得越大 & 若 $|\Corr(z,u)/\Corr(z,x)| > |\Corr(x,u)|$，IV 惨败给 OLS \\
+\textbf{IV 常规 $R^2$} & $R_{\text{IV}}^2 = 1 - \dfrac{\sum(y_i-\hat{\beta}_0-\hat{\beta}_1 x_i)^2}{SST_y}$ & 真斜率不迎合污染散点，结构残差平方和可超 $SST_y$ & 必用实际 $x_i$ 算结构残差；可能出现负值且不作模型评判依据 \\
+\textbf{供需简约式识别} & $p = \Pi_0 + \Pi_1 I + \Pi_2 r + \eta_p$ & 降雨 $r$ 只推供给线，把成交点沿着稳定不动的“需求线轨道”描出来 & 需求与供给曲线斜率需不等 ($\alpha_2 \neq \alpha_1$)；各自只能推一条线 \\
+\textbf{2SLS 投影与结构残差} & $\hat{\mathbf{X}}=\mathbf{P}\mathbf{X},\; \hat{\boldsymbol{\beta}}=(\hat{\mathbf{X}}^{\mathrm{T}}\hat{\mathbf{X}})^{-1}\hat{\mathbf{X}}^{\mathrm{T}}\mathbf{y}$\newline{}但用 $\hat{\mathbf{u}} = \mathbf{y} - \mathbf{X}\hat{\boldsymbol{\beta}}$ 算标准误 & 第一步向工具地板打影子去污；算噪声必须拿\textbf{实际 $X$} 量结构残差 & 两步系数相同，手工第二步标准误错；需同时满足阶条件与秩条件 \\
+\textbf{经典测量误差} & $\plim\,\hat{\beta}_{\text{OLS}} = \beta_1\dfrac{\Var(x^*)}{\Var(x^*)+\Var(e_x)}$ & 水平加噪声像拉宽橡皮筋，把回归线压平向 $0$ & 独立第二次测量 $z=x^*+e_2$（$e_2 \perp e_x$）可作为完美 IV \\
+\textbf{内生性检验} & 在结构式加入第一阶段残差 $\hat{v}_2$ 跑 OLS，检验 $H_0:\delta_{\hat{v}_2}=0$ & 把第一阶段滤掉的脏东西放回结构方程“现场抓现行” & 只要 $m \ge g$ 即可做；$\hat{v}_2$ 显著则确认必须使用 IV / 2SLS \\
+\end{xltabular}
+\endgroup
+
+
+
+\clearpage
+\phantomsection
+\section*{附录｜给后续制图与动画制作 Agent 的全章视觉资产总索引}
+\addcontentsline{toc}{section}{附录｜给后续制图与动画制作 Agent 的全章视觉资产总索引}
+\markboth{附录}{}
+
+
+本讲义在正文中已标注 \textbf{10 项核心视觉资产}（含对原图 \texttt{pics/\allowbreak{}iv\_\allowbreak{}causal\_\allowbreak{}chain.png} 的替换升级），建议统一采用与全课程一致的配色语言：\textbf{深蓝（主结构模型 / 拟合线）}、\textbf{翡翠绿（有效工具变量 $z, a, b$ 与干净投影方向）}、\textbf{品红（内生污染路径 / 残差 / 报错警示）}、\textbf{琥珀金（对照基准线 / 真实参数靶心）}。
+
+
+\begingroup
+\footnotesize
+\begin{xltabular}{\linewidth}{@{}>{\centering\arraybackslash}p{0.085\linewidth} >{\centering\arraybackslash}p{0.080\linewidth} >{\raggedright\arraybackslash}p{0.135\linewidth} >{\raggedright\arraybackslash}p{0.190\linewidth} L@{}}
+\toprule
+资产编号 & 所在章节 & 资产类型 & 处理方式 & 核心视觉元素与关键验收标准 \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\texttt{7-1} & 1.2 & 静态矢量双图 & \textbf{替换重绘}原 \texttt{pics/\allowbreak{}iv\_\allowbreak{}causal\_\allowbreak{}chain.png} & 左图补全遗漏变量箭头 \textbf{$u \to x$} 与 $u \to y$ 的后门污染；右图画清 $z \to x \to y$ 并用红叉标明禁止 $z \leftrightarrow u$ 与直接 $z \to y$ \\
+\texttt{7-2} & 1.7 & 静态双图 / 动画 & \textbf{新增} & 8 人简单 IV 实验班：$(x, y)$ 散点上并排对比 OLS 陡线（$3.4$）与组中心连线（$3.0$），右图展示 $n$ 维空间投影提纯 \\
+\texttt{7-3} & 2.2 & 静态参数曲线图 & \textbf{新增} & 坏工具偏差爆炸图：横轴 $|\Corr(z,x)|$，纵轴偏差倍数，绘制 3 条瑕疵曲线冲破 $1.0$ 基准线 \\
+\texttt{7-4} & 2.3 & 静态矢量对照图 & \textbf{新增} & 负 $R^2$ 几何真相：真斜率线 $+1.0$ 穿过反向污染散点云，残差平方和 $136 > SST_y = 48$，导致 $R_{\text{IV}}^2 = -1.833$ \\
+\texttt{7-5} & 3.2 & 两幕交互平移动画 & \textbf{新增} & 马歇尔供需剪刀：第一幕双线乱晃交点成团；第二幕锁定需求线、拖动降雨滑块 $r$ 平移供给线描出真需求轨道 \\
+\texttt{7-6} & 4.2 & 三帧静态故事板 & \textbf{新增} & 8 行 2SLS 蓝图三帧：第 1 帧 $(d, \hat{d})$ 分组点对标出 $\pm 1$；第 2 帧净变量 $(g, h)$ 散点与 $h=3g$；第 3 帧四组均值差加权相消 $= 0$ \\
+\texttt{7-7} & 4.4 & 并排柱状图 & \textbf{新增} & 两种残差对决：逐行并排结构残差（$SSR=40, \SE=0.447$）与手工残差（$SSR=208, \SE=1.020$） \\
+\texttt{7-8} & 4.5 & 二维向量箭头图 & \textbf{新增} & 秩条件对比：左图 $(2,1)$ 与 $(4,2)$ 共线塌缩（$\det=0$）；右图 $(2,1)$ 与 $(0,1)$ 撑起平行四边形（$\det=2$） \\
+\texttt{7-9} & 4.6 & 对照实验仪表盘 & \textbf{新增} & 强度缩放 $c=1, 0.5, 0$（置信条中心稳在 $3$ 但成倍变宽） vs 外生性失效 $+2a$（一阶段不变，二阶段斜率飙到 $3.8$） \\
+\texttt{7-10} & 5.1 & 双格动画 / 对比图 & \textbf{新增} & 经典测量误差：左图水平加噪拉平斜率（$2.0 \to 1.5$）；右图独立第二次测量 $z = x^* + e_2$ 提取共同信号复原真斜率 \\
+\end{xltabular}
+\endgroup
+
+
