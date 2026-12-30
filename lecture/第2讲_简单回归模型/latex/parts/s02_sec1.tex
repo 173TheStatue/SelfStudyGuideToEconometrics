@@ -1,0 +1,255 @@
+% ==============================================================================
+% 第 1 节｜简单回归模型的定义
+% ==============================================================================
+\section{简单回归模型的定义：把世界拆成“规律”和“未知杂音”}
+
+\subsection{我们想研究什么？模型长什么样？}
+
+经济学里最常问的问题，往往是两个变量之间的联动关系：
+
+\begin{itemize}
+  \item 央行让通货膨胀率变化，失业率会怎么变？（菲利普斯曲线）
+  \item 每亩地多撒一斤化肥，大豆产量会多打多少？（教材例 2.1）
+  \item 多受一年教育，小时工资会提高多少？（教材例 2.2）
+  \item 多雇佣警察，犯罪率真的会下降吗？
+\end{itemize}
+
+为了用数学语言讨论这种“用一个变量去解释另一个变量”的关系，我们写下\textbf{简单回归模型（Simple Regression Model）}：
+
+\begin{academicDef}[简单回归模型 // SIMPLE REGRESSION MODEL]
+\[
+  y = \beta_0 + \beta_1 x + u
+\]
+\end{academicDef}
+
+之所以叫“简单”，不是因为它浅显，而是因为它只放了\textbf{唯一一个}解释变量 $x$（后面第 3 讲放多个解释变量，才叫“多元回归”）。
+
+这个方程里有四个角色，不同教材对 $y$ 和 $x$ 有好几种叫法，做题时看到哪个都要认得出来：
+
+\begin{table}[htbp]
+\centering
+\caption{简单回归模型中四个符号的角色与常见别名}
+\label{tab:symbols}
+\small
+\begin{tabularx}{\linewidth}{@{}c c L L@{}}
+\toprule[1.2pt]
+\textbf{符号} & \textbf{角色} & \textbf{常见英文与中文别名} & \textbf{在本讲中的含义} \\
+\midrule[0.6pt]
+$y$ & 结果那一方 & Dependent Variable（因变量）、Explained Variable（被解释变量）、Response Variable（响应变量）、Predicted Variable（被预测变量）、Regressand（回归子） & 我们想解释或预测的对象（如工资） \\
+\addlinespace[2pt]
+$x$ & 原因 / 抓手那一方 & Independent Variable（自变量）、Explanatory Variable（解释变量）、Control Variable（控制变量）、Predictor Variable（预测变量）、Regressor（回归元）、Covariate（协变量） & 用来解释 $y$ 的唯一因素（如受教育年数） \\
+\addlinespace[2pt]
+$u$ & 幕后大杂烩 & Error term / Disturbance（误差项 / 干扰项） & \textbf{除了 $x$ 之外，所有影响 $y$ 的其他未观测因素} \\
+\addlinespace[2pt]
+$\beta_0, \beta_1$ & 规律参数 & $\beta_0$ 截距参数（Intercept）、$\beta_1$ 斜率参数（Slope） & $\beta_1$ 是全章分析的核心 \\
+\bottomrule[1.2pt]
+\end{tabularx}
+\end{table}
+
+\subsection{误差项 $u$ 与“其他条件不变”}
+
+想一想，决定一个人小时工资 $y$ 的，难道只有受教育年数 $x$ 吗？当然不是。还有先天能力、工作经验、勤奋程度、运气、所在行业、家庭人脉……
+
+我们不可能把宇宙里所有因素都塞进一个简单方程。于是计量经济学采取了一个极聪明的办法：\textbf{把除了 $x$ 之外的所有其他因素，统统打包扔进一个名叫 $u$ 的黑箱子里。}
+
+那么，怎样才能知道“纯粹因为 $x$ 多了 1 个单位，$y$ 变化了多少”？这就需要做一次思想实验——保持黑箱 $u$ 里的一切都纹丝不动，即让 $u$ 的改变量为零（$\Delta u = 0$）：
+
+\[
+  \Delta y = \beta_1 \Delta x \quad (\text{当 } \Delta u = 0)
+\]
+
+\begin{academicNote}[翻译成人话 // CET PAR]
+只要 $u$ 里的先天能力、运气、行业等其他条件全部固定不变，每增加 1 单位的 $x$，$y$ 就会变化 $\beta_1$ 个单位。这就是经济学里常说的\textbf{“其他条件不变（ceteris paribus）”}的边际效应。
+\end{academicNote}
+
+\subsection{这个简单公式的两个隐忧}
+
+把公式写成 $y = \beta_0 + \beta_1 x + u$ 虽然干净，但它立刻带来两个尖锐的问题：
+
+\begin{enumerate}
+  \item \textbf{直线假设太死板？} \\
+  $y = \beta_0 + \beta_1 x + u$ 意味着无论你原本受了多少年教育，多读 1 年书带来的工资增量永远是同一个固定的美元数字 $\beta_1$。可现实中，多读 1 年小学和在名校读 1 年博士，涨薪的绝对金额一样吗？这个问题我们会在第 4 节用\textbf{取对数}等函数变形来改善。
+  \item \textbf{更致命的问题：我们真的有资格“忽略 $u$”吗？} \\
+  在实际数据里，$u$ 是打包在黑箱里的，我们根本没法按住它不动（$\Delta u = 0$ 只存在于想象里）。那我们到底什么时候，才能放心地用样本估计出纯粹的 $\beta_1$，而不被 $u$ 里的因素误导呢？
+\end{enumerate}
+
+要回答第二个问题，必须给黑箱 $u$ 立下两条规矩。
+
+\subsection{误差项 $u$ 的两个关键假设}
+
+\subsubsection{假设一：无条件期望为零 $\E(u) = 0$ —— 几乎“零代价”的校准}
+
+第一条规矩说的是：如果把全社会所有人的黑箱因素 $u$ 放在一起算总平均，它的均值等于 $0$：
+
+\begin{academicDef}[假设一：无条件零均值]
+\[
+  \E(u) = 0
+\]
+\end{academicDef}
+
+你可能会问：“万一黑箱里大家的平均能力本来就是正数，均值不等于 $0$ 怎么办？”
+
+别担心，\textbf{只要模型里包含截距 $\beta_0$，这条假设就没有任何代价}。因为我们可以随时把整体偏高或偏低的平均数，“吸收”进截距里面去！
+
+让我们看一眼怎么吸收：假设原来的误差平均数不是 $0$，而是一个非零常数 $\gamma$（即 $\E(u) = \gamma \neq 0$）。那我们把每个人从 $u$ 里减掉这个平均值，定义一个新误差 $v = u - \gamma$。显然 $\E(v) = \E(u) - \gamma = 0$。同时把减掉的 $\gamma$ 塞回截距：
+
+\[
+  y = \beta_0 + \beta_1 x + u
+    = \underbrace{(\beta_0 + \gamma)}_{\text{新截距 }\alpha} + \beta_1 x + \underbrace{(u - \gamma)}_{v}
+\]
+
+你看，斜率 $\beta_1$ 一丝一毫都没有改变！截距 $\beta_0$ 就像一块海绵，把误差项的整体平均偏差吸得干干净净。
+
+\begin{academicWarn}[做题避坑]
+因为 $\E(u) = 0$ 只是对截距重新定了个零点，它\textbf{完全不涉及 $u$ 和 $x$ 有没有关系}。千万别误以为有了 $\E(u) = 0$ 就能做因果推断！
+\end{academicWarn}
+
+\subsubsection{假设二：零条件均值假设 $\E(u \mid x) = \E(u) = 0$ —— 最金贵、也最难满足的规矩}
+
+第二条规矩才是真正的分水岭。它写出来很简单，只有几个符号：
+
+\begin{academicDef}[假设二：零条件均值（外生性核心）]
+\[
+  \E(u \mid x) = 0
+\]
+\end{academicDef}
+
+读作：\textbf{在给定任意 $x$ 水平的这组人里面，黑箱 $u$ 的条件期望（组平均值）都等于 $0$。}
+
+换句话说，$u$ 的平均水平\textbf{不随 $x$ 的变化而高低起伏}（即 $u$ 与 $x$ \textbf{均值独立}）。
+
+我们来用经典的“工资与教育”例子检验一下这条规矩：
+
+\begin{itemize}
+  \item 设模型为 $\text{wage} = \beta_0 + \beta_1 \text{educ} + u$。
+  \item 黑箱 $u$ 里装着除学历之外的一切影响工资的因素，其中最显眼的一个就是\textbf{先天能力（ability）}。
+  \item 假设二要求：在“受教育 8 年”的人群里，综合因素 $u$ 的平均值为 $0$；在“受教育 16 年”的人群里，$u$ 的平均值也必须为 $0$。
+  \item 稍微想一下就觉得不对劲：\textbf{现实中，能力更强、自律性更高或家庭资源更好的人，往往也更容易考上大学、读更多的书！}
+\end{itemize}
+
+也就是说，当 \texttt{educ} 从 8 年升高到 16 年时，$u$ 里的“平均能力”也在悄悄往上爬，于是 $\E(u \mid \text{educ})$ 不再是平坦的零，而是随着学历升高而变大。
+
+一旦这个假设破裂，回归线就会把“高能力带来的高工资”错误地算在“多读书”的头上——这就是第 3 讲要重点对付的大麻烦：\textbf{遗漏变量偏误（Omitted Variable Bias）}。
+
+\begin{academicWarn}[严谨边界提醒]
+做题时要留神，$\E(u \mid x) = 0$ 约束的是整个“合成误差 $u$”的条件均值，而不是孤立的某一个因素。只有当结构模型设定合理、合成误差满足外生识别条件时，斜率 $\beta_1$ 才代表真正的“净因果效应”。
+\end{academicWarn}
+
+\subsection{由假设二长出来的两个重要推论}
+
+一旦同时站稳了 $\E(u) = 0$ 和 $\E(u \mid x) = 0$，我们立刻得到两个漂亮的结论。
+
+\subsubsection{推论一：总体回归函数（PRF）}
+
+对模型 $y = \beta_0 + \beta_1 x + u$ 两边同时在给定 $x$ 的条件下求平均值（取条件期望）：
+
+\[
+  \E(y \mid x) = \E(\beta_0 + \beta_1 x + u \mid x)
+    = \beta_0 + \beta_1 x + \underbrace{\E(u \mid x)}_{= 0}
+    = \beta_0 + \beta_1 x
+\]
+
+这条连接着每个 $x$ 组平均值的直线，叫做\textbf{总体回归函数（Population Regression Function, 简称 PRF）}。
+
+它把现实世界里的每一个数据点 $y$，非常优雅地劈成了两半：
+
+\[
+  y = \underbrace{\E(y \mid x)}_{\text{系统部分：}\beta_0 + \beta_1 x}
+    + \underbrace{u}_{\text{非系统部分（个人随机偏离）}}
+\]
+
+\begin{itemize}
+  \item \textbf{几何画面}：想象水平轴是 $x$，在 $x_1$ 和 $x_2$ 的位置上，真实人群的 $y$ 并不是只有一个数，而是竖着堆出了一团分布（像沿着纵轴斜立起来的小山峰）。而 PRF 这条粗直线，不多不少，正好一剑穿过每一座小山峰的重心（平均值）！
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{fig_conditional_expectation.png}
+\caption{条件期望与 PRF 示意图：给定每个 $x$，$y$ 是一团分布；$\E(y\mid x)=\beta_0+\beta_1 x$ 穿过每一竖列的重心。}
+\label{fig:cond-expect}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\animategraphics[autoplay,loop,controls,width=0.94\linewidth]{8}{figs/anim/anim01}{1}{20}
+\caption{ANIM-01\ \ 条件分布的“垂直切片”与中心连线（PDF 内嵌逐帧动画：需 Adobe Acrobat / PDF-XChange 播放，点击控制条播放或单步；其他阅读器只显示静态帧。交互版见离线 HTML 图册）。}
+\label{fig:anim01}
+\end{figure}
+
+\begin{academicNote}[动画脚本 // ANIM-01（交互版见 HTML 图册）]
+\textbf{核心目的}：让初学者彻底看懂“为什么 $x$ 固定时 $y$ 是一团分布，而不是一个点”，以及“$\E(u \mid x) = 0$ 成立 vs 失效”在几何上长什么样。
+
+\textbf{画面元素与布局}：左侧建立标准 $(x, y)$ 平面，散布密集半透明总体点云，贯穿一条深蓝色粗直线 $\E(y \mid x) = \beta_0 + \beta_1 x$；垂直方向设置一条可左右滑动的“高斯切片窗口”（高亮窄竖条），切片旁实时投影出该狭窄 $x$ 区间内 $y$ 的纵向直方图 / 平滑钟形密度曲线，并用一个亮红色圆点标出该切片内所有 $y$ 的均值重心。
+
+\textbf{动态演进}：（一）切片窗口从左滑到右，密度曲线上下浮动，红色均值点一路紧贴深蓝色 PRF 直线留下轨迹，直观诠释“PRF 就是所有垂直切片重心的连线”；（二）切换到“存在遗漏变量（如高 $x$ 伴随高 $u$）”模式时，红色重心点在左侧掉到蓝线下方、在右侧浮到蓝线上方，证明 $\E(u \mid x) \neq 0$ 会让实际观测到的条件均值线发生偏转。
+\end{academicNote}
+
+\subsubsection{推论二：误差项与 $x$ 不相关（零协方差）}
+
+有了 $\E(u \mid x) = 0$，我们顺着工具 3 里的迭代期望法则走两步：
+
+\[
+  1.\quad \E(u) = \E[\E(u \mid x)] = 0
+  \qquad\qquad
+  2.\quad \E(xu) = \E[x \cdot \E(u \mid x)] = \E[x \cdot 0] = 0
+\]
+
+根据协方差定义 $\Cov(x, u) = \E(xu) - \E(x)\E(u)$，把上面两项代进去，立刻得到：
+
+\[
+  \Cov(x, u) = 0 - \E(x) \cdot 0 = 0
+\]
+
+这就叫\textbf{$x$ 与 $u$ 不相关（Uncorrelated）}。
+
+这里有一个\textbf{考研、期末高频必考的逻辑方向题}：
+
+\begin{itemize}
+  \item \textbf{$\E(u \mid x) = 0$ $\Longrightarrow$ $\Cov(x, u) = 0$}：\textbf{永远成立！}（均值独立一定推出不相关）
+  \item \textbf{$\Cov(x, u) = 0$ $\Longrightarrow$ $\E(u \mid x) = 0$}：\textbf{不一定成立！}（不相关不能倒推出均值独立）
+\end{itemize}
+
+为什么不能倒推？因为 $\Cov(x, u)$ 只检查“直线趋势”。如果 $u$ 和 $x$ 之间是一种左右完全对称的\textbf{非线性弯曲关系}（比如 U 型抛物线），左边的负斜率和右边的正斜率正好互相抵消，算出来的协方差依然等于 0，可每一点的条件均值 $\E(u \mid x)$ 明明是一个弯曲的函数，根本不等于 0！
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{FIG-01.pdf}
+\caption{FIG-01\ \ U 型反例图：为什么“不相关”不等于“均值独立”。}
+\label{fig:fig01}
+\end{figure}
+
+\begin{academicNote}[读图要点 // FIG-01]
+\textbf{核心目的}：一眼秒懂推论二为什么不可逆。\textbf{画面元素}：横轴 $x \in \{-2, -1, 0, 1, 2\}$（对称分布，等概率取值），纵轴 $u$；设定 $u = x^2 - 2 + \varepsilon$（其中 $\varepsilon$ 为微小对称噪声，由于 $\E(x^2)=2$，故 $\E(u)=0$ 且因对称性 $\E(xu)=0 \implies \Cov(x,u)=0$）。在 $x = -2, -1, 0, 1, 2$ 五列各画出一簇散点，用灰色水平虚线标出总平均 $u = 0$（也是线性拟合斜率为 $0$ 的线），标注 $\Cov(x, u) = 0$；用醒目的品红色实线连接五组真实重心 $(x, x^2 - 2)$，形成一条清晰的开口向上的 U 型抛物线，在 $x=0$ 处标出 $\E(u \mid x=0) = -2 \neq 0$，在 $x=\pm 2$ 处标出 $\E(u \mid x=\pm 2) = +2 \neq 0$。
+\end{academicNote}
+
+不过好消息是：\textbf{只要做到 $\Cov(x, u) = 0$ 和 $\E(u) = 0$，就已经足够我们在下一节推导出最小二乘法的公式了！}
+
+\subsection{为什么这种模型叫“回归”？}
+
+“回归（Regression）”听起来像在倒退，其实它源于 1886 年英国统计学家高尔顿（Francis Galton）研究父母与子女身高的故事。
+
+高尔顿收集了大量家庭的身高数据，惊讶地发现一个现象：
+
+\begin{itemize}
+  \item 父母都特别高（比如平均 73 英寸）时，他们的孩子平均而言确实也比较高，但\textbf{往往没有父母那么高}（比如平均 72 英寸）。
+  \item 父母都比较矮（比如平均 63 英寸）时，他们的孩子平均而言确实也偏矮，但\textbf{往往比父母高一点}（比如平均 64 英寸）。
+\end{itemize}
+
+高尔顿把这种子女身高向人群平均身高靠拢的现象，称为“向平庸回归（regression toward mediocrity）”，今天我们叫它\textbf{均值回归（regression to the mean）}。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\linewidth]{galton_height_regression.png}
+\caption{Galton 父母—子女身高回归：紫色实线为高尔顿回归线（斜率 $\approx 0.79 < 1$），灰色虚线为 45$^\circ$ 参考线。}
+\label{fig:galton}
+\end{figure}
+
+\begin{academicWarn}[看图防踩坑]
+仔细看上面这张图里的两条线！灰色虚线是 45$^\circ$ 线（代表“子女身高 = 父母平均身高”，斜率 $= 1$），紫色实线是高尔顿回归线（斜率 $\approx 0.79 < 1$）。
+
+\textbf{千万注意}：斜率小于 1，意思只是回归线\textbf{比 45$^\circ$ 线更平缓}，并不是“整条回归线都在 45$^\circ$ 线下面”！两条线会在人群均值（大约 68 英寸）附近交叉：在交叉点左边（矮父母），紫色回归线在 45$^\circ$ 线\textbf{上方}；在交叉点右边（高父母），紫色回归线才落在 45$^\circ$ 线\textbf{下方}。
+\end{academicWarn}
+
+而且，这只是一个纯统计现象（因为随机运气不会百分之百遗传），并不代表“人类身高基因正在不断退化变平庸”——下一代的身高方差依然稳定存在。
+
+\clearpage

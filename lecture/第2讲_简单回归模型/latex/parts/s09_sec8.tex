@@ -1,0 +1,374 @@
+% ==============================================================================
+% 第 8 节｜做题实战指南与课后习题全解
+% ==============================================================================
+\section{做题实战指南与课后习题全解}
+
+学懂了直觉和几何，最后一步就是把知识稳稳变成考场上的分数和软件里的分析能力。
+
+\subsection{考场做题“三步定海神针”}
+
+以后每拿到一道计量第 2 章的选择、简答或证明题，先别急着套公式，用 5 秒钟问自己三个问题：
+
+\begin{enumerate}
+  \item \textbf{题目问的是“手里这一份样本的算术脾气”吗？}
+  \begin{itemize}
+    \item 关键词：拟合值、残差、$\sum \hat u_i = 0$、$\sum x_i \hat u_i = 0$、过重心 $(\bar x, \bar y)$、$\SST = \SSE + \SSR$、$R^2$、单位换算。
+    \item 对应条件：\textbf{不需要任何 SLR.4 或 SLR.5 假设！}只要含截距且 $\sstx > 0$ 就无条件成立。
+  \end{itemize}
+  \item \textbf{题目问的是“换样本抽样后估计量准不准、散不散”吗？}
+  \begin{itemize}
+    \item 关键词：无偏性 $\E(\hat\beta_1)$、偏误、方差 $\Var(\hat\beta_1 \mid X)$、异方差、标准误 $\SE(\hat\beta_1)$、SER、自由度 $n-2$。
+    \item 对应条件：无偏看 \textbf{SLR.1--4}（特别是 SLR.4 是否破产）；常规方差与标准误看 \textbf{SLR.1--5}（异方差不导致偏误，只让标准误公式失效）。
+  \end{itemize}
+  \item \textbf{题目问的是“斜率能不能代表因果效应”吗？}
+  \begin{itemize}
+    \item 关键词：平均处理效应（ATE / ATT）、控制实验（RCT）、选择偏误、混杂因素/遗漏变量。
+    \item 对应思路：立刻去黑箱 $u$ 里抓“同时影响 $x$ 和 $y$ 的第三者”，判断它和 $x$ 是正相关还是负相关，进而判断 OLS 估计会高估还是低估。
+  \end{itemize}
+\end{enumerate}
+
+\subsection{核心公式与易混符号速查表}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{核心公式与易混符号速查表。}
+\label{tab:cheatsheet}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.4cm} L L@{}}
+\toprule
+\textbf{\color{AcadBlue}概念} & \textbf{\color{AcadBlue}总体（未知真值）} & \textbf{\color{AcadBlue}样本（可算估计值）} \\
+\midrule
+模型 / 回归线 & $y = \beta_0 + \beta_1 x + u$ & $\hat y = \hat\beta_0 + \hat\beta_1 x$ \\
+误差 vs 残差 & $u_i = y_i - \beta_0 - \beta_1 x_i$ & $\hat u_i = y_i - \hat y_i$ \\
+含截距斜率 & $\beta_1 = \dfrac{\Cov(x,y)}{\Var(x)}$（$\E(u\mid x)=0$ 时） & $\hat\beta_1 = \dfrac{\sum (x_i-\bar x)(y_i-\bar y)}{\sstx}$ \\
+含截距截距 & $\beta_0 = \E(y) - \beta_1 \E(x)$ & $\hat\beta_0 = \bar y - \hat\beta_1 \bar x$ \\
+过原点斜率 & — & $\tilde\beta_1 = \dfrac{\sum x_i y_i}{\sum x_i^2}$ \\
+三个平方和与 $R^2$ & — & $\SST = \SSE + \SSR$，$R^2 = \dfrac{\SSE}{\SST} = 1 - \dfrac{\SSR}{\SST}$ \\
+误差方差与 SER & $\sigma^2 = \Var(u \mid x)$ & $\hat\sigma^2 = \dfrac{\SSR}{n-2}$，$\SER = \hat\sigma$ \\
+系数方差与标准误 & $\Var(\hat\beta_1 \mid X) = \dfrac{\sigma^2}{\sstx}$ & $\SE(\hat\beta_1) = \dfrac{\hat\sigma}{\sqrt{\sstx}}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{academicNote}[速查表的三句提醒]
+\textbf{PRF 唯一未知；SRF 随样本变。} \quad
+\textbf{残差恒满足 $\sum \hat u_i = 0$。} \quad
+\textbf{过原点斜率偏误 $\beta_0 \dfrac{\sum x_i}{\sum x_i^2}$，方差更小。}\\
+本讲的 $\SSE$ 指“被解释平方和”，$\SSR$ 指“残差平方和”；截距标准误为 $\hat\sigma\sqrt{\dfrac{1}{n}+\dfrac{\bar x^2}{\sstx}}$，自由度 $n-2$（减平移和倾斜两维）。
+\end{academicNote}
+
+\subsection{考场全真题型通关训练（覆盖全章核心考点）}
+
+\begin{academicWarn}[重要提醒]
+\texttt{课后习题.txt} 中的两道题目仅仅是练习参考，\textbf{绝不代表考试的全部范围}。下面我们把第 2 章在期末考、期中测验里最常出现的\textbf{五大类必考题型}全部拆解成可直接照做的模板，确保无论考计算、概念辨析、单位对数、因果分析还是证明推导，你都能稳稳拿下！
+\end{academicWarn}
+
+\subsubsection{题型一：给定样本汇总统计量，手算全套回归量（计算高频题）}
+
+\begin{academicDef}[模拟例题]
+在某研究样本中（$n = 20$），已知 $\bar x = 10$，$\bar y = 30$，$\sstx = \sum(x_i - \bar x)^2 = 50$，$\sum(x_i - \bar x)(y_i - \bar y) = 120$，$y$ 的总平方和 $\SST = 400$。假定满足 SLR.1--SLR.5，求回归方程、$R^2$、回归标准误 $\hat\sigma$ 以及两个系数的标准误。
+\end{academicDef}
+
+\textbf{【按步秒杀模板】}
+
+\begin{enumerate}
+  \item \textbf{斜率与截距}：
+  \[
+    \hat\beta_1 = \frac{120}{50} = 2.4, \qquad \hat\beta_0 = 30 - 2.4 \times 10 = 6
+    \quad\Longrightarrow\quad \hat y = 6 + 2.4 x
+  \]
+  \item \textbf{三个平方和与 $R^2$}（用 $\SSE = \hat\beta_1^2 \sstx$ 秒算）：
+  \[
+    \SSE = 2.4^2 \times 50 = 288, \qquad \SSR = \SST - \SSE = 400 - 288 = 112
+  \]
+  \[
+    R^2 = \frac{\SSE}{\SST} = \frac{288}{400} = 0.72
+  \]
+  \item \textbf{误差方差与 SER}（千万记住除以 $n - 2 = 18$，别除以 $20$！）：
+  \[
+    \hat\sigma^2 = \frac{\SSR}{n - 2} = \frac{112}{18} \approx 6.2222, \qquad
+    \SER = \hat\sigma = \sqrt{6.2222} \approx 2.4944
+  \]
+  \item \textbf{系数标准误}：
+  \[
+    \SE(\hat\beta_1) = \frac{\hat\sigma}{\sqrt{\sstx}} = \sqrt{\frac{112}{18 \times 50}} \approx 0.3528
+  \]
+  \[
+    \SE(\hat\beta_0) = \hat\sigma\sqrt{\frac{1}{20} + \frac{10^2}{50}} = \sqrt{\frac{112}{18} \times 2.05} \approx 3.5715
+  \]
+\end{enumerate}
+
+\subsubsection{题型二：单位变换与对数模型精确计算（解释与换算必考）}
+
+\begin{academicDef}[模拟例题]
+已知某企业样本估计方程为 $\widehat{\log(\text{salary})} = 4.822 + 0.257\,\log(\text{sales})$（原单位均是百万美元），且 $\SE(\hat\beta_1) = 0.035$，$R^2 = 0.211$。\\
+(1) 若把 \texttt{sales} 从“百万美元”改写成“千美元”（即新变量 $\text{sales}^* = 1000 \cdot \text{sales}$），截距、斜率、斜率标准误与 $R^2$ 各自怎么变？\\
+(2) 若公司销售额上涨 $50\%$（较大变动），CEO 薪水分别用\textbf{近似公式}和\textbf{精确公式}预计增加多少百分比？
+\end{academicDef}
+
+\textbf{【标准解答】}
+
+\begin{itemize}
+  \item \textbf{(1) 对数模型里的单位乘法只会跑进截距！}\\
+  因为 $\log(\text{sales}^*) = \log(1000 \cdot \text{sales}) = \log(1000) + \log(\text{sales})$，代入原方程得：
+  \[
+    \widehat{\log(\text{salary})} = \bigl[4.822 - 0.257\log(1000)\bigr] + 0.257\,\log(\text{sales}^*)
+  \]
+  所以：\textbf{斜率 $\hat\beta_1 = 0.257$、$\SE(\hat\beta_1) = 0.035$ 和 $R^2 = 0.211$ 全部保持不变}，只有\textbf{截距会减去 $0.257 \times \ln(1000) \approx 1.775$}（变为约 $3.047$）！\\
+  \emph{（对比记住：如果是没取对数的水平—水平模型，换单位就会按第 4.1 节的乘法规则缩放斜率；一旦自变量或因变量取了对数，单位倍数就变成了截距上的加减常数，斜率完全不受任何单位缩放影响！）}
+
+  \item \textbf{(2) 近似值 vs 精确值}：
+  \begin{itemize}
+    \item 近似：$\%\Delta \text{salary} \approx 0.257 \times 50\% = 12.85\%$。
+    \item 精确（套用 4.3 节对数—对数精确公式，$p = 0.5$）：$\%\Delta \text{salary} = 100\bigl[(1 + 0.5)^{0.257} - 1\bigr] = 100\bigl[1.5^{0.257} - 1\bigr] \approx 10.98\%$。（看出差距了吗？变动高达 $+50\%$ 时，近似公式高估了近 2 个百分点！）
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{题型三：概念辨析与“真假判断说理题”（选择 / 判断高频陷阱 Top 6）}
+
+做判断说理题时，先把结论写明“正确 / 错误”，再精准点出依据：
+
+\begin{enumerate}
+  \item \textbf{“样本跑出来自变量 $x$ 与残差 $\hat u$ 的相关系数为 $0$，说明模型满足零条件均值 SLR.4。”}
+  \begin{itemize}
+    \item \textbf{错！} $\sum x_i \hat u_i = 0$ 是含截距 OLS 一阶条件强行造出来的\textbf{样本代数性质}，哪怕存在严重遗漏变量（如 $u_i = 0.3x_i + \varepsilon_i$），样本算出来的残差依然与 $x$ 正交，但此时 $\E(\hat\beta_1 \mid X) = \beta_1 + 0.3$ 已经严重有偏。
+  \end{itemize}
+  \item \textbf{“如果误差项存在异方差（违反 SLR.5），那么 OLS 斜率估计量 $\hat\beta_1$ 就会是有偏的。”}
+  \begin{itemize}
+    \item \textbf{错！} 无偏性（定理 2.1）只依赖 SLR.1--SLR.4，完全没用到 SLR.5。异方差不破坏无偏性，它只破坏常规同方差方差公式 $\sigma^2/\sstx$ 与普通标准误的有效性。
+  \end{itemize}
+  \item \textbf{“把被解释变量从 \texttt{wage} 换成 $\log(\text{wage})$ 后，$R^2$ 从 $0.165$ 提高到 $0.186$，所以对数模型拟合显著更优。”}
+  \begin{itemize}
+    \item \textbf{错！} 两个模型的被解释变量不同，总平方和 $\SST$ 的度量对象和尺度根本不在同一频道上，不能直接比较它们的 $R^2$。
+  \end{itemize}
+  \item \textbf{“某个研究报告的 $R^2$ 只有 $0.02$，说明这个自变量对因变量没什么解释价值、估计出的斜率不可信。”}
+  \begin{itemize}
+    \item \textbf{错！} $R^2$ 衡量的是 $y$ 的总变异中被 $x$ 解释的比例，它小只说明黑箱 $u$ 里还有大量其他影响因素；只要满足 SLR.1--SLR.4（外生性等假定）且 $\sstx$ 足够大，OLS 照样能无偏且高精度地估计出 $x$ 对 $y$ 的偏效应 $\beta_1$。
+  \end{itemize}
+  \item \textbf{“在任何时候，增加样本容量 $n$ 翻倍，都能让 $\hat\beta_1$ 的抽样方差准确减半。”}
+  \begin{itemize}
+    \item \textbf{不严谨（错）！} 斜率条件方差是 $\sigma^2 / \sstx$。通常新增样本会扩大 $\sstx$ 从而缩小方差，但如果新增的所有样本点恰巧全部集中在原来的均值 $\bar x$ 上，$\sstx$ 一分钱都不会增加，斜率方差也就不会变小。
+  \end{itemize}
+  \item \textbf{“把 $y$ 对 $x$ 回归得到斜率 $\hat\beta_1$，再反过来把 $x$ 对 $y$ 回归得到斜率 $\hat\gamma_1$，那么 $\hat\gamma_1$ 一定等于 $1/\hat\beta_1$。”}
+  \begin{itemize}
+    \item \textbf{错！} $\hat\beta_1 = \dfrac{\sum(x_i-\bar x)(y_i-\bar y)}{\sstx}$，$\hat\gamma_1 = \dfrac{\sum(x_i-\bar x)(y_i-\bar y)}{\ssty}$，两者相乘刚好等于判定系数：$\hat\beta_1 \cdot \hat\gamma_1 = R^2$！除非所有点严丝合缝全落在一条直线上（$R^2 = 1$），否则两条回归线方向并不互为倒数（因为一个最小化竖直距离平方，另一个最小化水平距离平方）。
+  \end{itemize}
+\end{enumerate}
+
+\subsubsection{题型四：遗漏变量偏误方向速判（分析与应用高频）}
+
+考题常问：“因为漏掉了某个因素 $z$ 在 $u$ 里，会导致 OLS 估计 $\hat\beta_1$ 高估（向上偏）还是低估（向下偏）？”
+
+记一个 \textbf{10 秒代数学检验小窍门}：把误差拆成跟 $x$ 线性关联的部分和纯随机噪声：$u_i = \delta x_i + \varepsilon_i$（其中 $\E(\varepsilon_i \mid X)=0$）。代进斜率公式立得：
+
+\[
+  \E(\hat\beta_1 \mid X) = \beta_1 + \delta
+\]
+
+所以偏误的符号只取决于\textbf{“$z$ 对 $y$ 的真实影响方向” $\times$ “$z$ 与 $x$ 的相关方向”}：
+
+\begin{itemize}
+  \item \textbf{同号相乘为正 $\implies$ $\delta > 0$（向上偏误 / 高估）}：例如工资对教育回归中漏掉“先天能力”（能力对工资影响为正，能力与学历也正相关，正 $\times$ 正 $=$ 正 $\implies$ 教育回报被高估！）。
+  \item \textbf{异号相乘为负 $\implies$ $\delta < 0$（向下偏误 / 低估）}：例如数学通过率对免费午餐比例回归中漏掉“家庭贫困率”（贫困对成绩影响为负，贫困与午餐比例正相关，负 $\times$ 正 $=$ 负 $\implies$ 斜率被拉向负数！）。
+\end{itemize}
+
+\subsubsection{题型五：结构性质与代数学证明拓展（除 Q2 外常考的证明变形）}
+
+除了正文的无偏性、方差证明和下方 Q2 的过原点证明，还要特别会做下面这道\textbf{“解释变量平移（中心化）定理”}证明：
+
+\begin{academicDef}[常考证明]
+若把每个自变量都减去同一个常数 $c$（定义 $x_i^* = x_i - c$），然后把 $y_i$ 对 $x_i^*$ 跑带截距 OLS，得到新斜率 $\hat\beta_1^*$ 和新截距 $\hat\beta_0^*$。证明 $\hat\beta_1^* = \hat\beta_1$，并求出 $\hat\beta_0^*$ 的含义。
+\end{academicDef}
+
+\textbf{【三行证明】}
+
+\begin{enumerate}
+  \item 均值跟着平移：$\bar x^* = \bar x - c$。所以离差完全没变：$x_i^* - \bar x^* = (x_i - c) - (\bar x - c) = x_i - \bar x$。
+  \item 分子分母一模一样：
+  \[
+    \hat\beta_1^* = \frac{\sum(x_i^* - \bar x^*)(y_i - \bar y)}{\sum(x_i^* - \bar x^*)^2}
+    = \frac{\sum(x_i - \bar x)(y_i - \bar y)}{\sum(x_i - \bar x)^2} = \hat\beta_1
+  \]
+  （因此每个人的拟合值 $\hat y_i^*$、残差 $\hat u_i^*$、$\SSR$、$R^2$、$\hat\sigma$ 以及 $\SE(\hat\beta_1)$ 也\textbf{全部不变}！）
+  \item 新截距变为：
+  \[
+    \hat\beta_0^* = \bar y - \hat\beta_1^* \bar x^* = \bar y - \hat\beta_1(\bar x - c)
+    = (\bar y - \hat\beta_1 \bar x) + c\hat\beta_1 = \hat\beta_0 + c\hat\beta_1
+  \]
+  \textbf{妙用}：$\hat\beta_0^*$ 正好就是原回归线在 $x = c$ 处的预测值！特别地，当令 $c = \bar x$（去中心化）时，新截距就等于总均值 $\bar y$，它的标准误也直接缩为 $\hat\sigma/\sqrt{n}$。
+\end{enumerate}
+
+\subsection{\texttt{课后习题.txt} 逐题手把手详解（仅供参考，不限定考试范围）}
+
+下面我们把 \texttt{课后习题.txt} 里的两道参考大题逐问拆解，供对照练习。
+
+\subsubsection{习题 Q1：SAT 备考课程小时数对 SAT 总分的影响}
+
+\begin{academicDef}[原题回顾]
+假设你对估计花在 SAT 备考课程上的小时数（\texttt{hours}）对 SAT 总分（\texttt{sat}）的影响感兴趣。总体是某一年内所有计划上大学的中学高年级学生。
+\begin{enumerate}
+  \item 假设你有权进行一项控制实验。请说明为了估计 \texttt{hours} 对 \texttt{sat} 的引致效应，你将如何构建实验。
+  \item 考虑一个更加实际的情形，即由学生自己选择在备考课程上花多少时间，而你只能随机地从总体中抽出 \texttt{sat} 和 \texttt{hours} 的样本。将总体模型写作 $\text{sat} = \beta_0 + \beta_1\,\text{hours} + u$（与通常带截距的模型一样，可假设 $\E(u) = 0$）。列举出至少两个 $u$ 中包含的因素。这些因素与 \texttt{hours} 可能呈正相关还是负相关？
+  \item 在（2）的方程中，如果备考课程有效，那么 $\beta_1$ 的符号应该是什么？
+  \item 在（2）的方程中，$\beta_0$ 该如何解释？
+\end{enumerate}
+\end{academicDef}
+
+\textbf{【逐问精解与采分点】}
+
+\begin{itemize}
+  \item \textbf{第 (1) 问：如何构建控制实验（RCT）？}\\
+  核心原则：\textbf{切断学生自身特征（能力、家境、自律）与“上多少小时课 \texttt{hours}”之间的联系，让分配完全随机。}\\
+  具体做法：
+  \begin{enumerate}
+    \item 从目标总体（当年计划上大学的高三学生）中随机抽取一个足够大的代表性样本。
+    \item 为备考时长设定几个不同水平的处理梯度（例如 $0$ 小时、$10$ 小时、$20$ 小时、$30$ 小时，或简化成“参加 20 小时课 vs 0 小时对照组”）。
+    \item \textbf{随机抽签分配}：通过随机化手段将每位学生随机指派到某一个小时数梯度中去，确保 \texttt{hours} 的分配与学生的智力水平、原本学业基础、学习动力、家庭收入等任何特征都统计独立（理想情况下还需监督学生按分配的时长完成课程，避免不合规或私下偷偷加课）。
+    \item 考试结束后收集所有人的 SAT 成绩，将 \texttt{sat} 对分配的 \texttt{hours} 做回归，此时因为随机分配使 $\E(u \mid \text{hours}) = 0$（SLR.4）自动成立，斜率估计值 $\hat\beta_1$ 就无偏地衡量了每多上一小时备考课对 SAT 总分的因果引致效应。
+  \end{enumerate}
+
+  \item \textbf{第 (2) 问：实际自选情况下，$u$ 里有哪些因素？和 \texttt{hours} 正相关还是负相关？}\\
+  误差项 $u$ 包含除备考小时数外影响 SAT 分数的所有因素。随便列举几个最核心的，但\textbf{分析相关性方向时注意两边道理都能讲通，写出逻辑最自洽的判断就行}：
+  \begin{enumerate}
+    \item \textbf{学生的天生学习能力 / 高中原有学业基础（如 GPA）}：（对 SAT 分数有正向影响）。
+    \begin{itemize}
+      \item \emph{可能的负相关视角}：原本成绩偏弱、基础差的学生为了“临时抱佛脚”，往往会主动报更长时间的冲刺补习班，而学霸可能根本不花时间上课，因此原有基础与 \texttt{hours} 呈\textbf{负相关}。
+      \item \emph{可能的正相关视角}：如果认为越爱学习、基础越好的学生对升学越上心、也越愿意配合花时间钻研备考课，则与 \texttt{hours} 呈\textbf{正相关}。（答题时任选一种逻辑讲清楚即可，若能补充另一视角说明方向其实不确定，老师会给高分！）
+    \end{itemize}
+    \item \textbf{家庭收入 / 父母受教育水平 / 家庭教育资源}：（对 SAT 有正向影响）。报长期备考班往往价格不菲，富裕家庭更容易负担得起更多小时数的备考课程，因此通常与 \texttt{hours} 呈\textbf{正相关}。
+    \item \textbf{学习动机与自律程度}：（对 SAT 有正向影响）。更有拼劲、更想冲刺名校的学生愿意投入更多小时数刷课，通常与 \texttt{hours} 呈\textbf{正相关}。
+  \end{enumerate}
+  \emph{（无论出现上述哪种相关，都会导致 $\E(u \mid \text{hours}) \neq 0$，即违反 SLR.4。）}
+
+  \item \textbf{第 (3) 问：如果备考课程有效，$\beta_1$ 的符号是什么？}\\
+  $\beta_1 > 0$（正号）。因为 $\beta_1$ 度量的是保持其他条件（能力、家境等 $u$ 中因素）不变时，每多花 1 小时在备考课程上带来的 SAT 分数净变化；若课程有效，自然能提分，所以 $\beta_1$ 为正。
+
+  \item \textbf{第 (4) 问：$\beta_0$ 该如何解释？}\\
+  截距 $\beta_0$ 代表当 \texttt{hours = 0}（即\textbf{完全没有花时间上任何 SAT 备考课程}）且误差项取平均值 $\E(u) = 0$ 时，总体中所有计划上大学的高三学生的\textbf{预期平均 SAT 总分}（在满足零条件均值 $\E(u \mid \text{hours}=0) = 0$ 时，正好就是 $\E(\text{sat} \mid \text{hours}=0) = \beta_0$）。\\
+  \emph{小思考}：和前面负工资截距不同，这里 \texttt{hours = 0} 在现实里很常见（很多学生根本不上课外备考班），所以这里的截距 $\beta_0$ 是完全有真实经济和现实意义的！
+\end{itemize}
+
+\subsubsection{习题 Q2：标准 OLS $\hat\beta_1$ 与无截距估计量 $\tilde\beta_1$ 的期望、方差与权衡}
+
+\begin{academicDef}[原题回顾]
+在高斯—马尔可夫假定 SLR.1--SLR.5 之下，考虑标准的简单回归模型：$y = \beta_0 + \beta_1 x + u$。通常的 OLS 估计量 $\hat\beta_0$ 和 $\hat\beta_1$ 都是各自总体参数的无偏估计量。令 $\tilde\beta_1$ 表示通过假定截距为零而得到 $\beta_1$ 的估计量（即过原点回归）。
+\begin{enumerate}
+  \item 用 $x_i$、$\beta_1$ 和 $\beta_0$ 表示 $\E(\tilde\beta_1)$。证明：当总体截距 $\beta_0$ 为零时，$\tilde\beta_1$ 是 $\beta_1$ 的无偏估计量。有没有其他情况使得 $\tilde\beta_1$ 也是无偏的？
+  \item 求 $\tilde\beta_1$ 的方差。（提示：方差不依赖于 $\beta_0$。）
+  \item 证明 $\Var(\tilde\beta_1) \le \Var(\hat\beta_1)$。［提示：对任何数据样本，$\sum x_i^2 \ge \sum(x_i - \bar x)^2$，除非 $\bar x = 0$，否则该式严格不等。］
+  \item 当我们要从 $\tilde\beta_1$ 和 $\hat\beta_1$ 中做出选择时，评论偏误和方差的替代关系。
+\end{enumerate}
+\end{academicDef}
+
+\textbf{【逐问完整证明与分析（建议按此步骤规范书写）】}
+
+\emph{（前提条件：以下默认给定样本设计 $X = (x_1, \dots, x_n)$ 且 $\sum_{i=1}^n (x_i - \bar x)^2 > 0$，从而必有 $\sum_{i=1}^n x_i^2 > 0$。）}
+
+\begin{itemize}
+  \item \textbf{第 (1) 问：求期望 $\E(\tilde\beta_1 \mid X)$ 并找全部无偏条件}\\
+  由第 6 节已知，假定截距为零时的 OLS 估计量为 $\tilde\beta_1 = \dfrac{\sum_{i=1}^{n} x_i y_i}{\sum_{i=1}^{n} x_i^2}$。将总体模型 $y_i = \beta_0 + \beta_1 x_i + u_i$（SLR.1）代入分子：
+
+  \begin{academicDeriv}[代入与拆项]
+  \begin{align*}
+  \tilde\beta_1
+    &= \frac{\sum_{i=1}^{n} x_i(\beta_0 + \beta_1 x_i + u_i)}{\sum_{i=1}^{n} x_i^2} \\
+    &= \beta_0 \frac{\sum_{i=1}^{n} x_i}{\sum_{i=1}^{n} x_i^2}
+     + \beta_1 \frac{\sum_{i=1}^{n} x_i^2}{\sum_{i=1}^{n} x_i^2}
+     + \frac{\sum_{i=1}^{n} x_i u_i}{\sum_{i=1}^{n} x_i^2} \\
+    &= \beta_1 + \beta_0 \frac{\sum_{i=1}^{n} x_i}{\sum_{i=1}^{n} x_i^2}
+     + \frac{\sum_{i=1}^{n} x_i u_i}{\sum_{i=1}^{n} x_i^2}
+  \end{align*}
+  \end{academicDeriv}
+
+  在给定所有 $X = (x_1, \dots, x_n)$ 的条件下取期望（由 SLR.2 与 SLR.4 得 $\E(u_i \mid X) = \E(u_i \mid x_i) = 0$）：
+  \[
+    \E(\tilde\beta_1 \mid X)
+    = \beta_1 + \beta_0 \frac{\sum_{i=1}^{n} x_i}{\sum_{i=1}^{n} x_i^2}
+    + \frac{\sum_{i=1}^{n} x_i \E(u_i \mid X)}{\sum_{i=1}^{n} x_i^2}
+    = \beta_1 + \beta_0 \frac{\sum_{i=1}^{n} x_i}{\sum_{i=1}^{n} x_i^2}
+  \]
+  \emph{（若继续求无条件期望，$\E(\tilde\beta_1) = \beta_1 + \beta_0 \E\!\left[\dfrac{\sum x_i}{\sum x_i^2}\right]$；考试题目要求用 $x_i, \beta_1, \beta_0$ 表示，写出条件于样本 $X$ 的上式即可！）}
+
+  \textbf{分析无偏性}：
+  \begin{itemize}
+    \item 当 $\beta_0 = 0$ 时，第二项 $\beta_0 \dfrac{\sum x_i}{\sum x_i^2} = 0$，所以 $\E(\tilde\beta_1 \mid X) = \beta_1$，$\tilde\beta_1$ 无偏，证毕。
+    \item \textbf{有没有其他情况使 $\tilde\beta_1$ 无偏？有！} 从公式一眼看出，只要分子的 $\sum_{i=1}^{n} x_i = 0$（等价于样本均值 $\bar x = 0$），第二项照样等于 $0$！此时哪怕 $\beta_0 \neq 0$，$\tilde\beta_1$ 依然是 $\beta_1$ 的无偏估计量！（注：在一般随机抽样中若能保证对所有 $X$ 条件无偏，需 $\bar x = 0$ 几乎处处成立，如对称预先去中心化设计的实验；若仅要求无条件无偏，理论上若分布对称使得 $\E[\sum x_i / \sum x_i^2] = 0$ 也能成立，但回答 $\sum_{i=1}^n x_i = 0$ 或 $\bar x = 0$ 是最标准的核心采分点！）
+  \end{itemize}
+
+  \item \textbf{第 (2) 问：求 $\tilde\beta_1$ 的方差}\\
+  从第 (1) 问的表达式看出，$\beta_1 + \beta_0 \dfrac{\sum x_i}{\sum x_i^2}$ 在给定 $X$ 后是一个纯常数，求方差时直接消失（所以方差确实不依赖 $\beta_0$！）：
+  \[
+    \Var(\tilde\beta_1 \mid X)
+    = \Var\!\left(\frac{\sum_{i=1}^{n} x_i u_i}{\sum_{i=1}^{n} x_i^2} \;\middle|\; X\right)
+    = \frac{1}{\left(\sum_{i=1}^{n} x_i^2\right)^2} \Var\!\left(\sum_{i=1}^{n} x_i u_i \;\middle|\; X\right)
+  \]
+  由 SLR.2（各观测间条件不相关，交叉项为零）及 SLR.5（同方差 $\Var(u_i \mid X) = \sigma^2$）：
+  \[
+    \Var(\tilde\beta_1 \mid X)
+    = \frac{\sum_{i=1}^{n} x_i^2 \Var(u_i \mid X)}{\left(\sum_{i=1}^{n} x_i^2\right)^2}
+    = \frac{\sigma^2 \sum_{i=1}^{n} x_i^2}{\left(\sum_{i=1}^{n} x_i^2\right)^2}
+    = \frac{\sigma^2}{\sum_{i=1}^{n} x_i^2}
+  \]
+
+  \item \textbf{第 (3) 问：证明 $\Var(\tilde\beta_1 \mid X) \le \Var(\hat\beta_1 \mid X)$}\\
+  回忆标准含截距 OLS 的斜率方差（定理 2.2）：$\Var(\hat\beta_1 \mid X) = \dfrac{\sigma^2}{\sum_{i=1}^{n}(x_i - \bar x)^2}$。将 $\sum_{i=1}^n x_i^2$ 拆入平均值 $\bar x$：
+  \[
+    \sum_{i=1}^{n} x_i^2 = \sum_{i=1}^{n}\bigl[(x_i - \bar x) + \bar x\bigr]^2
+    = \sum_{i=1}^{n}(x_i - \bar x)^2 + 2\bar x\underbrace{\sum_{i=1}^{n}(x_i - \bar x)}_{=0} + \sum_{i=1}^{n}\bar x^2
+    = \sum_{i=1}^{n}(x_i - \bar x)^2 + n\bar x^2
+  \]
+  因为 $n > 0$ 且 $\bar x^2 \ge 0$，必有 $n\bar x^2 \ge 0$，故：
+  \[
+    \sum_{i=1}^{n} x_i^2 \ge \sum_{i=1}^{n}(x_i - \bar x)^2 > 0
+  \]
+  （显然，当且仅当 $\bar x = 0$ 时取等号；只要 $\bar x \neq 0$，严格大于号成立。）分子 $\sigma^2 > 0$ 且分母均为正数，分母越大、分式越小，因此倒数反向不等号成立：
+  \[
+    \Var(\tilde\beta_1 \mid X) = \frac{\sigma^2}{\sum_{i=1}^{n} x_i^2}
+    \;\le\; \frac{\sigma^2}{\sum_{i=1}^{n}(x_i - \bar x)^2} = \Var(\hat\beta_1 \mid X)
+  \]
+  证毕（且 $\bar x \neq 0$ 时严格小于）。
+
+  \item \textbf{第 (4) 问：评论在 $\tilde\beta_1$ 和 $\hat\beta_1$ 之间选择时的“偏误—方差权衡（Bias-Variance Tradeoff）”}\\
+  这是一道极其经典的计量思想题，答题抓住三个层次：
+  \begin{enumerate}
+    \item \textbf{两者的本质权衡}：$\hat\beta_1$（含截距）无论真实截距是不是零，永远\textbf{没有偏误}，代价是当 $\bar x \neq 0$ 时它的方差略大一点；$\tilde\beta_1$（无截距）方差\textbf{更小}（更稳定、精度更高），但一旦 $\beta_0 \neq 0$ 且 $\bar x \neq 0$，它就会产生一个大小等于 $\beta_0 \dfrac{\sum x_i}{\sum x_i^2}$ 的\textbf{偏误}。
+    \item \textbf{大样本视角下谁更划算？} 随着样本容量 $n$ 变大，$\Var(\hat\beta_1)$ 和 $\Var(\tilde\beta_1)$ 都会像 $1/n$ 一样迅速缩向 $0$；而 $\tilde\beta_1$ 的偏误却只取决于 $\beta_0 \dfrac{\bar x}{n^{-1}\sum x_i^2}$，\textbf{并不会随着样本量 $n$ 变大而消失！} 也就是说，为了省一点点随着 $n$ 增加本就会自动缩小的方差，去冒一个永远挥之不去的系统性偏误风险，通常很不划算。
+    \item \textbf{实践结论}：除非从理论或制度上百分百确认 $\beta_0 = 0$（或者样本量极小、已知 $|\beta_0|$ 非常小而 $\bar x$ 又极大以至于需要用均方误差 $\MSE = \Var + \Bias^2$ 权衡），\textbf{一般实证研究里强烈建议保留截距、使用 $\hat\beta_1$}。
+  \end{enumerate}
+\end{itemize}
+
+\subsection{原课件课后任务导引（Stata 上机、思考题与教材习题）}
+
+\begin{enumerate}
+  \item \textbf{Stata 上机任务解读（\texttt{WAGE1}：线性 vs 对数）}：\\
+  运行三行命令：
+  \begin{lstlisting}[language={},numbers=none]
+reg wage educ
+gen lwage = log(wage)
+reg lwage educ
+  \end{lstlisting}
+  复现后请核对并写下对比结论：第一行得到 $\widehat{\text{wage}} = -0.90 + 0.54\,\text{educ}$，表示每多读 1 年书小时工资\textbf{绝对增加}约 $0.54$ 美元（线性递增）；第三行得到 $\widehat{\text{lwage}} = 0.584 + 0.083\,\text{educ}$，表示每多读 1 年书小时工资\textbf{按百分比提高}约 $8.3\%$（指数增长）。同时在作业里别忘了补充：两个模型的 $R^2$（$0.165$ 对 $0.186$）\textbf{不可直接拿来比拟合优劣}，因为它们的被解释变量不同（一个是 \texttt{wage}，一个是 $\log(\texttt{wage})$）。
+
+  \item \textbf{\texttt{MEAP93} 思考题满分回答模板}：
+  \begin{itemize}
+    \item \emph{问题}：用 \texttt{MEAP93} 数据把 \texttt{math10} 对 \texttt{lnchprg} 回归得到负斜率 $-0.319$，请写出 $u$ 里最重要的一个因素并说明它如何违反 SLR.4。
+    \item \emph{答题结构}：
+    \begin{enumerate}
+      \item \textbf{点名遗漏因素}：学校生源的\textbf{家庭平均贫困程度（或低收入家庭比例）}装在 $u$ 里。
+      \item \textbf{分析方向一（对 $y$ 的影响）}：贫困家庭往往缺乏课外辅导资源、稳定学习环境和营养/教育投入，因此“贫困程度”对数学通过率 \texttt{math10} 有明显的\textbf{负向影响}（推低 $u$）。
+      \item \textbf{分析方向二（与 $x$ 的关系）}：正因为免费午餐补贴项目是瞄准低收入学生发放的，越贫困的学校享受午餐补贴的学生比例 \texttt{lnchprg} 就越高，即“贫困程度”与 \texttt{lnchprg} 呈\textbf{强正相关}。
+      \item \textbf{给出结论}：高 \texttt{lnchprg} 的学校平均而言更贫困（$u$ 更负），而低 \texttt{lnchprg} 的学校平均而言更富裕（$u$ 更正），因此 $\E(u \mid \text{lnchprg}) \neq 0$，违反 \textbf{SLR.4}，导致负斜率混杂了贫困的负面效应（向负方向偏误）。
+    \end{enumerate}
+  \end{itemize}
+
+  \item \textbf{教材习题 2.2、2.4 检索提示}：
+  \begin{itemize}
+    \item 原课件最后列出了教材（Wooldridge 第七版第 2 章）习题 2.2 和 2.4。由于这两道题的完整题面并未收录在本工作区的文本文件内，做题时请对照教材原题：
+    \begin{itemize}
+      \item 凡是问及\textbf{回归方程解释、截距正负合理性与预测}的，套用本讲 \textbf{3.3 节与 4.3 节}；
+      \item 凡是问及\textbf{线性与对数单位换算、残差性质或假设 SLR.4 判断}的，套用本讲 \textbf{4.1--4.3 节与 5.1 节}。
+    \end{itemize}
+  \end{itemize}
+\end{enumerate}
+
+\clearpage

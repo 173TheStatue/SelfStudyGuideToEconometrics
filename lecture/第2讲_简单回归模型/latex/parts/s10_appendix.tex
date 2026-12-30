@@ -1,0 +1,49 @@
+% ==============================================================================
+% 附录｜视觉资产总清单
+% ==============================================================================
+\section*{附录｜给后续图形与动画制作 Agent 的视觉资产总清单}
+\addcontentsline{toc}{section}{附录｜视觉资产总清单}
+
+本讲义正文中保留了工作区 \texttt{pics/} 目录下已有的高质量图片，并对 3 张有瑕疵的原图提出了重绘要求，同时新增了 \textbf{8 张静态图需求（FIG-01--FIG-08）} 与 \textbf{4 个动画/交互微应用需求（ANIM-01--ANIM-04）}，总清单如下方便下游工程按序制作：
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{讲义视觉资产总清单。}
+\label{tab:assets}
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\footnotesize}l c c L@{}}
+\toprule
+\normalfont\textbf{\color{AcadBlue}资产编号} & \textbf{\color{AcadBlue}章节} & \textbf{\color{AcadBlue}类型} & \textbf{\color{AcadBlue}状态 / 处理方式与核心视觉主题} \\
+\midrule
+fig\_conditional\_expectation.png & 1.5 & 静态图 & 已有复用：条件分布与 PRF $\E(y\mid x)=\beta_0+\beta_1 x$ \\
+ANIM-01 & 1.5 & 交互动画 & \textbf{新增}：条件分布“垂直切片”滑动与 $\E(u\mid x)=0$ 成立/失效对比 \\
+FIG-01 & 1.5 & 静态矢量图 & \textbf{新增}：U 型抛物线反例，$\Cov(x,u)=0$ 但 $\E(u\mid x) \neq 0$ \\
+galton\_height\_regression.png & 1.6 & 静态图 & 已有复用：高尔顿父母—子女身高均值回归（斜率 $0.79 < 1$ 与 $45^\circ$ 线交叉） \\
+FIG-02 & 2 & 静态矢量图 & \textbf{替换重绘}：替换有裁剪残影的 \texttt{fig\_prf.png} 与 \texttt{fig\_srf.png}，同点双视角对照 \\
+ANIM-02 & 2.2 & 交互动画 & \textbf{新增}：双空间对偶——数据空间竖直正方形弹簧/力矩指针 $\leftrightarrow$ 参数空间 $\SSR$ 椭圆碗 \\
+ceosal1\_scatter.png & 3.3 & 静态图 & 已有复用：\texttt{CEOSAL1} 散点图与回归线 \\
+wage1\_scatter.png & 3.3 & 静态图 & 已有复用：\texttt{WAGE1} 散点图与回归线（负截距外推警示） \\
+vote1\_scatter.png & 3.3 & 静态图 & 已有复用：\texttt{VOTE1} 散点图与回归线（高 $R^2 \neq$ 因果） \\
+FIG-03 & 3.4 & 静态矢量图 & \textbf{替换重绘}：修复 \texttt{fig\_goodness\_of\_fit.png} 下线误标，并补充垂直勾股三角形图 \\
+wage\_educ\_lin\_vs\_log.png & 4.2 & 静态图 & 已有复用：\texttt{WAGE1} 线性拟合 vs 对数拟合曲线对比 \\
+ANIM-03 & 4.2 & 两幕动画 & \textbf{新增}：坐标尺拉伸（斜率变 / $R^2$ 锁死）与纵轴取 $\log$ 拉直指数点云 \\
+FIG-04 & 5.2 & 静态矢量图 & \textbf{新增}：五人实验班并排对比 $u_i$ vs $\hat u_i$ 及五点斜率杠杆权重 $d_i/\sstx$ \\
+ols\_sampling\_histogram.png & 5.3 & 静态图 & 已有复用：2000 次重复抽样直方图（围绕真值 $0.5$） \\
+meap93\_scatter.png & 5.3 & 静态图 & 已有复用：\texttt{MEAP93} 免费午餐比例与数学通过率（SLR.4 翻车案例） \\
+ols\_var\_x\_variation.png & 5.4 & 静态图 & 已有复用：$\sstx$ 小 vs $\sstx$ 大下的 12 次抽样斜率摆动对比 \\
+ANIM-04 & 5.4 & 交互动画 & \textbf{新增}：实时抽样积木直方图 + 拉宽 $x$ 分布观察斜率方差迅速收敛 \\
+wage1\_heteroskedasticity.png & 5.5 & 静态图 & 已有复用：\texttt{WAGE1} 按教育年数分组均值 $\pm 1$ 标准差（异方差） \\
+FIG-05 & 5.5 & 静态矢量图 & \textbf{新增}：基准 vs SLR.4 失效（中心移至 0.8 脱靶）vs SLR.5 失效（中心 0.5 变胖） \\
+FIG-06 & 5.6 & 静态矢量图 & \textbf{新增}：误差平方和三向分流条形图（$11 = 8.8 + 1.8 + 0.4$ 对应 $n-2, 1, 1$ 维） \\
+FIG-07 & 6.3 & 静态矢量图 & \textbf{新增}：三联图对比——自由含截距回归 vs 过原点回归（图钉）vs 只含常数（水平锁） \\
+FIG-08 & 7.1 & 静态矢量图 & \textbf{新增}：二值解释变量的两根散点竖柱与均值中心连线图 \\
+jtrain\_bar\_compare.png & 7.3 & 静态图 & 已有复用：\texttt{JTRAIN98}（自愿选择偏误）vs \texttt{JTRAIN2}（随机实验因果效应） \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{academicNote}[资产制作优先级建议]
+\textbf{先做静态图（FIG 系列）}：它们是正文推导的几何骨架，缺一张就会让对应小节“只有公式没有画面”。\textbf{再做动画（ANIM 系列）}：交互与动效负责把“抽样波动”“参数空间搜索”这类随时间演化的直觉讲透，但依赖静态图已定稿的视觉语言与配色。
+\end{academicNote}
+
+\clearpage

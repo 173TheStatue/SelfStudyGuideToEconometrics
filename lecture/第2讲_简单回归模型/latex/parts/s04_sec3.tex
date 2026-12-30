@@ -1,0 +1,266 @@
+% ==============================================================================
+% 第 3 节｜OLS 的脾气与体检指标
+% ==============================================================================
+\section{OLS 的脾气与体检指标：算完这条线之后，它有哪些天生特性？}
+
+\subsection{拟合值 $\hat y_i$ 与残差 $\hat u_i$}
+
+有了样本回归线 $\hat y = \hat\beta_0 + \hat\beta_1 x$，我们就可以把每个人的 $x_i$ 代进去，算出“回归线预测他应该挣多少”，然后和“他实际挣了多少”作对比：
+
+\begin{itemize}
+  \item \textbf{拟合值（Fitted value）}：$\hat y_i = \hat\beta_0 + \hat\beta_1 x_i$
+  \item \textbf{残差（Residual）}：$\hat u_i = y_i - \hat y_i = y_i - \hat\beta_0 - \hat\beta_1 x_i$
+\end{itemize}
+
+怎么看残差的正负号？
+
+\begin{itemize}
+  \item 若 $\hat u_i > 0$（点在线上方）：实际值比预测高，说明回归线\textbf{低估}了这个点；
+  \item 若 $\hat u_i < 0$（点在线下方）：实际值比预测低，说明回归线\textbf{高估}了这个点；
+  \item 实际上，没有任何一个数据点必须刚好落在这条 OLS 线上。
+\end{itemize}
+
+用五人迷你实验班接着往下算：
+
+\begin{table}[htbp]
+\centering
+\caption{五人迷你实验班的拟合值与残差}
+\label{tab:fitted}
+\small
+\begin{tabular}{rrrrr}
+\toprule[1.2pt]
+\textbf{$i$} & \textbf{$x_i$} & \textbf{实际工资 $y_i$} & \textbf{拟合工资 $\hat y_i = 10.2 + 0.7x_i$} & \textbf{残差 $\hat u_i = y_i - \hat y_i$} \\
+\midrule[0.6pt]
+1 & 0 & 11.0 & 10.2 & $+0.8$ \\
+2 & 1 & 9.5 & 10.9 & $-1.4$ \\
+3 & 2 & 13.0 & 11.6 & $+1.4$ \\
+4 & 3 & 10.5 & 12.3 & $-1.8$ \\
+5 & 4 & 14.0 & 13.0 & $+1.0$ \\
+\bottomrule[1.2pt]
+\end{tabular}
+\end{table}
+
+\begin{academicWarn}[核心概念必分清]
+\textbf{残差 $\hat u_i$ $\neq$ 误差 $u_i$！}\\
+看看第 1 个人：真实误差 $u_1 = +1.0$（永远观测不到），算出来的残差 $\hat u_1 = +0.8$（能精确算出来）。残差只是误差在样本里的“替身”。
+\end{academicWarn}
+
+\subsection{含截距 OLS 的三条代数铁律}
+
+只要你在回归里\textbf{包含了截距项 $\beta_0$} 且 $\sstx > 0$，由最小二乘的一阶条件就会\textbf{自动、无条件地}锁定三条性质：
+
+\begin{enumerate}
+  \item \textbf{铁律一：OLS 残差之和与残差均值必为零}
+  \[
+    \sum_{i=1}^{n} \hat u_i = 0 \quad \Longleftrightarrow \quad \bar{\hat u} = 0
+  \]
+  \emph{物理直觉}：把残差想成竖直拉力，向上的总拉力和向下的总拉力必须抵消，木棍才不会整体往上飘或往下掉。
+
+  \item \textbf{铁律二：自变量 $x$ 与残差 $\hat u$ 的样本协方差必为零}
+  \[
+    \sum_{i=1}^{n} x_i \hat u_i = 0 \quad \Longleftrightarrow \quad \sum_{i=1}^{n}(x_i - \bar x)\hat u_i = 0
+  \]
+  \emph{物理直觉}：以 $\bar x$ 为支点，$d_i = x_i - \bar x$ 是力臂，$\hat u_i$ 是力，左右两边的顺时针和逆时针力矩必须抵消，木棍才不会打转。
+
+  \item \textbf{铁律三：重心点 $(\bar x, \bar y)$ 必在回归线上，且拟合值的均值等于真实 $y$ 的均值}
+  \[
+    \bar y = \hat\beta_0 + \hat\beta_1 \bar x, \qquad \overline{\hat y} = \bar y
+  \]
+  （由 $y_i = \hat y_i + \hat u_i$ 两边求平均，再用 $\bar{\hat u} = 0$ 立刻得出 $\bar y = \overline{\hat y}$。）
+\end{enumerate}
+
+\begin{academicWarn}[考场超级警报]
+这三条铁律\textbf{不需要任何统计假设}（既不需要 $\E(u \mid x)=0$，也不需要同方差）！它们纯粹是最小二乘“算术构造”出来的。
+
+因此，\textbf{绝对不能}因为你算出“样本里 $x$ 和残差 $\hat u$ 的相关系数为 0”，就得意地宣称“证明了我的模型满足外生性 $\E(u \mid x)=0$”！只要你跑的是含截距 OLS，哪怕模型错得离谱，算法也会强行把 $\sum x_i \hat u_i$ 掰成 0！
+\end{academicWarn}
+
+\subsection{三个真实案例精读：从算式到现实解读}
+
+把上面这套工具搬到真实世界的数据里，顺便练一练做题时怎么“说人话”解读回归结果。
+
+\subsubsection{案例一：CEO 薪水与净资产收益率（例 2.3，\texttt{CEOSAL1}）}
+
+1990 年美国 209 位 CEO 的年薪 \texttt{salary}（单位：\textbf{千美元}）对公司净资产收益率 \texttt{roe}（单位：\textbf{百分点 \%}）回归：
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.60\linewidth]{ceosal1_scatter.png}
+\caption{\texttt{CEOSAL1} 散点图与回归线。}
+\label{fig:ceosal1}
+\end{figure}
+
+\[
+  \widehat{\text{salary}} = 963.191 + 18.501\,\text{roe},
+  \qquad n = 209,\; R^2 = 0.013
+\]
+
+\begin{itemize}
+  \item \textbf{斜率怎么读？} \texttt{roe} 每提高 1 个百分点（例如从 10\% 变成 11\%），CEO 的预计年薪增加 $18.501$ 千美元，也就是大约 $1.85$ 万美元。
+  \item \textbf{预测怎么做？} 如果一家公司的净资产收益率是 \texttt{roe = 30}（即 30\%），把 30 代进去：
+  \[
+    \widehat{\text{salary}} = 963.191 + 18.501 \times 30 = 1518.221 \text{ 千美元}
+  \]
+  \item \textbf{截距怎么读？} \texttt{roe = 0} 时，预计年薪为 $963.191$ 千美元。
+\end{itemize}
+
+\subsubsection{案例二：小时工资与受教育年数（例 2.4，\texttt{WAGE1}）}
+
+1976 年 526 名美国工人的小时工资 \texttt{wage}（美元）对受教育年数 \texttt{educ}（年）回归：
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.60\linewidth]{wage1_scatter.png}
+\caption{\texttt{WAGE1} 散点图与回归线。}
+\label{fig:wage1}
+\end{figure}
+
+\[
+  \widehat{\text{wage}} = -0.90 + 0.54\,\text{educ},
+  \qquad n = 526,\; R^2 = 0.165
+\]
+
+\begin{itemize}
+  \item \textbf{斜率怎么读？} 每多受 1 年教育，小时工资平均预计增加 $0.54$ 美元。
+  \item \textbf{截距为负数是怎么回事？} 按公式，\texttt{educ = 0} 时预测小时工资为 $-0.90$ 美元——难道没上过学去上班还要倒贴老板钱吗？当然荒谬！看图就知道，样本里几乎没有 \texttt{educ = 0} 的人，直线向左延伸到无人区，这种超出数据覆盖范围的预测叫\textbf{样本外推（extrapolation）不可靠}。在大量经济学回归里，截距本身并没有实际意义，它只是为了把直线垫到正确的高度，好让数据集中区域的斜率算准。
+  \item \textbf{线性模型的老疑问}：第 9 年多读 1 年书涨 $0.54$ 美元，第 17 年（读研）也只多涨 $0.54$ 美元，合理吗？（留到第 4 节改造！）
+\end{itemize}
+
+\subsubsection{案例三：选票得票率与竞选支出占比（例 2.5，\texttt{VOTE1}）}
+
+1988 年美国众议院 173 个选区，候选人 A 的得票率 \texttt{voteA}（\%）对其竞选支出占两位候选人总支出的比例 \texttt{shareA}（\%）回归：
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.60\linewidth]{vote1_scatter.png}
+\caption{\texttt{VOTE1} 散点图与回归线。}
+\label{fig:vote1}
+\end{figure}
+
+\[
+  \widehat{\text{voteA}} = 26.81 + 0.464\,\text{shareA},
+  \qquad n = 173,\; R^2 = 0.856
+\]
+
+\begin{itemize}
+  \item \textbf{斜率怎么读？} 竞选支出占比 \texttt{shareA} 每提高 1 个百分点，得票率预计提高约 $0.464$ 个百分点。如果两位候选人各花一半钱（\texttt{shareA = 50}），预测得票率为 $26.81 + 0.464 \times 50 = 50.01\%$，刚好五五开！
+  \item \textbf{致命思考}：这个 $R^2 = 0.856$ 高得惊人，能说明“只要砸钱就一定能多拿选票”吗？不一定！想一想黑箱 $u$ 里有什么——如果候选人 A 本来就名望高、政绩好，选民自然愿意投他，同时金主们也才更愿意把钱捐给他！到底是“钱多所以票多”，还是“本来人气高所以既拿钱又拿票”？这就把我们拉回到“高拟合度 $\neq$ 因果关系”的警醒里。
+\end{itemize}
+
+\subsection{拟合优度：$SST = SSE + SSR$ 与判定系数 $R^2$}
+
+画好一条样本回归线后，我们常常想知道：\textbf{这条线对样本数据到底“合不合身”？$x$ 到底解释了 $y$ 波动的几成？}
+
+来看每个数据点 $y_i$ 离开总平均值 $\bar y$ 的总偏离 $(y_i - \bar y)$。我们在中间插进一个拟合值 $\hat y_i$，把它硬生生拆成两段：
+
+\[
+  y_i - \bar y
+    = \underbrace{(\hat y_i - \bar y)}_{\text{回归线顺着 }x\text{ 解释出来的部分}}
+    + \underbrace{(y_i - \hat y_i)}_{\text{回归线没解释到的残差 }\hat u_i}
+\]
+
+把这三段各自的平方加遍所有样本，就得到统计学里最出名的三个平方和：
+
+\begin{itemize}
+  \item \textbf{总平方和（Total Sum of Squares, $\SST$）}：衡量 $y$ 原本的总波动大小
+  \[ \SST \equiv \sum_{i=1}^{n}(y_i - \bar y)^2 \]
+  \item \textbf{解释平方和（Explained Sum of Squares, $\SSE$）}：衡量回归线拟合值 $\hat y_i$ 的波动大小
+  \[ \SSE \equiv \sum_{i=1}^{n}(\hat y_i - \bar y)^2 \]
+  \item \textbf{残差平方和（Residual Sum of Squares, $\SSR$）}：衡量残差 $\hat u_i$ 的波动大小（也就是没能解释的那部分）
+  \[ \SSR \equiv \sum_{i=1}^{n}\hat u_i^2 \]
+\end{itemize}
+
+\begin{academicWarn}[跨教材字母防混提示]
+不同教材和软件对字母的定义会打架！Wooldridge 和本讲规定 \textbf{$\SSE$ 是“解释平方和（Explained）”}、\textbf{$\SSR$ 是“残差平方和（Residual）”}；而有些教材把 $\SSR$ 叫 Regression（解释），把 $\SSE$ 叫 Error（残差），字母正好反过来！做题读文献时，先看清题目写的是哪一个。
+\end{academicWarn}
+
+\subsubsection{为什么总变异恰好等于两部分之和：$SST = SSE + SSR$？}
+
+我们来严谨推两行，顺便看懂背后的几何美感：
+
+\begin{academicDeriv}[平方和恒等式的两行证明]
+\[
+\begin{aligned}
+\SST &= \sum_{i=1}^{n}(y_i - \bar y)^2
+      = \sum_{i=1}^{n}\bigl[(\hat y_i - \bar y) + \hat u_i\bigr]^2 \\
+     &= \sum_{i=1}^{n}(\hat y_i - \bar y)^2 + \sum_{i=1}^{n}\hat u_i^2
+        + 2\sum_{i=1}^{n}(\hat y_i - \bar y)\hat u_i \\
+     &= \SSE + \SSR + 2\sum_{i=1}^{n}(\hat y_i - \bar y)\hat u_i
+\end{aligned}
+\]
+\end{academicDeriv}
+
+现在盯住最后那个交叉项 $\sum (\hat y_i - \bar y)\hat u_i$。把 $\hat y_i = \hat\beta_0 + \hat\beta_1 x_i$ 代进去，再用前面 3.2 节的铁律一和铁律二：
+
+\[
+  \sum_{i=1}^{n}(\hat y_i - \bar y)\hat u_i
+    = (\hat\beta_0 - \bar y)\underbrace{\sum_{i=1}^{n}\hat u_i}_{=0}
+    + \hat\beta_1\underbrace{\sum_{i=1}^{n} x_i \hat u_i}_{=0} = 0
+\]
+
+交叉项彻底蒸发！于是得到平方和恒等式：
+
+\begin{academicThm}[平方和恒等式 // PARTITION OF VARIANCE]
+\[
+  \SST = \SSE + \SSR
+\]
+\end{academicThm}
+
+\begin{academicNote}[几何直觉（高维空间的勾股定理）]
+交叉项等于 $0$，在几何里就是\textbf{垂直（正交）}的意思！你可以把总偏差向量想成直角三角形的斜边（长度 $\sqrt{\SST}$），把回归线解释部分（长度 $\sqrt{\SSE}$）和残差（长度 $\sqrt{\SSR}$）想成两条互相垂直的直角边。两条直角边垂直了，斜边的平方当然等于两条直角边的平方和！
+\end{academicNote}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{FIG-03.pdf}
+\caption{FIG-03\ \ 修复版 $SST = SSE + SSR$ 分解图与直角三角形直觉。}
+\label{fig:fig03}
+\end{figure}
+
+\begin{academicNote}[读图要点 // FIG-03]
+\textbf{核心目的}：修正原图标注错误并补上正交几何直觉。\textbf{左半图（标准拆解）}画一条水平虚线正确标注为 $y = \bar y$，一条斜向上的实线标注为 $\hat y = \hat\beta_0 + \hat\beta_1 x$；取同一个 $x_i$ 垂直对齐的三个点：$\bar y$（灰点）、$\hat y_i$（蓝点）、$y_i$（红点），用三色括号清晰标出 $y_i - \bar y$（总偏差）、$\hat y_i - \bar y$（已解释部分）、$\hat u_i = y_i - \hat y_i$（残差）。\textbf{右半图（几何正交）}画一个平面直角三角形，直角符号明确标在 $\hat{\mathbf{y}} - \bar y\mathbf{1}$ 与 $\hat{\mathbf{u}}$ 夹角处，三条边分别标注长度 $\sqrt{\SSE}$、$\sqrt{\SSR}$ 和斜边 $\sqrt{\SST}$，旁注“因为交叉项为 0（垂直），所以勾股定理成立：$\SST = \SSE + \SSR$”。
+\end{academicNote}
+
+用“五人迷你实验班”手算验算一遍（$\bar y = 11.6$）：
+
+\begin{itemize}
+  \item $y_i - \bar y = (-0.6, -2.1, 1.4, -1.1, 2.4) \implies \SST = 0.36 + 4.41 + 1.96 + 1.21 + 5.76 = 13.70$
+  \item $\hat y_i - \bar y = (-1.4, -0.7, 0, 0.7, 1.4) \implies \SSE = 1.96 + 0.49 + 0 + 0.49 + 1.96 = 4.90$
+  \item $\hat u_i = (0.8, -1.4, 1.4, -1.8, 1.0) \implies \SSR = 0.64 + 1.96 + 1.96 + 3.24 + 1.00 = 8.80$
+  \item 验算：$4.90 + 8.80 = 13.70 = \SST$，丝毫不差！
+\end{itemize}
+
+\begin{academicNote}[做题提速小公式]
+在考试计算题里，往往只告诉你 $\hat\beta_1$ 和 $\sstx$，没把每个 $\hat y_i$ 给你。记住这个秒算公式：因为 $\hat y_i - \bar y = (\hat\beta_0 + \hat\beta_1 x_i) - (\hat\beta_0 + \hat\beta_1 \bar x) = \hat\beta_1(x_i - \bar x)$，所以平方求和立刻得到
+\[
+  \SSE = \hat\beta_1^2 \, \sstx
+       = \frac{\bigl[\sum_{i=1}^{n}(x_i - \bar x)(y_i - \bar y)\bigr]^2}{\sstx}
+\]
+拿五人实验班验算：$\SSE = 0.7^2 \times 10 = 4.90$，一秒出答案！
+\end{academicNote}
+
+\subsubsection{判定系数 $R^2$}
+
+把 $\SST = \SSE + \SSR$ 两边同时除以 $\SST$（假设 $\SST > 0$，即 $y$ 本身不是全部相等的常数），就得到了\textbf{判定系数（Coefficient of Determination）} $R^2$：
+
+\begin{academicDef}[判定系数 // COEFFICIENT OF DETERMINATION]
+\[
+  R^2 \equiv \frac{\SSE}{\SST} = 1 - \frac{\SSR}{\SST}
+\]
+\end{academicDef}
+
+在含截距模型下，$0 \le R^2 \le 1$。它还可以等价地写成真实值 $y_i$ 与拟合值 $\hat y_i$ 之间样本相关系数的平方（当 $\hat y_i$ 有变异、即 $\SSE > 0$ 时）。
+
+\begin{itemize}
+  \item \textbf{怎么解读 $R^2$？} 把它读成百分比：“在样本里，$y$ 的总变异中有 $100 \cdot R^2\%$ 可以由 $x$ 来解释。”比如五人实验班里，$R^2 = 4.90 / 13.70 \approx 0.358$，说明受教育年数解释了工资波动的 35.8\%。
+\end{itemize}
+
+\begin{academicWarn}[关于 $R^2$ 的三个做题必防误区]
+\begin{enumerate}
+  \item \textbf{$R^2$ 很低 $\neq$ 研究没意义}：看例 2.3，CEO 薪水的 $R^2 = 0.013$（1.3\%）；看例 2.4，工资方程的 $R^2 = 0.165$（16.5\%）。社会科学里影响人的因素成百上千，只用一个 $x$ 能解释一成多已经很常见，只要假定满足，我们依然能把 $\beta_1$ 估得很准！
+  \item \textbf{$R^2$ 很高 $\neq$ 找到了因果}：看例 2.5，投票的 $R^2 = 0.856$，但它照样可能混杂了候选人本来的人气。
+  \item \textbf{因变量变了，$R^2$ 不能直接比大小}：下一节用 \texttt{log(wage)} 做因变量算出 $R^2 = 0.186$，不能因为它大于 \texttt{wage} 的 $0.165$ 就说对数模型“拟合更好”，因为两个模型的总平方和 $\SST$ 根本不是同一个东西！
+\end{enumerate}
+\end{academicWarn}
+
+\clearpage

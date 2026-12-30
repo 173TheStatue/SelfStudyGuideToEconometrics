@@ -1,0 +1,188 @@
+% ==============================================================================
+% 第 4 节｜度量单位和函数形式
+% ==============================================================================
+\section{度量单位和函数形式：换尺子量数据，以及把曲线拉直}
+
+\subsection{换个单位计量，$y$ 和 $x$ 的回归系数怎么变？}
+
+做题经常遇到单位换算：本来年薪是用“千美元”算的，现在改成“美元”；本来净资产收益率 \texttt{roe} 是 \texttt{15}（代表 15\%），现在改成小数 \texttt{0.15}。\textbf{需要重新跑一遍电脑软件吗？不需要！用眼睛就能改写结果。}
+
+先建立几何画面：
+
+\begin{itemize}
+  \item \textbf{规则一：只把因变量 $y$ 乘以非零常数 $c$（$x$ 不变）} \\
+  \emph{几何想象}：相当于把纵轴的尺子从“米”换成“厘米”（$c = 100$），所有点的高度和整条回归线被竖直拉长了 100 倍。\\
+  \emph{结果}：\textbf{截距 $\hat\beta_0$ 和斜率 $\hat\beta_1$ 都要乘以 $c$！}（残差和拟合值也乘以 $c$。）\\
+  \emph{例子}：$\widehat{\text{salary}} = 963.191 + 18.501\,\text{roe}$（单位千美元），换成“美元”就是 $c = 1000$：
+  \[
+    \widehat{\text{salarydol}} = 963191 + 18501\,\text{roe}
+  \]
+
+  \item \textbf{规则二：只把自变量 $x$ 除以非零常数 $c$（$y$ 不变）} \\
+  \emph{几何想象}：把横轴上的刻度数字全体缩小成原来的 $1/c$（比如把 $100$ 变成 $1$）。原本横轴迈出 100 步才走到的位置，现在叫作“迈出 1 步”！因为纵轴高度没变，现在新坐标每多走 1 步，高度就要一口气爬升原来的 $c$ 倍；而横轴的 \texttt{0} 除以任何数都还是 \texttt{0}，所以 $y$ 轴截距原地不动。\\
+  \emph{结果}：\textbf{斜率 $\hat\beta_1$ 乘以 $c$，截距 $\hat\beta_0$ 完全不变！}\\
+  \emph{例子}：定义小数形式的收益率 $\text{roedec} = \text{roe}/100$（即 $c = 100$）：
+  \[
+    \widehat{\text{salary}} = 963.191 + 1850.1\,\text{roedec}
+  \]
+  （验证一下：$\text{roedec} = 0.30$ 时，$963.191 + 1850.1 \times 0.30 = 963.191 + 555.03$，和原来的 $18.501 \times 30$ 一模一样！）
+
+  \item \textbf{规则三：$R^2$ 与标准误（SER / SE）呢？}
+  \begin{itemize}
+    \item \textbf{$R^2$ 对任何非零线性单位换算完全免疫，纹丝不动！} 因为分子 $\SSE$ 和分母 $\SST$ 如果被 $c^2$ 放大，上下约分直接抵消。
+    \item \textbf{标准误跟着对应系数的尺度一起变}（假设乘数 $c > 0$）：
+    \begin{itemize}
+      \item 当 $y$ 乘以 $c$ 时，残差全乘以 $c$，所以回归标准误 $\hat\sigma$ 乘以 $c$，进而\textbf{$\SE(\hat\beta_0)$ 和 $\SE(\hat\beta_1)$ 也都乘以 $c$}；
+      \item 当 $x$ 除以 $c$ 时，拟合残差不变（$\hat\sigma$ 不变），但 $\sstx$ 缩小为 $1/c^2$，所以\textbf{$\SE(\hat\beta_1)$ 乘以 $c$，而 $\SE(\hat\beta_0)$ 不变}（刚好和 $\hat\beta_1$、$\hat\beta_0$ 的变化倍率一模一样，所以第 4 讲要学的 $t$ 统计量 $\hat\beta_1/\SE(\hat\beta_1)$ 也完全不受单位影响！）。
+    \end{itemize}
+  \end{itemize}
+\end{itemize}
+
+\subsection{直线不够用怎么办？引入自然对数 $\log$}
+
+还记得前面留下的痛点吗？线性工资模型说“每多读一年书，小时工资都涨 $0.54$ 美元”。可现实中大家更相信：\textbf{每多读一年书，工资按一个固定百分比增长（比如每年涨 8\%）}——原本挣 10 美元的人涨 0.8 美元，原本挣 30 美元的人涨 2.4 美元！
+
+怎样让回归这件只会画“直线”的工具，学会描述“按百分比增速”的弯曲世界？答案就是对变量取\textbf{自然对数 $\log(\cdot)$}（注：经济学里习惯把自然对数 $\ln$ 直接写作 $\log$，要求被取对数的变量严格大于 0）。
+
+它的数学桥梁只有一句黄金近似：当变化不太大时，\textbf{对数的改变量 $\approx$ 百分比变化的小数形式}。
+
+\[
+  \Delta \log(z) \approx \frac{\Delta z}{z}
+  \quad \Longrightarrow \quad
+  100 \cdot \Delta \log(z) \approx \%\Delta z
+\]
+
+\begin{academicNote}[10 秒心算验真]
+假设工资从 $10$ 涨到 $10.5$（涨了 $+5\%$）。用计算器按一下 $\ln(10.5) - \ln(10) = \ln(1.05) \approx 0.04879$，乘以 $100$ 等于 $4.88\%$，非常接近 $5\%$！
+\end{academicNote}
+
+\subsubsection{案例四：对数工资方程（例 2.10，对数—水平模型）}
+
+把 \texttt{WAGE1} 数据的因变量换成 $\log(\text{wage})$，自变量仍然是原来的 \texttt{educ}：
+
+\[
+  \log(\text{wage}) = \beta_0 + \beta_1\,\text{educ} + u
+\]
+
+如果 $\Delta u = 0$，那么 $\Delta \log(\text{wage}) = \beta_1\,\Delta\text{educ}$。乘以 $100$，就得到百分比近似：
+
+\[
+  \%\Delta \text{wage} \approx (100 \beta_1)\,\Delta \text{educ}
+\]
+
+跑出来的拟合结果是：
+
+\[
+  \widehat{\log(\text{wage})} = 0.584 + 0.083\,\text{educ},
+  \qquad n = 526,\; R^2 = 0.186
+\]
+
+\begin{itemize}
+  \item \textbf{怎么读斜率 \texttt{0.083}？} 先乘以 $100$ 变成 $8.3$：每多受一年教育，小时工资预计提高约 \textbf{$8.3\%$}！这在经济学里就叫“教育的回报率”（半弹性）。
+  \item \textbf{几何长什么样？} 在 $(\text{educ}, \log(\text{wage}))$ 坐标系里它是一条直线；但如果还原回到原始的 $(\text{educ}, \text{wage})$ 坐标系里（见下图），因为取了指数 $\widehat{\text{wage}} = e^{0.584} e^{0.083\,\text{educ}}$，它变成了一条\textbf{向上弯的指数曲线}：起薪越高的人，多读一年书多赚的美元数越多，而且永远不会跌出负数工资！
+  \item \textbf{冷静提醒}：这种对数形式虽然让“美元增量”随基数变大，但依然隐含假设“小学多读一年和博士多读一年带来的\textbf{百分比涨幅}（都是约 8.3\%）相同”；而且如前所述，不能比较这里的 $R^2 = 0.186$ 和线性模型的 $0.165$。
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.60\linewidth]{wage_educ_lin_vs_log.png}
+\caption{\texttt{wage} 对 \texttt{educ}：线性与对数拟合对比。}
+\label{fig:wage-log}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\animategraphics[autoplay,loop,controls,width=0.94\linewidth]{8}{figs/anim/anim03}{1}{20}
+\caption{ANIM-03\ \ 刻度尺拉伸与对数“拉直”魔法（PDF 内嵌逐帧动画：需 Adobe Acrobat / PDF-XChange 播放，点击控制条播放或单步；其他阅读器只显示静态帧。交互版见离线 HTML 图册）。}
+\label{fig:anim03}
+\end{figure}
+
+\begin{academicNote}[动画脚本 // ANIM-03（交互版见 HTML 图册）]
+\textbf{核心目的}：几何上直观展示“单位变换如何改斜率不变 $R^2$”，以及“取对数如何把弯曲的指数点云压平拉直”。
+
+\textbf{第一幕（单位拉伸）}：左图展示 \texttt{CEOSAL1} 散点，上方切换按钮 \texttt{千美元 -> 美元}（纵轴数字放大 1000 倍，坐标高度不变但数值和斜率同乘 1000）、\texttt{roe(\%) -> roedec(小数)}（横轴从 $0..50$ 变成 $0..0.50$，直线视觉陡峭程度不变但斜率数值暴涨 100 倍，截距死死钉在 963.191 不动，右上角 $R^2=0.013$ 徽章全程加锁不变）。\textbf{第二幕（对数拉直）}：展示 \texttt{WAGE1} 原始散点与紫红色指数拟合曲线；随着进度条滑动，纵坐标由线性刻度平滑变形为 $\log(\text{wage})$ 对数刻度，原本向右上方呈喇叭状翘起的点云被柔和“压平”成均匀条带，紫红色曲线也同步拉直成斜率为 $0.083$ 的直线！
+\end{academicNote}
+
+\subsubsection{案例五：常弹性模型（例 2.11，对数—对数模型）}
+
+如果我们\textbf{同时}对因变量和自变量取自然对数，比如看公司销售额 \texttt{sales} 怎么影响 CEO 薪水 \texttt{salary}：
+
+\[
+  \log(\text{salary}) = \beta_0 + \beta_1 \log(\text{sales}) + u
+\]
+
+利用 209 家公司的数据拟合结果（例 2.11）：
+
+\[
+  \widehat{\log(\text{salary})} = 4.822 + 0.257\,\log(\text{sales}),
+  \qquad n = 209,\; R^2 = 0.211
+\]
+
+两边同时取增量：$\Delta \log(\text{salary}) = \beta_1\,\Delta \log(\text{sales})$，两边都乘以 $100$，得到百分比对百分比的关系：
+
+\[
+  \%\Delta \text{salary} \approx \beta_1 \cdot \%\Delta \text{sales}
+\]
+
+\begin{itemize}
+  \item \textbf{怎么读斜率 \texttt{0.257}？} 这回\textbf{不需要乘以 100}！销售额每增加 $1\%$，CEO 薪水预计增加 \textbf{$0.257\%$}。这就是微观经济学里鼎鼎大名的\textbf{弹性（Elasticity）}！
+  \item \textbf{弹性的一大好处}：弹性完全没有单位！不管公司销售额用美元、人民币还是日元算，$\beta_1$ 永远是 $0.257$（换算单位的倍数会被对数变成加减常数，全被截距 $\beta_0$ 吸收了）。
+\end{itemize}
+
+\subsection{做题必背：四种对数函数形式速查表（含精确公式！）}
+
+考试和作业里，最常考的就是给你一个估计方程，让你写出一句话解释；或者给定一个较大的百分比变动（比如教育一下子多 4 年，或者销售额翻倍 $+100\%$），让你算\textbf{精确}变动。
+
+注意！“$\approx$”的一阶近似只在变动很小时好用（比如 1 年、1\%～5\%）；如果变动很大（如 $+50\%$ 或 $+4$ 年），做题一定要用右边那一列\textbf{精确公式}（推导方法就是把对数还原成指数，假设 $u$ 固定）：
+
+\begin{table}[htbp]
+\centering
+\caption{四种对数函数形式速查表}
+\label{tab:logforms}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\hsize=0.85\hsize}X
+  >{\raggedright\arraybackslash\hsize=1.05\hsize}X
+  >{\raggedright\arraybackslash\hsize=1.0\hsize}X
+  >{\raggedright\arraybackslash\hsize=1.1\hsize}X@{}}
+\toprule[1.2pt]
+\textbf{模型名称} & \textbf{模型方程} & \textbf{$\beta_1$ 的日常近似解释（变动小时用）} & \textbf{变动较大时的精确变化公式（假设 $\Delta u = 0$）} \\
+\midrule[0.6pt]
+\textbf{水平—水平}\newline（level-level） & $y = \beta_0 + \beta_1 x + u$ & $x$ 每增加 1 单位，$y$ 预计变化 $\beta_1$ 单位 & $\Delta y = \beta_1 \Delta x$（完全精确） \\
+\addlinespace[2pt]
+\textbf{对数—水平}\newline（log-level） & $\log(y) = \beta_0 + \beta_1 x + u$ & $x$ 每增加 1 单位，$y$ 预计变化约 $(100\beta_1)\%$（半弹性） & $x$ 增加 $h$ 单位时，$y$ 的精确百分比变化：\newline $\%\Delta y = 100\bigl(e^{\beta_1 h} - 1\bigr)$ \\
+\addlinespace[2pt]
+\textbf{水平—对数}\newline（level-log） & $y = \beta_0 + \beta_1 \log(x) + u$ & $x$ 每增加 $1\%$，$y$ 预计变化约 $\dfrac{\beta_1}{100}$ 单位 & $x$ 按小数比例 $p$ 增长（如 $+20\%$ 即 $p=0.2$）时：\newline $\Delta y = \beta_1 \log(1 + p)$ \\
+\addlinespace[2pt]
+\textbf{对数—对数}\newline（log-log） & $\log(y) = \beta_0 + \beta_1 \log(x) + u$ & $x$ 每增加 $1\%$，$y$ 预计变化约 $\beta_1\%$（常弹性） & $x$ 按小数比例 $p$ 增长时，$y$ 的精确百分比变化：\newline $\%\Delta y = 100\bigl[(1 + p)^{\beta_1} - 1\bigr]$ \\
+\bottomrule[1.2pt]
+\end{tabularx}
+\end{table}
+
+\begin{academicNote}[小练手（对数—水平精确值 vs 近似值）]
+在例 2.10 中，$\hat\beta_1 = 0.083$。如果问多读 $1$ 年书（$h=1$），近似公式是 $8.3\%$，精确公式是 $100(e^{0.083}-1) \approx 8.65\%$；如果问读完 4 年大学（$h=4$），近似说是 $4 \times 8.3\% = 33.2\%$，但精确值其实是 $100(e^{0.083 \times 4}-1) \approx 39.38\%$，差了 6 个百分点！
+\end{academicNote}
+
+\subsection{别被名字骗了：“线性回归”的“线性”限制的是谁？}
+
+很多同学看到这里会纳闷：“上面又是取 $\log$、又是画指数曲线，怎么还叫‘简单\textbf{线性}回归’呢？”
+
+记住一句话：\textbf{“线性回归”里的“线性”，锁死的是参数 $\beta_0$ 和 $\beta_1$，绝对没有锁死变量 $x$ 和 $y$！}
+
+只要方程里 $\beta_0$ 和 $\beta_1$ 是简简单单的一次方相加（没有 $\beta_1^2$、没有 $\frac{1}{\beta_1}$、没有 $e^{\beta_1}$），哪怕你把 $x$ 平方、开根号、取对数，它依然是堂堂正正的简单线性回归：
+
+\begin{itemize}
+  \item \textbf{能用 OLS 直接估（对参数线性）}：
+  \[
+    \text{cons} = \beta_0 + \beta_1 \sqrt{\text{inc}} + u
+    \qquad \bigl(\text{把 }\tilde x = \sqrt{\text{inc}}\text{ 看成一个新自变量即可！}\bigr)
+  \]
+  \item \textbf{不能用线性回归估（对参数非线性）}：
+  \[
+    \text{cons} = \frac{1}{\beta_0 + \beta_1\,\text{inc}} + u
+    \qquad \bigl(\text{参数被塞进了分母里！}\bigr)
+  \]
+\end{itemize}
+
+\clearpage

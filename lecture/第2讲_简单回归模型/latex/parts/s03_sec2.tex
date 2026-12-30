@@ -1,0 +1,226 @@
+% ==============================================================================
+% 第 2 节｜普通最小二乘法（OLS）
+% ==============================================================================
+\section{普通最小二乘法（OLS）：怎么在一堆散点里挑出“最好”的那条线？}
+
+知道了总体里藏着一条直线 $\E(y \mid x) = \beta_0 + \beta_1 x$，现在的问题变成：\textbf{上帝不肯把 $\beta_0$ 和 $\beta_1$ 告诉我们，我们手里只有从总体里随机抽出来的 $n$ 个数据点 $\{(x_i, y_i): i = 1, \dots, n\}$，该怎么动手把这条线估出来？}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{FIG-02.pdf}
+\caption{FIG-02\ \ 双视角对照：上帝视角的 PRF（含真误差 $u_i$）与侦探视角的 SRF（含残差 $\hat u_i$），使用同一组观测点。}
+\label{fig:fig02}
+\end{figure}
+
+\begin{academicNote}[读图要点 // FIG-02]
+\textbf{核心目的}：让读者在一张图上同时看懂“为什么 $u_i$ 和 $\hat u_i$ 长在同一个位置，却不相等”。\textbf{左图（上帝视角：PRF 与真误差 $u_i$）}画 4 个观测点与一条固定但标注“未知”的深色总体线 $\E(y \mid x) = \beta_0 + \beta_1 x$，用红色花括号标出点到总体线的纵向距离 $u_1, \dots, u_4$，旁注“永远观测不到”；\textbf{右图（样本视角：SRF 与残差 $\hat u_i$）}使用完全相同的 4 个点，画出样本拟合线 $\hat y = \hat\beta_0 + \hat\beta_1 x$（截距与斜率与左图略有偏差），用蓝色花括号标出残差 $\hat u_1, \dots, \hat u_4$，旁注“可算出来的替身”。
+\end{academicNote}
+
+历史上和教科书里，有两条完全不同的思路来求截距估计值 $\hat\beta_0$ 和斜率估计值 $\hat\beta_1$。最神奇的是，这两条路\textbf{走到终点，算出来的公式一模一样}！
+
+\subsection{路线一：矩方法（Method of Moments）——“总体讲什么规矩，样本就照着办”}
+
+第 1 节我们已经证明，只要总体满足零条件均值，总体误差 $u = y - \beta_0 - \beta_1 x$ 就一定满足两条规矩（学名叫\textbf{总体矩条件}）：
+
+\[
+  1.\quad \E(u) = 0 \;\Longrightarrow\; \E(y - \beta_0 - \beta_1 x) = 0
+  \qquad
+  2.\quad \E(xu) = 0 \;\Longrightarrow\; \E\bigl[x(y - \beta_0 - \beta_1 x)\bigr] = 0
+\]
+
+矩方法的想法朴素极了：\textbf{既然总体期望 $\E(\cdot)$ 算不出来，那我就用手里 $n$ 个样本的平均值 $\frac{1}{n}\sum_{i=1}^n(\cdot)$ 来替代它！}
+
+于是，我们寻找一对数字 $\hat\beta_0$ 和 $\hat\beta_1$，让样本里也刚好满足这两条“样本矩条件”：
+
+\begin{equation}
+  n^{-1}\sum_{i=1}^{n}(y_i - \hat\beta_0 - \hat\beta_1 x_i) = 0
+  \tag{式 1}
+\end{equation}
+\begin{equation}
+  n^{-1}\sum_{i=1}^{n}x_i(y_i - \hat\beta_0 - \hat\beta_1 x_i) = 0
+  \tag{式 2}
+\end{equation}
+
+\subsubsection{第一步：解出截距 $\hat\beta_0$}
+
+把（式 1）拆开，样本均值分别是 $\bar y = n^{-1}\sum y_i$ 和 $\bar x = n^{-1}\sum x_i$：
+
+\[
+  \bar y - \hat\beta_0 - \hat\beta_1 \bar x = 0
+  \quad \Longrightarrow \quad
+  \hat\beta_0 = \bar y - \hat\beta_1 \bar x
+\]
+
+记住这个关系！只要先算出斜率 $\hat\beta_1$，截距 $\hat\beta_0$ 立刻跟着出炉。它的几何意义更是直白：\textbf{回归线一定会稳稳穿过所有散点的“重心” $(\bar x, \bar y)$。}
+
+\subsubsection{第二步：解出斜率 $\hat\beta_1$}
+
+把刚刚得到的 $\hat\beta_0 = \bar y - \hat\beta_1 \bar x$ 塞回（式 2），同时把最前面的 $n^{-1}$ 消掉：
+
+\[
+  \sum_{i=1}^{n} x_i\bigl(y_i - (\bar y - \hat\beta_1 \bar x) - \hat\beta_1 x_i\bigr) = 0
+\]
+
+合并括号里的同类项，把 $\hat\beta_1$ 提出来：
+
+\[
+  \sum_{i=1}^{n} x_i\bigl[(y_i - \bar y) - \hat\beta_1(x_i - \bar x)\bigr] = 0
+\]
+
+拆成两项移到等号两边：
+
+\[
+  \sum_{i=1}^{n} x_i(y_i - \bar y) = \hat\beta_1 \sum_{i=1}^{n} x_i(x_i - \bar x)
+\]
+
+现在请出第 0 节“工具 4”里的恒等式：$\sum x_i(y_i - \bar y) = \sum (x_i - \bar x)(y_i - \bar y)$，并且 $\sum x_i(x_i - \bar x) = \sum (x_i - \bar x)^2$。于是上式立刻变成对称又优美的样子：
+
+\[
+  \sum_{i=1}^{n}(x_i - \bar x)(y_i - \bar y) = \hat\beta_1 \sum_{i=1}^{n}(x_i - \bar x)^2
+\]
+
+只要\textbf{解释变量 $x$ 的取值不是全挤在同一个数上}（即分母 $\sstx = \sum_{i=1}^{n}(x_i - \bar x)^2 > 0$，这就是后面正式编号的假定 \textbf{SLR.3}），我们就能放心地把分母除过去，得到全书最核心的斜率公式：
+
+\begin{academicThm}[OLS 斜率估计量 // SLOPE ESTIMATOR]
+\[
+  \hat\beta_1 = \frac{\sum_{i=1}^{n}(x_i - \bar x)(y_i - \bar y)}{\sum_{i=1}^{n}(x_i - \bar x)^2}
+             = \frac{\widehat{\Cov}(x, y)}{\widehat{\Var}(x)}
+\]
+\end{academicThm}
+
+\begin{academicNote}[公式译成大白话]
+\begin{itemize}
+  \item 分母和分子如果都除以 $(n-1)$ 或都除以 $n$，除数刚好约掉，所以斜率就是 \textbf{$x$ 与 $y$ 的样本协方差 $\div$ $x$ 的样本方差}。
+  \item 当 $x$ 偏高时 $y$ 往往也偏高（同向变动，协方差为正），画出来的线就向右上方仰起（$\hat\beta_1 > 0$）；反之向右下方倾斜（$\hat\beta_1 < 0$）。
+  \item 如果所有 $y_i$ 完全相等（没有变化），分子为 0，斜率 $\hat\beta_1 = 0$ 完全有意义（尽管此时相关系数因为分母也是 0 而无定义）。
+\end{itemize}
+\end{academicNote}
+
+\subsection{路线二：最小化残差平方和（OLS）——物理直觉是“弹簧”和“跷跷板”}
+
+为什么大家更习惯把这个方法叫做\textbf{普通最小二乘法（Ordinary Least Squares, OLS）}，而不是“矩方法”？
+
+因为从几何画图来看，它追求的目标直观到小学生都能听懂。
+
+假设我们随手在散点图上试着画一条候选直线 $y = b_0 + b_1 x$（注意：这里用 $b_0, b_1$ 代表任意乱试的候选斜率和截距，用来区分最终选出来的最优解 $\hat\beta_0, \hat\beta_1$）。
+
+对于第 $i$ 个点，真实高度 $y_i$ 与这条试探线预测的高度 $b_0 + b_1 x_i$ 之间，有一段\textbf{竖直方向上的落差}（称为候选残差）：
+
+\[
+  r_i(b_0, b_1) = y_i - b_0 - b_1 x_i
+\]
+
+为什么不把这些落差直接相加求最小？因为有的点在线上方（正数），有的点在线下方（负数），直接相加会正负抵消——哪怕你把线画偏到天边，正负抵消后和也可能等于 0！
+
+于是我们把每一段竖直落差都\textbf{平方}（变成面积永远为正的小正方形），再全部加起来，希望找到一对 $(b_0, b_1)$，让这些\textbf{残差平方和（Sum of Squared Residuals, $\SSR$）}最小：
+
+\[
+  \min_{b_0, b_1} \; \sum_{i=1}^{n} \bigl[r_i(b_0, b_1)\bigr]^2
+    = \sum_{i=1}^{n}(y_i - b_0 - b_1 x_i)^2
+\]
+
+\begin{academicNote}[几何直觉特别提醒（物理画面）]
+\begin{enumerate}
+  \item \textbf{竖直弹簧，而非垂线}：OLS 量的是散点到直线的\textbf{竖直距离}（平行于 $y$ 轴），而不是点到直线的\textbf{垂直距离}！你可以把每个点想象成钉在墙上的钉子，用一根只能上下伸缩的\textbf{竖直橡皮筋（或弹簧）}拉住这根木棍。
+  \item \textbf{平方惩罚 = 离得越远拉力越狠}：弹簧的弹性能量正好与伸长量的平方成正比！一个点偏离直线 2 倍远，它对总平方和的“惩罚”就是 4 倍。因此，离直线特别远的“极端离群点”，会像大胖子一样把整条回归线拼命往自己那边拽。
+\end{enumerate}
+\end{academicNote}
+
+把上面这个目标函数分别对 $b_0$ 和 $b_1$ 求偏导，并令偏导数等于 $0$（一阶条件，简称 FOC）：
+
+\[
+  \frac{\partial}{\partial b_0}: \quad -2\sum_{i=1}^{n}(y_i - b_0 - b_1 x_i) = 0
+  \qquad\qquad
+  \frac{\partial}{\partial b_1}: \quad -2\sum_{i=1}^{n} x_i(y_i - b_0 - b_1 x_i) = 0
+\]
+
+把最前面的 $-2$ 消掉，再对比一下前面矩方法的（式 1）和（式 2）——\textbf{一模一样！}
+
+\begin{figure}[htbp]
+\centering
+\animategraphics[autoplay,loop,controls,width=0.94\linewidth]{8}{figs/anim/anim02}{1}{20}
+\caption{ANIM-02\ \ 双空间对偶：摆动拟合木棍 vs 滚落参数椭圆碗（PDF 内嵌逐帧动画：需 Adobe Acrobat / PDF-XChange 播放，点击控制条播放或单步；其他阅读器只显示静态帧。交互版见离线 HTML 图册）。}
+\label{fig:anim02}
+\end{figure}
+
+\begin{academicNote}[动画脚本 // ANIM-02（交互版见 HTML 图册）]
+\textbf{核心目的}：把“竖直距离（非垂距）”“正方形面积之和最小”“杠杆受力平衡”以及“参数空间唯一最低点”四件事一锅端讲透。
+
+\textbf{画面元素}：\textbf{左画幅（数据空间）}画出 5 个散点与一条可由滑块控制截距 $b_0$ 和斜率 $b_1$ 的直线，每个点到直线连一根\textbf{竖直弹簧}，弹簧旁边画一个边长等于 $|r_i|$ 的半透明浅橙色正方形（代表 $r_i^2$）；同时在重心 $(\bar x, \bar y)$ 画一个三角形支点，顶部加两个指针仪表盘：仪表 1 显示“竖直合力 $\sum r_i$”，仪表 2 显示“旋转力矩 $\sum d_i r_i$”，并提示“注意：连线是竖直的，不是垂直于直线的！”。\textbf{右画幅（参数空间 $(b_0, b_1)$）}绘制 $\SSR(b_0, b_1)$ 的三维曲面 / 二维椭圆等高线热力图，碗底用一颗金星标出 $(\hat\beta_0, \hat\beta_1) = (10.2, 0.7)$，一个红球对应当前滑块的位置。
+
+\textbf{动态演进}：先胡乱拖动 $b_0$（上下平移）和转动 $b_1$（绕重心旋转），随后启动“自动松手寻优”：红球沿着等高线滚入碗底，左图所有浅橙色正方形面积之和收紧到最小，两个仪表盘指针同时稳稳指回 $0$。
+\end{academicNote}
+
+\subsubsection{怎么确认找出来的点一定是“唯一最低点”，而不是山顶或平地？}
+
+在微积分里，导数为零还不能彻底收工，万一它是个山顶怎么办？让我们看一个极其漂亮的纯代数分解（不需要二阶矩阵就能看懂）。
+
+记我们通过一阶条件解出来的这组特殊数值为 $(\hat\beta_0, \hat\beta_1)$，记对应的 OLS 残差为 $\hat u_i = y_i - \hat\beta_0 - \hat\beta_1 x_i$。现在随便拿另一对候选参数 $(b_0, b_1)$，记偏离量为 $\Delta b_0 = b_0 - \hat\beta_0$ 和 $\Delta b_1 = b_1 - \hat\beta_1$。
+
+把候选残差改写成 $r_i(b_0, b_1) = \hat u_i - (\Delta b_0 + \Delta b_1 x_i)$，平方后全部相加。由于一阶条件保证 $\sum \hat u_i = 0$ 且 $\sum x_i \hat u_i = 0$，展开后的交叉项直接归零！剩下的部分经过配方，就变成了：
+
+\begin{academicDeriv}[任意参数偏离解之后的平方和分解]
+\[
+  \sum_{i=1}^{n} \bigl[r_i(b_0, b_1)\bigr]^2
+    = \sum_{i=1}^{n} \hat u_i^2 + n(\Delta b_0 + \bar x \Delta b_1)^2 + \sstx(\Delta b_1)^2
+\]
+\end{academicDeriv}
+
+请欣赏这个式子！右边第一项是固定的 $\sum \hat u_i^2$，后面两项都是\textbf{完全平方项}（永远 $\ge 0$）。只要 $\sstx > 0$（也就是 $x$ 至少有两个不同的值），要想后面两项同时为 $0$，唯一办法就是 $\Delta b_1 = 0$ 且 $\Delta b_0 = 0$。
+
+这证明：\textbf{在 $(b_0, b_1)$ 的参数世界里，残差平方和的地形是一个完美对称、开口向上的光滑椭圆碗，而 $(\hat\beta_0, \hat\beta_1)$ 就安安静静地躺在唯一最低的碗底！}
+
+\subsection{样本回归函数（SRF）}
+
+拿到 $\hat\beta_0$ 和 $\hat\beta_1$ 之后，我们终于可以把估计出来的直线写下来了。它叫做\textbf{样本回归函数（Sample Regression Function, SRF）}，也叫 \textbf{OLS 回归线}：
+
+\begin{academicDef}[样本回归函数 // SRF]
+\[
+  \hat y = \hat\beta_0 + \hat\beta_1 x
+\]
+\end{academicDef}
+
+做题时请务必分清：
+
+\begin{itemize}
+  \item \textbf{PRF}（$\E(y \mid x) = \beta_0 + \beta_1 x$）在全宇宙\textbf{只有一条}，它是固定且未知的真理；
+  \item \textbf{SRF}（$\hat y = \hat\beta_0 + \hat\beta_1 x$）是跟着手头样本走的。今天抽 100 个人算出一条线，明天换 100 个人又算出另一条线。
+\end{itemize}
+
+在教材与软件指令里，根据这组数据求 $\hat y = \hat\beta_0 + \hat\beta_1 x$ 的操作，统一简称为\textbf{“把 $y$ 对 $x$ 回归（regress $y$ on $x$）”}。
+
+\subsection{亲手算一次：用“五人迷你实验班”求回归线}
+
+现在我们暂时盖住第 0 节表里的“上帝规律”和“真误差”，只假装手里拿到了一张包含 5 个人 $(x_i, y_i)$ 的调查表，按刚刚推出来的公式手算一遍：
+
+\begin{table}[htbp]
+\centering
+\caption{五人迷你实验班的 OLS 手算表}
+\label{tab:ols-hand}
+\small
+\begin{tabular}{rrrrrr}
+\toprule[1.2pt]
+\textbf{$i$} & \textbf{$x_i$} & \textbf{$y_i$} & \textbf{$d_i = x_i - \bar x$} & \textbf{$d_i^2$} & \textbf{$d_i y_i$} \\
+\midrule[0.6pt]
+1 & 0 & 11.0 & $-2$ & 4 & $-22.0$ \\
+2 & 1 & 9.5 & $-1$ & 1 & $-9.5$ \\
+3 & 2 & 13.0 & $0$ & 0 & $0.0$ \\
+4 & 3 & 10.5 & $+1$ & 1 & $+10.5$ \\
+5 & 4 & 14.0 & $+2$ & 4 & $+28.0$ \\
+\midrule[0.6pt]
+\textbf{合计 / 均值} & $\bar x = 2$ & $\bar y = 11.6$ & $\sum d_i = 0$ & $\sstx = 10$ & $\sum d_i y_i = 7.0$ \\
+\bottomrule[1.2pt]
+\end{tabular}
+\end{table}
+
+计算步骤只有三步：
+
+\begin{enumerate}
+  \item \textbf{先求斜率}：$\hat\beta_1 = \dfrac{\sum d_i y_i}{\sstx} = \dfrac{7.0}{10} = 0.7$
+  \item \textbf{再求截距}：$\hat\beta_0 = \bar y - \hat\beta_1 \bar x = 11.6 - 0.7 \times 2 = 10.2$
+  \item \textbf{写出回归线（SRF）}：$\hat y = 10.2 + 0.7 x$
+\end{enumerate}
+
+你看！上帝手里的真实斜率是 $0.5$、截距是 $10$；而我们仅凭这 5 个人的数据，算出来的斜率是 $0.7$、截距是 $10.2$。\textbf{它们不一样太正常了——因为我们只抽了 5 个人！}
+
+\clearpage

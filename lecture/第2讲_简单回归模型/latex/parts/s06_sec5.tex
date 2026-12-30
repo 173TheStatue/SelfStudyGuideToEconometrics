@@ -1,0 +1,439 @@
+% ==============================================================================
+% 第 5 节｜抽样性质：期望、方差与标准误
+% ==============================================================================
+\section{换一批样本会怎样？OLS 估计量的期望、方差与标准误}
+
+到第 4 节为止，我们只做了一件事：给定\textbf{手里这一份}数据，算出一条线。
+
+现在我们站到更高的统计高度，问一个最让人心里没底的问题：\textbf{在五人迷你实验班里，上帝的真斜率是 $0.5$，可我们算出了 $0.7$；如果明天换 5 个人抽样，算出来的斜率可能变成 $0.2$ 或 $0.6$。那我们凭什么相信 OLS 这个套路呢？它平均而言对不对（中心在哪里）？每次抽样晃得有多远（分布有多宽）？}
+
+为了严密回答这两个问题，教材给出了著名的五条\textbf{高斯—马尔可夫假定（SLR.1–SLR.5）}。我们先逐条翻译成人话，再拿五人实验班当显微镜，一行一行看清每条假定是怎么在证明里发挥威力的。
+
+\subsection{高斯—马尔可夫前五条假定（SLR.1–SLR.5）}
+
+把这五条假定分成两组记：前 4 条负责让平均靶心对准真值（\textbf{无偏性}），第 5 条负责帮我们算出靶上的散落范围（\textbf{方差与标准误}）。
+
+\begin{itemize}
+  \item \textbf{假定 SLR.1（线性于参数）}：总体模型可以写成 $y = \beta_0 + \beta_1 x + u$，其中 $\beta_0$ 和 $\beta_1$ 是固定的未知常数。
+  \item \textbf{假定 SLR.2（随机抽样）}：我们手里有 $n$ 个来自这个总体模型的独立同分布随机样本观测对 $\{(x_i, y_i): i = 1, \dots, n\}$。
+  \begin{itemize}
+    \item \emph{什么时候会违反？} 比如你要研究全国大学生的平均起薪（目标是全国大学生），却只在某名校的毕业生里发问卷；或者研究“全中国所有企业”，却只抓了“仍在上市的企业”做样本（这会把破产企业漏掉，造成\textbf{幸存者偏差}——不过如果你的目标总体本来就只定义成“上市公司”，那就不违反）。
+    \item \emph{在推导中的隐形作用}：因为每个人都是\textbf{独立}抽出来的，第 $i$ 个人的误差 $u_i$ 只跟他自己的 $x_i$ 有关，跟别人（比如第 $j$ 个人）的 $x_j$ 或 $u_j$ 互不干涉！后面所有“把整组 $X$ 当条件”和“交叉协方差为零”的魔术，全靠 SLR.2 撑腰。
+  \end{itemize}
+  \item \textbf{假定 SLR.3（解释变量的样本有变异）}：在样本里，$x_i$ 不能所有人一模一样，即
+  \[ \sstx = \sum_{i=1}^{n}(x_i - \bar x)^2 > 0 \]
+  \begin{itemize}
+    \item \emph{人话翻译}：如果你想研究“多读书会不会涨工资”，结果抽查的 100 个人全部正好受过 12 年教育，横坐标挤成一条竖线，那你连直线斜率都没法确定（公式分母为 0）！
+  \end{itemize}
+  \item \textbf{假定 SLR.4（零条件均值）}：给定解释变量 $x$ 取任何值，误差的期望都为零：
+  \[ \E(u \mid x) = 0 \]
+  \begin{itemize}
+    \item \textbf{地位}：SLR.1–4 里\textbf{最重要、也最容易在现实中翻车}的一条！它要求杂音黑箱 $u$ 里的平均水平，不随 $x$ 系统性改变。
+  \end{itemize}
+  \item \textbf{假定 SLR.5（同方差性，Homoskedasticity）}：给定解释变量 $x$ 的任何值，误差的方差都是同一个常数 $\sigma^2$：
+  \[ \Var(u \mid x) = \sigma^2 \]
+  结合 SLR.4（$\E(u \mid x)=0$），由于 $\beta_0 + \beta_1 x$ 对给定的 $x$ 来说是个常数，这也等价于：
+  \[
+    \Var(u \mid x) = \E(u^2 \mid x) = \Var(u) = \sigma^2,
+    \qquad \Var(y \mid x) = \sigma^2
+  \]
+  \begin{itemize}
+    \item \emph{几何人话}：无论 $x$ 在左边还是右边，散点围绕着总体回归线上下撒落的“雾带厚度”必须一样宽，不能左边窄成一条缝、右边炸成一大片喇叭口。
+    \item \textbf{超级重要}：SLR.5 \textbf{完全不影响无偏性}！哪怕散点真的撒成了大喇叭口（异方差），OLS 平均而言依然对得准靶心，只是后面算方差和标准误的简单公式需要修正（那是第 8 讲的内容）。
+  \end{itemize}
+\end{itemize}
+
+\subsection{先给五人实验班揭晓底牌：误差到底怎么变成了斜率偏离？}
+
+在直接看全字母证明之前，我们先偷看第 0 节五人迷你实验班的底牌，顺便把前面算出来的拟合值、残差全部摆在同一张表上。
+
+设总体的真实规律是 $y_i = 10 + 0.5 x_i + u_i$（固定设计 $X = (0, 1, 2, 3, 4)$，$\sstx = 10$）：
+
+\begin{table}[htbp]
+\centering
+\caption{五人迷你实验班的完整底牌：真误差如何撬动斜率}
+\label{tab:five-full}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}c *{9}{>{\centering\arraybackslash}X}@{}}
+\toprule[1.2pt]
+\textbf{$i$} & \textbf{$x_i$} & \textbf{总体真线\newline $10+0.5x_i$} & \textbf{真误差\newline $u_i$} & \textbf{实际\newline $y_i$} & \textbf{杠杆距离\newline $d_i = x_i - \bar x$} & \textbf{斜率权重\newline $w_i = \dfrac{d_i}{\sstx}$} & \textbf{权重贡献\newline $w_i u_i$} & \textbf{拟合线\newline $\hat y_i$} & \textbf{残差\newline $\hat u_i$} \\
+\midrule[0.6pt]
+1 & 0 & 10.0 & $+1$ & 11.0 & $-2$ & $-0.2$ & $-0.2$ & 10.2 & $+0.8$ \\
+2 & 1 & 10.5 & $-1$ & 9.5 & $-1$ & $-0.1$ & $+0.1$ & 10.9 & $-1.4$ \\
+3 & 2 & 11.0 & $+2$ & 13.0 & $0$ & $0$ & $0$ & 11.6 & $+1.4$ \\
+4 & 3 & 11.5 & $-1$ & 10.5 & $+1$ & $+0.1$ & $-0.1$ & 12.3 & $-1.8$ \\
+5 & 4 & 12.0 & $+2$ & 14.0 & $+2$ & $+0.2$ & $+0.4$ & 13.0 & $+1.0$ \\
+\midrule[0.6pt]
+\textbf{均值/和} & $\bar x = 2$ & — & $\bar u = 0.6$ & $\bar y = 11.6$ & $\sum d_i = 0$ & $\sum w_i = 0$ & $\sum w_i u_i = +0.2$ & — & $\sum \hat u_i = 0$ \\
+\bottomrule[1.2pt]
+\end{tabularx}
+\end{table}
+
+看这张表最右边那几列，简直像 X 光片一样把斜率偏离的秘密照得透亮：
+
+\begin{enumerate}
+  \item 先算“斜率偏离真值多少”：把所有 $w_i u_i$ 加起来，$-0.2 + 0.1 + 0 - 0.1 + 0.4 = +0.2$。而我们刚刚算出来的样本斜率是 $0.7$，真斜率是 $0.5$，恰好多了 $0.2$！
+  \item 仔细看第 3 个人（刚好坐在样本中心 $\bar x = 2$ 处）：他的真误差足足有 $u_3 = +2$，但是因为他的杠杆距离 $d_3 = 0$，他的斜率权重 $w_3 = 0$！\textbf{坐在中心点的人，无论垂直误差有多大，都不会把斜率撬偏一分一毫}（他只会把整条线往上抬）。
+  \item 再看第 5 个人（坐在最右端 $x_5 = 4$ 处）：他也有个 $+2$ 的误差，因为坐在最远端（权重 $+0.2$），他一个人就把斜率往上猛撬了 $+0.4$！\textbf{越靠近横轴两端的点，它的误差对斜率的杠杆影响越大！}
+  \item 那截距为什么多了 $0.2$？首先，5 个人的平均误差 $\bar u = +0.6$ 把整条线在中心处往上抬了 $0.6$；其次，斜率变陡了 $+0.2$，意味着从中心 $\bar x = 2$ 往左倒推回到 $x = 0$ 时，截距会顺势往下压 $2 \times 0.2 = 0.4$。一升一降：$+0.6 - 0.4 = +0.2$，所以 $\hat\beta_0 = 10 + 0.2 = 10.2$！
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{FIG-04.pdf}
+\caption{FIG-04\ \ 一张图分清两条线、两种误差与五个杠杆权重。}
+\label{fig:fig04}
+\end{figure}
+
+\begin{academicNote}[读图要点 // FIG-04]
+\textbf{核心目的}：让读者看一眼就能区分总体线与拟合线、真误差 $u_i$ 与残差 $\hat u_i$，并明白两端误差对斜率撬动最大。\textbf{画面元素}：并排两图，均固定横轴 $0 \dots 4$、纵轴 $9 \dots 15$；两图都画出表里的 5 个数据点、黑色虚线总体线 $10 + 0.5x$、深蓝色实线拟合线 $10.2 + 0.7x$，以及 $x = 2$ 的垂直中心参考虚线。\textbf{左图}只画从黑色总体线连向 5 个点的红色竖直误差线 $u_i$，特意标出第 3 点的 $u_3 = +2$ 和最右点第 5 点的 $u_5 = +2$；\textbf{右图}只画从蓝色拟合线连向 5 个点的蓝色竖直残差线 $\hat u_i$，标出第 4 点 $\hat u_4 = -1.8$、第 5 点 $\hat u_5 = +1.0$。在两图下方横轴刻度 $0, 1, 2, 3, 4$ 正下方，对齐写出一排醒目的斜率权重标签：$w_i = (-0.2, -0.1, 0, +0.1, +0.2)$，并用双箭头标注“中心点权重为 0，两端误差撬动斜率”。
+\end{academicNote}
+
+\subsection{定理 2.1：OLS 估计量的无偏性（打靶对准靶心）}
+
+看懂了五人实验班的数字秘密，现在用严格但丝滑的字母把它写出来。
+
+\begin{academicThm}[定理 2.1（OLS 的无偏性）]
+在假定 \textbf{SLR.1–SLR.4} 下，对任意总体参数 $\beta_0$ 和 $\beta_1$，都有：
+\[
+  \E(\hat\beta_0) = \beta_0, \qquad \E(\hat\beta_1) = \beta_1
+\]
+也就是说，\textbf{只要反复抽样无数次，把每次算出的估计值平均起来，正好不偏不倚落在总体真值上}。
+\end{academicThm}
+
+\subsubsection{第一步：先固定横坐标 $X = (x_1, \dots, x_n)$，把 $\hat\beta_1$ 写成“真值 + 杂音”}
+
+先用工具 4 的恒等式把分子改写成 $\sum d_i y_i$（其中 $d_i = x_i - \bar x$），再把 SLR.1 的总体模型 $y_i = \beta_0 + \beta_1 x_i + u_i$ 代进去：
+
+\[
+\begin{aligned}
+\hat\beta_1 &= \frac{\sum_{i=1}^{n} d_i y_i}{\sstx}
+             = \frac{\sum_{i=1}^{n} d_i(\beta_0 + \beta_1 x_i + u_i)}{\sstx} \\
+            &= \beta_0\frac{\sum_{i=1}^{n} d_i}{\sstx}
+             + \beta_1\frac{\sum_{i=1}^{n} d_i x_i}{\sstx}
+             + \frac{\sum_{i=1}^{n} d_i u_i}{\sstx}
+\end{aligned}
+\]
+
+再请出工具 4 的另两条恒等式：$\sum d_i = 0$ 且 $\sum d_i x_i = \sstx$。第一项归零，第二项分母分子约分变成 $\beta_1$！于是得到极美的结果：
+
+\[
+  \hat\beta_1 = \beta_1 + \frac{\sum_{i=1}^{n} d_i u_i}{\sstx}
+              = \beta_1 + \sum_{i=1}^{n}\left(\frac{d_i}{\sstx}\right)u_i
+\]
+
+（这一步的数学，就是上面五人实验班表里“斜率偏离 = $\sum w_i u_i$”的精确公式版！）
+
+\subsubsection{第二步：给定设计 $X$，取条件期望}
+
+现在，把这一批人的所有横坐标 $X = (x_1, \dots, x_n)$ 暂时钉死不动（只让每个人的随机杂音 $u_i$ 重新生成一次）。一旦固定了 $X$，所有的 $d_i$ 和 $\sstx$ 全都变成了确定的普通数字，可以放心提到期望符号外面：
+
+\[
+  \E(\hat\beta_1 \mid X) = \beta_1 + \sum_{i=1}^{n}\frac{d_i}{\sstx} \E(u_i \mid X)
+\]
+
+关键一步来了：为什么 $\E(u_i \mid X) = 0$？\\
+因为 \textbf{SLR.2（独立抽样）} 保证第 $i$ 个人的误差 $u_i$ 和其他人的 $x_j$ 互相独立，所以给定整批人的 $X$ 就等价于只给定他自己的 $x_i$：$\E(u_i \mid X) = \E(u_i \mid x_i)$。再用 \textbf{SLR.4（零条件均值）}，$\E(u_i \mid x_i) = 0$！
+
+于是后面的杂音项全部变成 $0$：
+
+\[
+  \E(\hat\beta_1 \mid X) = \beta_1 + 0 = \beta_1
+\]
+
+既然\textbf{对于任何一组给定好的 $X$}，条件期望都永远等于 $\beta_1$，根据迭代期望法则（假设无条件期望存在），拿掉“给定 $X$”这个条件后，无条件期望也同样等于 $\beta_1$：
+
+\[
+  \E(\hat\beta_1) = \E\bigl[\E(\hat\beta_1 \mid X)\bigr] = \E[\beta_1] = \beta_1
+\]
+
+\subsubsection{第三步：顺手证明截距 $\hat\beta_0$ 也无偏}
+
+对总体模型 $y_i = \beta_0 + \beta_1 x_i + u_i$ 跨 $n$ 个人求平均，可得 $\bar y = \beta_0 + \beta_1 \bar x + \bar u$。把它代进 $\hat\beta_0 = \bar y - \hat\beta_1 \bar x$：
+
+\[
+  \hat\beta_0 = (\beta_0 + \beta_1 \bar x + \bar u) - \hat\beta_1 \bar x
+              = \beta_0 + \bar u - (\hat\beta_1 - \beta_1)\bar x
+\]
+
+两边同时在给定 $X$ 的条件下求期望。显然 $\E(\bar u \mid X) = n^{-1}\sum_{i=1}^n \E(u_i \mid X) = 0$，并且刚证明过 $\E(\hat\beta_1 - \beta_1 \mid X) = 0$，而 $\bar x$ 在给定 $X$ 后是个常数：
+
+\[
+  \E(\hat\beta_0 \mid X) = \beta_0 + 0 - 0 \cdot \bar x = \beta_0
+  \quad \Longrightarrow \quad \E(\hat\beta_0) = \beta_0
+\]
+
+定理 2.1 证毕！
+
+\subsubsection{无偏性到底是什么意思？（靶心直觉与两个误解）}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\linewidth]{ols_sampling_histogram.png}
+\caption{OLS 抽样模拟直方图（真值 $\beta_1=0.5$，2000 次抽样均值为 0.500）。}
+\label{fig:ols-hist}
+\end{figure}
+
+看看上面这幅图：真斜率明明是 $\beta_1 = 0.5$。计算机模拟从总体里随机抽了 2000 次样本（每次抽 100 个人），把每次算出的 $\hat\beta_1$ 堆成直方图。
+
+\begin{itemize}
+  \item 单独某一次抽样，你可能倒霉抽到 $0.36$，或者走运抽到 $0.65$——它们都离真值 $0.5$ 差得挺远。
+  \item 但是，这 2000 次估计的\textbf{总平均中心几乎就落在 $0.500$ 上}（注：具体模拟均值会有微小的有限次抽样随机波动）。
+\end{itemize}
+
+所以记住：\textbf{无偏性不是夸“你手里这一个数字一定很准”，而是夸“OLS 这套估计流程本身没有歪心思（靶心没歪）”。}现实中我们通常只有一份数据、只能打一枪，所以我们必须逐条审查 SLR.1–SLR.4，问自己：这把枪到底准不准？
+
+\subsubsection{翻车现场：午餐补贴越高的学校，数学成绩反而越差？（例 2.12，\texttt{MEAP93}）}
+
+来看看如果不小心违反了 SLR.4 会发生什么。用美国密歇根州 408 所高中的真实数据，拿 10 年级数学考试通过率 \texttt{math10}（\%），去对享受免费/减价午餐的学生比例 \texttt{lnchprg}（\%）做简单回归：
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.60\linewidth]{meap93_scatter.png}
+\caption{\texttt{MEAP93} 散点图。}
+\label{fig:meap93}
+\end{figure}
+
+\[
+  \widehat{\text{math10}} = 32.14 - 0.319\,\text{lnchprg},
+  \qquad n = 408,\; R^2 = 0.171
+\]
+
+如果只看表面数字：每多 $1\%$ 的学生吃上免费午餐，学校数学通过率反而下降 $0.319$ 个百分点！难道发免费午餐把孩子脑子吃坏了吗？
+
+当然不是！稍微动脑想一想杂音黑箱 $u$ 里装着什么：\textbf{学生家庭贫困率、学校经费条件、家长辅导资源}。
+
+免费午餐计划本来就是专门发给\textbf{贫困比例高}的学校！贫困程度（装在 $u$ 里）一方面推高了午餐补贴比例 \texttt{lnchprg}，另一方面往往压低了数学考试表现（负向影响 \texttt{math10}）。于是 $\E(u \mid \text{lnchprg}) \neq 0$，SLR.4 彻底崩溃！回归算法非常老实地把“贫困带来的低成绩”算到了“免费午餐”的账上，产生了一个看似荒唐的负斜率（遗漏变量偏误的又一经典例证）。
+
+\subsection{定理 2.2：OLS 估计量的抽样方差（这把枪的弹着点有多散？）}
+
+靶心对准了还不够。想象两把都能平均打中 10 环的枪：A 枪弹孔全挤在 9～10 环里，B 枪有时打 1 环有时打 19 环（平均还是 10 环）——你当然选更稳的 A 枪！
+
+在统计学里，衡量上面直方图“胖还是瘦”、也就是估计量偏离真值的分散程度，看的是\textbf{方差（Variance）}和开平方后的\textbf{标准差（Standard Deviation）}。
+
+为了推导出干净简洁的方差公式，我们需要请出第五条假定 \textbf{SLR.5（同方差性：$\Var(u \mid x) = \sigma^2$）}。
+
+\begin{academicThm}[定理 2.2（OLS 估计量的条件方差）]
+在假定 \textbf{SLR.1–SLR.5} 下，以整组样本值 $X = (x_1, \dots, x_n)$ 为条件：
+\[
+  \Var(\hat\beta_1 \mid X) = \frac{\sigma^2}{\sum_{i=1}^{n}(x_i - \bar x)^2} = \frac{\sigma^2}{\sstx}
+\]
+\[
+  \Var(\hat\beta_0 \mid X) = \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{\sstx}\right)
+    = \frac{\sigma^2\, n^{-1}\sum_{i=1}^{n} x_i^2}{\sstx}
+\]
+\end{academicThm}
+
+先看直觉，再看推导——因为斜率方差公式长得实在是太有物理美感了！
+
+\subsubsection{直觉：为什么斜率方差 $\Var(\hat\beta_1 \mid X) = \dfrac{\sigma^2}{\sstx}$ 长这样？}
+
+决定估计值“稳不稳”的，只有两个东西：
+
+\begin{enumerate}
+  \item \textbf{分子 $\sigma^2$（误差噪声有多大）}：$\sigma^2$ 越大，意味着数据点在总体线周围上下炸得越散（浓雾越厚）。雾越厚，当然越难看清真实的直线角度，方差越大。
+  \item \textbf{分母 $\sstx = \sum(x_i - \bar x)^2$（自变量 $x$ 拉得有多开）}：$\sstx$ 越大，斜率方差就\textbf{越小}，估计越稳！
+\end{enumerate}
+
+为什么 $x$ 分散得越开反而越好？想象两只手拿着一根 2 米长的木棍（代表回归线），每只手都有一点小抖动（代表 $\sigma^2$）：
+
+\begin{itemize}
+  \item 如果你把两只手紧紧并在一起握在木棍正中间（\textbf{$\sstx$ 很小}），手稍微抖一下，木棍两端就会像风车一样剧烈上下狂甩！
+  \item 如果你把两只手死死拉开，一只握在最左端、一只握在最右端（\textbf{$\sstx$ 很大}），手还是抖同样多，整根木棍的角度却稳如泰山！
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.90\linewidth]{ols_var_x_variation.png}
+\caption{$x$ 变异小（$\sstx$ 小）与 $x$ 变异大（$\sstx$ 大）的对比模拟。}
+\label{fig:ols-var}
+\end{figure}
+
+\begin{academicNote}[做题与实验设计金句]
+\begin{itemize}
+  \item 左图 $x$ 挤在小范围里，12 次抽样出的回归线（浅蓝色）在真线周围晃成一把扇子；右图保持同样的样本量和同样的噪声 $\sigma^2$，只是把 $x$ 的取值范围拉宽（$\sstx$ 变大），12 条回归线几乎紧紧贴在真线上！
+  \item \textbf{注意严谨表述}：通常说“样本容量 $n$ 越大，估计越准”，本质是因为增加新观测会让求和项 $\sstx = \sum_{i=1}^n (x_i - \bar x)^2$ 变大。如果你故意把所有新增的样本点全都塞在同一个平均值 $\bar x$ 上，对缩小斜率方差其实没有任何帮助！
+\end{itemize}
+\end{academicNote}
+
+\begin{figure}[htbp]
+\centering
+\animategraphics[autoplay,loop,controls,width=0.94\linewidth]{8}{figs/anim/anim04}{1}{20}
+\caption{ANIM-04\ \ “手握长木棍”与多次抽样直方图积累实验（PDF 内嵌逐帧动画：需 Adobe Acrobat / PDF-XChange 播放，点击控制条播放或单步；其他阅读器只显示静态帧。交互版见离线 HTML 图册）。}
+\label{fig:anim04}
+\end{figure}
+
+\begin{academicNote}[动画脚本 // ANIM-04（交互版见 HTML 图册）]
+\textbf{核心目的}：把定理 2.1（无偏性）和定理 2.2（$\sstx$ 决定宽度）在一张动画里打通。\textbf{画面元素}：左图固定黑色总体线 $10 + 0.5x$，可调节一个“$x$ 分布宽度滑块”（窄设计 $X_N = 2 + 0.5d$ 到宽设计 $X_W = 2 + 2d$）以及“噪声 $\sigma$ 滑块”；右图实时堆叠出 $\hat\beta_1$ 的抽样直方图，中央有一条 $\beta_1 = 0.5$ 的竖线。\textbf{动态演进}：点击“连续抽样”，左图每次闪出 5 个新样本点并画出一根半透明蓝色拟合线，同时右图直方图掉下一块蓝砖；连播 1000 次后，山峰精准对准 $0.5$（无偏！）。把“$x$ 宽度滑块”向右拉大 2 倍（$\sstx$ 放大 4 倍）：左图摇晃的蓝色扇形瞬间收拢紧贴黑线，右图原本肥扁的钟形直方图瞬间收瘦成一根细针（标准差缩小为 $1/2$，方差缩小为 $1/4$）！
+\end{academicNote}
+
+\subsubsection{定理 2.2 的严密推导（条件在整组 $X$ 上）}
+
+\begin{academicDeriv}[斜率方差与截距方差的完整推导]
+\textbf{1. 先推斜率方差 $\Var(\hat\beta_1 \mid X)$}：在给定 $X = (x_1, \dots, x_n)$ 后，$d_i$ 和 $\sstx$ 全是固定常数，$\beta_1$ 也是常数（常数的方差为 0，加减常数不影响方差）。由前面刚证过的 $\hat\beta_1 = \beta_1 + \dfrac{\sum_{i=1}^n d_i u_i}{\sstx}$ 直接求条件方差：
+\[
+  \Var(\hat\beta_1 \mid X) = \frac{1}{(\sstx)^2} \Var\left(\sum_{i=1}^{n} d_i u_i \;\middle|\; X\right)
+\]
+展开和的方差：除了每项自己的方差，原本还会冒出 $i \neq j$ 的交叉协方差 $2\sum_{i<j} d_i d_j \Cov(u_i, u_j \mid X)$。
+\begin{itemize}
+  \item \textbf{SLR.2（独立抽样）} 保证不同个体之间的误差给定 $X$ 后互不相关，所以\textbf{所有交叉协方差 $\Cov(u_i, u_j \mid X) = 0$}，交叉项全军覆没！
+  \item \textbf{SLR.5（同方差）} 保证每一个点的条件方差都相等：$\Var(u_i \mid X) = \Var(u_i \mid x_i) = \sigma^2$。
+\end{itemize}
+于是：
+\[
+  \Var(\hat\beta_1 \mid X) = \frac{1}{(\sstx)^2}\sum_{i=1}^{n} d_i^2 \Var(u_i \mid X)
+    = \frac{\sigma^2}{(\sstx)^2}\underbrace{\sum_{i=1}^{n} d_i^2}_{=\sstx} = \frac{\sigma^2}{\sstx}
+\]
+
+\textbf{2. 再推截距方差 $\Var(\hat\beta_0 \mid X)$}（很多教材略过，但考证明和填空很常用！）：回忆第 5.3 节截距偏离表达式：$\hat\beta_0 = \beta_0 + \bar u - \bar x(\hat\beta_1 - \beta_1)$。这里要算两个随机项之差的方差：$\Var(A - c B) = \Var(A) + c^2\Var(B) - 2c\Cov(A, B)$。先查一下两项的条件协方差 $\Cov(\bar u, \hat\beta_1 - \beta_1 \mid X)$：
+\[
+  \Cov\left(\frac{1}{n}\sum_{i=1}^{n}u_i,\; \frac{1}{\sstx}\sum_{j=1}^{n}d_j u_j \;\middle|\; X\right)
+    = \frac{1}{n\cdot \sstx}\sum_{i=1}^{n} d_i \Var(u_i \mid X)
+    = \frac{\sigma^2}{n\cdot \sstx}\underbrace{\sum_{i=1}^{n} d_i}_{=0} = 0
+\]
+太巧了！平均误差 $\bar u$ 和斜率偏离 $(\hat\beta_1 - \beta_1)$ 竟然完全\textbf{条件不相关}（一个管上下平移，一个管绕中心转动，正交了！）！再加上 $\Var(\bar u \mid X) = \frac{1}{n^2}\sum_{i=1}^n \sigma^2 = \frac{\sigma^2}{n}$，于是截距方差就是两者方差直接相加：
+\[
+  \Var(\hat\beta_0 \mid X) = \Var(\bar u \mid X) + \bar x^2 \Var(\hat\beta_1 \mid X)
+    = \frac{\sigma^2}{n} + \frac{\sigma^2 \bar x^2}{\sstx}
+    = \sigma^2\left(\frac{1}{n} + \frac{\bar x^2}{\sstx}\right)
+\]
+又因为 $\sum_{i=1}^n x_i^2 = \sum_{i=1}^n (d_i + \bar x)^2 = \sum d_i^2 + 2\bar x\sum d_i + n\bar x^2 = \sstx + n\bar x^2$，把括号通分合并就得到教材里的另一种等价写法：
+\[
+  \Var(\hat\beta_0 \mid X) = \frac{\sigma^2 \cdot n^{-1}\sum_{i=1}^{n}x_i^2}{\sstx}
+\]
+\end{academicDeriv}
+
+\begin{academicNote}[一眼看穿截距方差的几何含义]
+截距的不确定性由两部分叠加：一部分是整条线整体上下飘（$\sigma^2 / n$）；另一部分是整条线绕中心 $(\bar x, \bar y)$ 转动一点点角度时，沿着杠杆延伸回 $x=0$ 处被放大出来的垂直摆动（$\bar x^2 \Var(\hat\beta_1 \mid X)$）！所以 $\bar x$ 离 $0$ 越远（也就是数据集中区离纵轴越远），截距的方差就越大！如果把横轴零点挪到 $\bar x$ 上（让新 $\bar x = 0$），斜率方差丝毫不变，截距方差立刻缩小到最小值 $\sigma^2 / n$。
+\end{academicNote}
+
+\subsection{实战警报：分清“歪靶（SLR.4 失效）”与“散靶（SLR.5 失效）”}
+
+在实际做题中，最容易混淆的两个陷阱，是把\textbf{异方差（SLR.5 失效）}当成\textbf{有偏（SLR.4 失效）}。请记住：\textbf{中心归中心管，宽窄归宽窄管，它们俩井水不犯河水！}
+
+看看下面这幅 \texttt{WAGE1} 的分组图：在受教育 6 年、9 年那几组里，大家的工资都挤在 $3 \sim 5$ 美元上下（很窄）；可到了大学毕业 16 年、18 年那几组，有的人依然只挣 4 美元，有的人已经挣到 25 美元了，代表着“$\pm 1$ 个标准差”的竖直长须明显越往右拉得越长！
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.60\linewidth]{wage1_heteroskedasticity.png}
+\caption{\texttt{WAGE1} 中按教育年数分组的工资均值 $\pm$ 标准差（异方差）。}
+\label{fig:wage-hetero}
+\end{figure}
+
+如果受教育越高的群体，工资分散度越大（可能因为高学历者职业选择与兴趣分化更大——注意这只是合理猜测，具体机制仍需实证检验），那么 $\Var(u \mid \text{educ})$ 就随 \texttt{educ} 变大而变大，\textbf{SLR.5 同方差假定就不成立（存在异方差 Heteroskedasticity）}。
+
+但请你对照前面定理 2.1 和定理 2.2 的推导回头看：
+
+\begin{itemize}
+  \item \textbf{定理 2.1（无偏性）用到 SLR.5 了吗？完全没用到！} 只要 $\E(u \mid \text{educ}) = 0$ 还成立，异方差下 OLS 依然是无偏的！
+  \item \textbf{定理 2.2（方差公式）用到 SLR.5 了吗？用到了！} 我们正是在推导方差那一步把每项的 $\Var(u_i \mid X)$ 统统提成了同一个 $\sigma^2$。一旦变成异方差，就不能直接套用 $\sigma^2 / \sstx$ 了——每个点的方差必须各自留下来做加权求和：
+  \[
+    \Var(\hat\beta_1 \mid X) = \frac{\sum_{i=1}^{n} d_i^2 \Var(u_i \mid X)}{(\sstx)^2}
+  \]
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{FIG-05.pdf}
+\caption{FIG-05\ \ 歪靶 vs 散靶：固定设计下的三重模拟对照。}
+\label{fig:fig05}
+\end{figure}
+
+\begin{academicNote}[读图要点 // FIG-05]
+\textbf{核心目的}：让读者通过同一组 $x$ 设计的对比，彻底分清“SLR.4 失效（中心偏了）”和“SLR.5 失效（中心没偏，只是变胖或需要新方差公式）”。\textbf{画面元素}：复用五人实验班的 $x = (0,1,2,3,4)$，真斜率 $\beta_1 = 0.5$，生成 5,000 组标准正态噪声 $z_i$，画出三个共享坐标轴和分箱的 $\hat\beta_1$ 抽样密度分布面板：\textbf{面板 A（基准组：$u_i = 2 z_i$）}满足 SLR.4 \& SLR.5，分布精确以 $0.5$ 为中心（标出真值黑虚线），理论方差 $= 4/10 = 0.4$；\textbf{面板 B（外生性失效：$u_i = 0.3 x_i + 2 z_i$）}SLR.4 失效，整座山峰的中心\textbf{向右硬生生平移了 $0.3$}，落在 $0.8$ 处（完全脱靶），尽管每次跑出来的 OLS 样本残差依然满足 $\sum \hat u_i = 0$；\textbf{面板 C（异方差组：$u_i = (1 + x_i/2) z_i$）}满足 SLR.4 但违反 SLR.5（条件方差随 $x$ 从 $1$ 涨到 $9$），山峰的中心\textbf{依然稳稳钉在真值 $0.5$ 上（无偏！）}，但用各点加权计算出的真实方差变成了 $\sum d_i^2(1+x_i/2)^2 / 100 = 0.485$，比基准组 $0.4$ 更胖，提醒读者常规方差公式此时已失效。
+\end{academicNote}
+
+\subsection{怎么从手里仅有的那一份数据里，反过来估计噪声大小 $\sigma^2$ 和标准误？（定理 2.3）}
+
+现在有个很实际的问题：定理 2.2 里的斜率方差是 $\dfrac{\sigma^2}{\sstx}$。分母 $\sstx$ 我们拿手头样本一算就出来了，可是分子上的 $\sigma^2 = \Var(u \mid x)$ 是上帝手里的真误差方差，我们\textbf{根本看不到真误差 $u_i$}，怎么算 $\sigma^2$ 呢？
+
+很自然的想法：拿看得见的残差 $\hat u_i$ 去替代真误差 $u_i$，算残差平方和 $\SSR = \sum_{i=1}^n \hat u_i^2$！
+
+\textbf{但这里藏着一个大坑：直接除以 $n$ 会低估 $\sigma^2$！正确的分母必须除以 $n - 2$：}
+
+\begin{academicThm}[定理 2.3（误差方差的无偏估计）]
+\[
+  \hat\sigma^2 = \frac{1}{n - 2}\sum_{i=1}^{n} \hat u_i^2 = \frac{\SSR}{n - 2}
+\]
+\end{academicThm}
+
+\subsubsection{为什么分母是 $n - 2$？（“吃掉两维自由度”的几何与代数真相）}
+
+我们先讲直觉，再给两行漂亮证明：
+
+\begin{itemize}
+  \item \textbf{直觉 1（自由度计数）}：记住，OLS 残差生来被两条等式绑住了手脚：$\sum_{i=1}^n \hat u_i = 0$，以及 $\sum_{i=1}^n x_i \hat u_i = 0$。假如样本量 $n = 2$ 且两个 $x$ 不一样，那两点之间直接连成一条直线，残差必定全都是 $0$（$\SSR = 0$），你根本没法靠两条残差估计噪声有多大！更一般地说，只要 $n > 2$ 且 $\sstx > 0$，你只要知道了其中 $n - 2$ 个残差，剩下的最后 2 个残差会被这两条方程死死锁住、自动算出来。所以残差里真正能自由摆动的独立信息，只剩下 \textbf{$n - 2$ 个自由度（degrees of freedom）}。
+  \item \textbf{直觉 2（为什么拟合线总是“故意把残差搞得比真误差更小”？）}：在回归里，我们的拟合线为了迁就手头这 $n$ 个点，偷偷用掉了两个本领：一是\textbf{上下平移}（调节 $\hat\beta_0$ 吸收了平均误差 $\bar u$），二是\textbf{旋转倾斜}（调节 $\hat\beta_1$ 吸收了顺着 $x$ 方向的倾斜误差）。在五人实验班里算一下就知道：5 个真误差平方加起来 $\sum_{i=1}^5 u_i^2 = 1^2 + (-1)^2 + 2^2 + (-1)^2 + 2^2 = 11.0$；拟合出来的 5 个残差平方加起来 $\SSR = 8.8$，\textbf{明显比 $11.0$ 小！} 少掉的那 $2.2$ 去哪了？我们用一行公式就能抓个正着！
+\end{itemize}
+
+把真误差写成 $u_i = \hat u_i + (\hat y_i - \beta_0 - \beta_1 x_i) = \hat u_i + \bar u + (\hat\beta_1 - \beta_1)d_i$。两边平方求和，因为残差 $\hat u_i$ 和常数、和 $d_i$ 全部正交（$\sum \hat u_i = 0, \sum d_i \hat u_i = 0, \sum d_i = 0$），所有交叉项再次全部消失：
+
+\[
+  \sum_{i=1}^{n} u_i^2
+    = \underbrace{\SSR}_{\text{剩下的残差}}
+    + \underbrace{n\bar u^2}_{\text{平移吃掉的一份}}
+    + \underbrace{\sstx(\hat\beta_1 - \beta_1)^2}_{\text{倾斜吃掉的一份}}
+\]
+
+用五人实验班核对一遍：$n\bar u^2 = 5 \times 0.6^2 = 1.8$，$\sstx(\hat\beta_1 - \beta_1)^2 = 10 \times 0.2^2 = 0.4$。加起来：$8.8 + 1.8 + 0.4 = 11.0$！完美相等！
+
+现在对上面这个等式两边在给定 $X$ 下求期望（利用 SLR.4 和 SLR.5）：
+
+\begin{itemize}
+  \item 左边每一项 $\E(u_i^2 \mid X) = \sigma^2$，共 $n$ 项，所以期望 $= n\sigma^2$。
+  \item 平移项 $\E(n\bar u^2 \mid X) = n \cdot \Var(\bar u \mid X) = n \cdot \dfrac{\sigma^2}{n} = \sigma^2$（整整吃掉 $1$ 个 $\sigma^2$！）。
+  \item 倾斜项 $\E\bigl[\sstx(\hat\beta_1 - \beta_1)^2 \mid X\bigr] = \sstx \cdot \Var(\hat\beta_1 \mid X) = \sstx \cdot \dfrac{\sigma^2}{\sstx} = \sigma^2$（整整吃掉第 $2$ 个 $\sigma^2$！）。
+\end{itemize}
+
+移项相减，立得 $\E(\SSR \mid X) = n\sigma^2 - \sigma^2 - \sigma^2 = (n - 2)\sigma^2$！于是在 $n > 2$ 时，除以 $n - 2$ 就得到了\textbf{定理 2.3}：
+
+\[
+  \E(\hat\sigma^2 \mid X) = \sigma^2 \quad \Longrightarrow \quad \E(\hat\sigma^2) = \sigma^2
+\]
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{FIG-06.pdf}
+\caption{FIG-06\ \ 自由度为什么是 $n-2$？误差总平方和的三向分流图。}
+\label{fig:fig06}
+\end{figure}
+
+\begin{academicNote}[读图要点 // FIG-06]
+\textbf{核心目的}：一眼看懂“回归拟合是如何从 $n$ 份噪声里生吞掉 2 份自由度，只把 $n-2$ 份留在 $\SSR$ 里的”。\textbf{画面元素}：上方画“五人实验班单次样本”的分段条（总长 $11.0$）：第一段深蓝标注 $\SSR = 8.8$（$n-2=3$ 维自由度），第二段琥珀橙标注“平移吞掉 $n\bar u^2 = 1.8$”（1 维），第三段品红标注“倾斜吞掉 $\sstx(\hat\beta_1-\beta_1)^2 = 0.4$”（1 维）；下方画“5,000 次模拟（$\sigma^2=4, n=5$）的经验平均与理论参考线”（总长 $20$）：三段分别对应 $\E(\SSR)=12$（占 3 份 $\sigma^2$）、$\E(n\bar u^2)=4$（占 1 份 $\sigma^2$）、$\E[\sstx(\hat\beta_1-\beta_1)^2]=4$（占 1 份 $\sigma^2$）。明确区分“单次实现（8.8 / 1.8 / 0.4）”与“多次平均理论值（12 / 4 / 4）”。
+\end{academicNote}
+
+\subsubsection{做题千万分清：回归标准误（SER） vs 系数标准误（SE）}
+
+把 $\hat\sigma^2 = \SSR / (n - 2)$ 开平方根，你会遇到两个名字长得非常像、但意思截然不同的“标准误”，在统计软件（如 Stata）的输出表里千万别读串行：
+
+\begin{enumerate}
+  \item \textbf{回归标准误（Standard Error of the Regression, 简称 $\SER$）}：
+  \[
+    \hat\sigma = \sqrt{\hat\sigma^2} = \sqrt{\frac{\SSR}{n - 2}}
+  \]
+  \emph{意思}：衡量\textbf{数据点围绕着回归线上下偏离的典型尺度}（单位和 $y$ 一模一样，比如“美元/小时”）。注意：$\hat\sigma^2$ 是 $\sigma^2$ 的无偏估计，但开平方根后的 $\hat\sigma$ 并不是 $\sigma$ 的严格无偏估计（不过已经足够一致好用）。
+  \item \textbf{系数的标准误（Standard Error of $\hat\beta_1$ 和 $\hat\beta_0$）}：把未知的 $\sigma$ 换成估算出的 $\hat\sigma$，代进定理 2.2 的公式开平方根，这就是回归表格里紧挨着系数右侧那一列 \texttt{Std. Err.}！
+  \[
+    \SE(\hat\beta_1) = \frac{\hat\sigma}{\sqrt{\sstx}},
+    \qquad
+    \SE(\hat\beta_0) = \hat\sigma\sqrt{\frac{1}{n} + \frac{\bar x^2}{\sstx}}
+  \]
+  \emph{意思}：衡量\textbf{估计出来的斜率 $\hat\beta_1$（或截距 $\hat\beta_0$）本身的不确定性有多大}（$\SE(\hat\beta_1)$ 的单位是“$y$ 的单位 / $x$ 的单位”）。第 4 讲做 $t$ 检验和置信区间全靠它！
+\end{enumerate}
+
+\subsubsection{五人实验班最终闭环验算}
+
+拿五人实验班 $\SSR = 8.8$、$n = 5$、$\sstx = 10$、$\bar x = 2$ 练一遍手算：
+
+\begin{itemize}
+  \item \textbf{误差方差估计}：$\hat\sigma^2 = \dfrac{8.8}{5 - 2} = \dfrac{8.8}{3} \approx 2.9333$（$\text{美元}^2/\text{小时}^2$）
+  \item \textbf{回归标准误（SER）}：$\hat\sigma = \sqrt{2.9333} \approx 1.7127$（美元/小时）
+  \item \textbf{斜率标准误}：$\SE(\hat\beta_1) = \dfrac{1.7127}{\sqrt{10}} = \sqrt{\dfrac{8.8}{30}} \approx 0.5416$（美元/小时/教育年）
+  \item \textbf{截距标准误}：$\SE(\hat\beta_0) = 1.7127 \times \sqrt{\dfrac{1}{5} + \dfrac{2^2}{10}} = 1.7127 \times \sqrt{0.6} \approx 1.3266$（美元/小时）
+\end{itemize}
+
+对应回课件里的真实案例：在例 2.4（\texttt{WAGE1}）中，软件算出的 $\SE(\hat\beta_1) = 0.053$；在例 2.12（\texttt{MEAP93}）中，$\SE(\hat\beta_1) = 0.035$。
+
+\clearpage

@@ -1,0 +1,143 @@
+% ==============================================================================
+% 第 7 节｜二值解释变量与随机实验
+% ==============================================================================
+\section{当 $x$ 只有 0 和 1：二值解释变量与随机实验（第 7 版重点新增）}
+
+前面我们见到的自变量（教育年数、净资产收益率、竞选支出）都是连续变化的数值。但在政策评估与实验研究里，最常见的问题往往是“是非题”：
+
+\begin{itemize}
+  \item 参加了职业培训 \textbf{vs} 没参加职业培训
+  \item 吃了真药 \textbf{vs} 吃了安慰剂
+  \item 发了消费券 \textbf{vs} 没发消费券
+\end{itemize}
+
+这种只有两个取值的开关变量，叫做\textbf{二值变量（Binary Variable）}或\textbf{虚拟变量（Dummy Variable）}，通常记为 $w \in \{0, 1\}$：
+
+\begin{itemize}
+  \item $w_i = 1$：第 $i$ 个人属于\textbf{处理组（Treatment group）}（比如参加了培训）
+  \item $w_i = 0$：第 $i$ 个人属于\textbf{对照组（Control group）}（比如没参加培训）
+\end{itemize}
+
+\subsection{两根竖直柱子的几何真相：斜率就是“两组平均值之差”}
+
+把二值变量 $w$ 塞进简单回归模型：
+
+\[
+  y = \beta_0 + \beta_1 w + u, \qquad w \in \{0, 1\}
+\]
+
+先看总体含义：如果把 $w = 0$ 和 $w = 1$ 分别代入条件期望（假设 $\E(u \mid w) = 0$，或者直接将 $\beta_0, \beta_1$ 定义为条件均值线的参数）：
+
+\begin{itemize}
+  \item 对照组均值：$\E(y \mid w = 0) = \beta_0$
+  \item 处理组均值：$\E(y \mid w = 1) = \beta_0 + \beta_1$
+  \item 两相减，立刻得到：
+  \[
+    \beta_1 = \E(y \mid w = 1) - \E(y \mid w = 0)
+  \]
+\end{itemize}
+
+再看样本里用 OLS 算出来的 $\hat\beta_0$ 和 $\hat\beta_1$ 是什么！
+
+你想一想，在这个坐标系里，横轴上\textbf{只有 $w = 0$ 和 $w = 1$ 两个位置有数据点}，所有的散点都像两排站立的士兵一样，分别排在 $x = 0$ 和 $x = 1$ 两根竖直柱子上！
+
+现在要画一条直线去最小化所有点到直线的竖直平方和。在 $x = 0$ 这根柱子上，哪个高度能让一列数字的平方和最小？当然是这列数字自己的平均值 $\bar y_0$！在 $x = 1$ 这根柱子上，哪个高度能让另一列数字的平方和最小？当然是那列数字的平均值 $\bar y_1$！
+
+于是，\textbf{两点连成一线}——连微积分公式都不用代，OLS 回归线必然一头穿过 $(0, \bar y_0)$，另一头穿过 $(1, \bar y_1)$！因此：
+
+\begin{academicDef}[二值解释变量的 OLS 估计量]
+\[
+  \hat\beta_0 = \bar y_0, \qquad \hat\beta_1 = \bar y_1 - \bar y_0
+\]
+（用前面第 2 节的公式 $\dfrac{\sum (w_i - \bar w)y_i}{\sum (w_i - \bar w)^2}$ 硬算，最后化简出来也分毫不差正是 $\bar y_1 - \bar y_0$！）
+\end{academicDef}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\linewidth]{FIG-08.pdf}
+\caption{FIG-08\ \ 两根柱子的连线：为什么二值回归斜率等于组均值差。}
+\label{fig:fig08}
+\end{figure}
+
+\begin{academicNote}[读图要点 // FIG-08]
+\textbf{核心目的}：让读者不用死记公式，看一眼就知道 $\hat\beta_0 = \bar y_0$ 且 $\hat\beta_1 = \bar y_1 - \bar y_0$。
+
+\textbf{画面元素与布局}：横轴只画 $w = 0$（对照组）和 $w = 1$（处理组）两个刻度，两处各画出一列半透明纵向散点云。在 $w = 0$ 散点云中心标出红点 $(0, \bar y_0)$，在 $w = 1$ 散点云中心标出红点 $(1, \bar y_1)$。画出穿过两个红点的深蓝色 OLS 回归线，标注从左红点水平延伸到右柱底的辅助虚线，用花括号标出两红点的高度差 $\hat\beta_1 = \bar y_1 - \bar y_0$——因为横跨长度正好是 $1 - 0 = 1$，所以高度差直接就是斜率！
+\end{academicNote}
+
+\subsection{灵魂拷问：两组的平均数之差，就是“因果效应”吗？}
+
+先介绍一个现代因果推断里最直观的概念——\textbf{潜在结果（Potential Outcomes）}。
+
+想象每一个人 $i$ 面前都有两个平行宇宙：
+
+\begin{itemize}
+  \item $y_i(1)$：如果他\textbf{参加}了培训，他在平行宇宙 A 里能挣到的收入。
+  \item $y_i(0)$：如果他\textbf{没参加}培训，他在平行宇宙 B 里能挣到的收入。
+\end{itemize}
+
+一个人真正从培训中获得的净好处，是两个平行宇宙的差值：$y_i(1) - y_i(0)$。把全社会所有人的这个净好处平均起来，就是大家梦寐以求的\textbf{平均处理效应（Average Treatment Effect，简称 ATE）}：
+
+\[
+  \tau = \ATE \equiv \E\bigl[y(1) - y(0)\bigr]
+\]
+
+而只把参加了培训的人（$w=1$）拿出来算的净好处，叫\textbf{处理组的平均处理效应（ATT）}：
+
+\[
+  \ATT \equiv \E\bigl[y(1) - y(0) \mid w = 1\bigr]
+\]
+
+可惜在现实宇宙里，一个人要么参加了（只能观测到 $y_i(1)$），要么没参加（只能观测到 $y_i(0)$），\textbf{我们永远不可能在同一个人身上同时看到两个平行宇宙的结果}！我们能直接拿数据相减的，只是“参加培训那群人的平均收入”减去“没参加那群人的平均收入”。
+
+用一点点小学加减拆项，看清这个\textbf{观测组差（Simple Difference in Means）}里面到底混进了什么东西：
+
+\begin{academicDeriv}[观测组差的分解]
+\begin{align*}
+\E(y \mid w = 1) - \E(y \mid w = 0)
+  &= \E\bigl[y(1) \mid w = 1\bigr] - \E\bigl[y(0) \mid w = 0\bigr] \\
+  &= \underbrace{\E\bigl[y(1) - y(0) \mid w = 1\bigr]}_{\ATT\ \text{（培训对参加者的真实效果）}} \\
+  &\quad + \underbrace{\Bigl(\E\bigl[y(0) \mid w = 1\bigr] - \E\bigl[y(0) \mid w = 0\bigr]\Bigr)}_{\text{选择偏误（Selection Bias）}}
+\end{align*}
+\end{academicDeriv}
+
+请盯死括号里那一项——\textbf{选择偏误（Selection Bias）}！
+
+它问的是一个极尖锐的问题：\textbf{“哪怕今天世界上根本没有任何培训，参加培训那批人（$w=1$）和没参加培训那批人（$w=0$），原本的底子 $y(0)$ 一样吗？”}
+
+\begin{itemize}
+  \item \textbf{如果人们是自己报名（观测数据）}：比如失业半年、找不到工作的低收入人群才更渴望去参加政府免费培训，而高薪白领根本不去。那么两组人在培训前的底子本来就天差地别（$\E[y(0) \mid w=1] \ll \E[y(0) \mid w=0]$），选择偏误是一个巨大的\textbf{负数}！
+  \item \textbf{如果通过抛硬币决定谁去（随机对照实验 RCT）}：因为“是否被分到培训组 $w$”完全靠抽签决定，跟个人原本的赚钱能力 $y(0)$ 和 $y(1)$ 完全独立！此时：
+  \begin{enumerate}
+    \item 选择偏误 $\E[y(0) \mid w=1] - \E[y(0) \mid w=0] = 0$，彻底清零！
+    \item 参加者和不参加者的真实潜能也完全同分布，所以 $\ATT = \ATE = \tau$！
+    \item 换句话说，\textbf{随机分配让假定 SLR.4（$\E(u \mid w) = 0$）自动成立！}此时用 OLS 算出的 $\hat\beta_1 = \bar y_1 - \bar y_0$，就是对真正因果效应 $\tau$ 的无偏估计！（当然，在单次实验里，由于样本有限和抽签本身也有随机波动，样本差 $\bar y_1 - \bar y_0$ 是对总体 $\tau$ 的无偏估计量，而非真值本身。）
+  \end{enumerate}
+\end{itemize}
+
+\subsection{惊天反转案例：同一类“职业培训”，两种数据给出相反结论}
+
+来看教材里最震撼的一组真实数据对比：职业培训到底能不能帮工人提高年收入？
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{jtrain_bar_compare.png}
+\caption{\texttt{JTRAIN98}（自愿参加）与 \texttt{JTRAIN2}（随机分配）对比。}
+\label{fig:jtrain}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{左边：\texttt{JTRAIN98}（自愿参加的非随机观测数据）}\\
+  如果只看 1998 年培训结束后的收入对比：没参加的人平均挣 $10.65$ 千美元（图中四舍五入为 10.6），参加培训的人平均只挣 $8.60$ 千美元（图中 8.6）。直接用 1998 年收入对是否培训跑个简单回归，斜率是 \textbf{$-2.05$ 千美元}！难不成参加了培训，收入反而暴跌两千多美元？\\
+  赶紧去看\textbf{培训前（1996 年）的底子}：未参加组 1996 年平均收入高达 $15.80$ 千美元（图中 15.8），而参加组培训前只有可怜的 $4.97$ 千美元（图中 5.0）！\\
+  原来，报名参加这个培训项目的人，本来就是当时处境最艰难、失业或收入最低的群体！尽管参加组培训后从 $5.0$ 猛涨到了 $8.6$（而未参加组反而从 $15.8$ 降到了 $10.6$），但由于他们起跑线落后了一万多美元（选择偏误巨大，SLR.4 严重不成立），单看培训后的水平比较，还是矮了 $-2.05$ 千美元。
+
+  \item \textbf{右边：\texttt{JTRAIN2}（随机抽签分配的实验数据 RCT）}\\
+  到了另一项真正用随机抽签分配名额的实验项目里，对照组和培训组被抽签拉到了同一条起跑线上（选择偏误消除）。1978 年培训结束后，对照组平均收入 $4.55$ 千美元，培训组平均收入 $6.35$ 千美元，两组之差为 \textbf{$+1.79$ 千美元}（图中约 $6.35 - 4.55 = 1.80$，因四舍五入略有尾差）！实验证明：\textbf{职业培训确实显著提高了收入！}
+\end{enumerate}
+
+\begin{academicWarn}[全讲点题的一句话]
+同一个问题、用完全相同的 OLS 算术方法，在两份数据里却跑出一负一正两个完全相反的结论。\textbf{决定一条回归线可不可信的，从来不是计算机算得准不准，而是数据里的 $x$ 到底是怎么“分配”给每个人的！}
+\end{academicWarn}
+
+\clearpage

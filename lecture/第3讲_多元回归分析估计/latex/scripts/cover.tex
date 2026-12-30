@@ -1,0 +1,129 @@
+\begin{document}
+
+% ------------------------------------------------------------------------------
+% 封面设计 (Swiss Modernist Cover Page)
+% ------------------------------------------------------------------------------
+\begin{titlepage}
+\thispagestyle{empty}
+
+\noindent
+\begin{minipage}[t]{0.75\textwidth}
+  \vspace{0pt}%
+  \textsf{%
+    {\color{VibrantMagenta}\rule[-2pt]{3pt}{10pt}}\hspace{6pt}%
+    \textbf{\color{AcadBlue}\reportCourseCode}\hspace{6pt}%
+    \textcolor{BorderGray}{\textbar}\hspace{6pt}%
+    \textcolor{SubTextGray}{\small\textbf{\reportCourseTitle}}%
+  }
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.25\textwidth}
+  \vspace{0pt}%
+  \raggedleft
+  \textsf{\small\textcolor{SubTextGray}{\textbf{\reportTerm}}}
+\end{minipage}
+
+\vspace{12pt}
+\noindent
+{\color{AcadBlue}\rule{\dimexpr\linewidth-64pt\relax}{2pt}}%
+{\color{VibrantMagenta}\rule{64pt}{2pt}}
+
+\vspace{32pt}
+
+\noindent
+{\fontsize{13pt}{17pt}\selectfont\sffamily\bfseries\color{VibrantMagenta} 第 3 讲 \textbar\ LECTURE 03}
+
+\vspace{10pt}
+\noindent
+{\fontsize{26pt}{32pt}\selectfont\sffamily\bfseries\color{AcadBlue}\reportTitle}
+
+\vspace{12pt}
+\noindent
+{\fontsize{10.5pt}{15pt}\selectfont\rmfamily\textcolor{SubTextGray}{\reportSubtitle}}
+
+\vspace{20pt}
+\noindent
+{\color{BorderGray}\rule{\linewidth}{0.6pt}}
+
+\vspace{24pt}
+
+\noindent
+\begin{tcolorbox}[
+  enhanced, sharp corners,
+  colback=LightNeutral, boxrule=0pt,
+  borderline west={3pt}{0pt}{AcadBlue},
+  left=14pt, right=14pt, top=12pt, bottom=12pt
+]
+  \textsf{{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{9pt}}\hspace{5pt}\textbf{\color{AcadBlue}\small 摘要导读 // ABSTRACT}}
+  \par\vspace{6pt}
+  \small\textcolor{DarkSlate}{
+    本讲把简单回归的“一条拟合直线”升级为高维空间里的“一张拟合平面”。我们先建立多元模型与 OLS 的一阶条件，
+    再用向量正交投影把“保持其他条件不变”翻译成可以手算的动作；随后用 FWL 定理与长短回归恒等式拆开“控制变量”这把手术刀，
+    解释系数为何会翻转。中段转入无偏性问题：逐条拆解假定 MLR.1—MLR.5，推导 OLS 的无偏性与抽样方差，
+    给出遗漏变量偏误的方向口诀，并用“狭角摇晃”的几何图像说明多重共线性如何膨胀方差。
+    最后落到实用工具：残差自由度 $n-k-1$、误差方差估计 $\hat{\sigma}^2$、回归标准误 $SER$ 与系数标准误，
+    以及高斯—马尔科夫定理所加冕的 BLUE 王冠究竟“最优”在哪里。
+    全讲由一条 6 家门店的手算小案例贯穿，每一条硬核公式都能用计算器复核。
+  }
+  \par\vspace{6pt}
+  \textsf{\footnotesize\textbf{\color{VibrantMagenta}关键词：}\textcolor{DarkSlate}{多元回归 \textbullet\ 正交投影 \textbullet\ FWL 定理 \textbullet\ 长短回归恒等式 \textbullet\ 遗漏变量偏误 \textbullet\ 多重共线性 \textbullet\ BLUE}}
+\end{tcolorbox}
+
+\vfill
+
+\noindent
+\begin{minipage}[b]{0.48\textwidth}
+  \textsf{\small{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}\textbf{\color{AcadBlue}作者与身份标识 // IDENTIFICATION}}
+  \par\vspace{4pt}
+  {\color{AcadBlue}\rule{24pt}{1pt}}{\color{VibrantMagenta}\rule{14pt}{1pt}}{\color{BorderGray}\rule{\dimexpr\linewidth-38pt\relax}{0.4pt}}
+  \vspace{8pt}
+
+  \begin{tabularx}{\linewidth}{@{}l X@{}}
+    \textsf{\footnotesize\color{SubTextGray}讲义作者} & \textbf{\reportAuthor} \\
+    \textsf{\footnotesize\color{SubTextGray}协作方式} & \reportCoopMode \\
+    \textsf{\footnotesize\color{SubTextGray}版本编号} & \textsf{\textbf{\reportVersion}} \\
+    \textsf{\footnotesize\color{SubTextGray}编制日期} & \reportDate \\
+  \end{tabularx}
+\end{minipage}%
+\hfill
+\begin{minipage}[b]{0.48\textwidth}
+  \textsf{\small{\color{VibrantMagenta}\rule[-1pt]{2.5pt}{8.5pt}}\hspace{5pt}\textbf{\color{AcadBlue}课程与审查信息 // EXAMINATION}}
+  \par\vspace{4pt}
+  {\color{AcadBlue}\rule{24pt}{1pt}}{\color{VibrantMagenta}\rule{14pt}{1pt}}{\color{BorderGray}\rule{\dimexpr\linewidth-38pt\relax}{0.4pt}}
+  \vspace{8pt}
+
+  \begin{tabularx}{\linewidth}{@{}l X@{}}
+    \textsf{\footnotesize\color{SubTextGray}课程名称} & \reportCourseTitle \\
+    \textsf{\footnotesize\color{SubTextGray}讲义编号} & \textsf{\textbf{LECTURE 03}} \\
+    \textsf{\footnotesize\color{SubTextGray}适用学期} & \reportTerm \\
+    \textsf{\footnotesize\color{SubTextGray}编印日期} & \reportDate \\
+  \end{tabularx}
+\end{minipage}
+
+\vspace{30pt}
+
+\noindent
+{\color{BorderGray}\rule{\linewidth}{0.4pt}}
+\vspace{6pt}
+
+\noindent
+\textsf{\scriptsize\textcolor{SubTextGray}{ECONOMETRICS \textbullet\ MULTIPLE REGRESSION ANALYSIS: ESTIMATION \textbullet\ INTUITIVE COURSEWARE}}
+\hfill
+\textsf{\scriptsize\textbf{\color{VibrantMagenta}[\hspace{2pt}\reportVersion\ \textbullet\ SWISS GRID SPEC\hspace{2pt}]}}
+
+\end{titlepage}
+
+% ------------------------------------------------------------------------------
+% 目录页 (Table of Contents)
+% ------------------------------------------------------------------------------
+\newpage
+\thispagestyle{plain}
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\tableofcontents
+
+\clearpage
+\pagestyle{fancy}
+\pagenumbering{arabic}
+\setcounter{page}{1}

@@ -1,0 +1,116 @@
+% ==============================================================================
+% 第 6 节｜过原点回归与只含常数的回归
+% ==============================================================================
+\section{给回归线加两把不同的“锁”：过原点回归与只含常数的回归}
+
+前面的标准简单回归，允许木棍同时做“上下平移（$\hat\beta_0$）”和“角度旋转（$\hat\beta_1$）”两个动作。现在看看，如果我们强行锁住其中任意一个自由度，会发生什么有趣的事情？
+
+\subsection{第一把锁：过原点回归（把截距锁死为 $0$）}
+
+有时候从经济常识来看，当 $x = 0$ 时，$y$ 必须也等于 $0$（比如总收入 $x = 0$ 时，按比例交的所得税 $y$ 也应当是 $0$）。这时我们把方程改成\textbf{无截距模型（Regression Through the Origin）}：
+
+\[
+  y = \beta_1 x + u
+\]
+
+在数据平面上，这相当于\textbf{拿一颗铁钉把木棍的左端死死钉在原点 $(0, 0)$ 上}，你只能绕着原点转动角度 $b_1$，再也不能上下滑动了！
+
+同样最小化残差平方和 $\min_{b_1} \sum_{i=1}^n (y_i - b_1 x_i)^2$，对 $b_1$ 求导令其为零，只要 $\sum_{i=1}^n x_i^2 > 0$，就能得到无截距 OLS 斜率估计量（教材常用波浪线小帽 $\tilde\beta_1$ 表示，用来区分含截距的 $\hat\beta_1$）：
+
+\begin{academicDef}[无截距 OLS 斜率估计量]
+\[
+  \tilde\beta_1 = \frac{\sum_{i=1}^{n} x_i y_i}{\sum_{i=1}^{n} x_i^2},
+  \qquad
+  \text{样本拟合线：}\quad \hat y = \tilde\beta_1 x
+\]
+（注意！这个公式里\textbf{全部都没有减去 $\bar x$ 和 $\bar y$}，因为重心已经不在 $(\bar x, \bar y)$，被钉死在 $(0,0)$ 了！）
+\end{academicDef}
+
+\subsubsection{锁住截距的巨大代价（做题高频考点，也是 \texttt{课后习题.txt} Q2 的核心！）}
+
+\begin{enumerate}
+  \item \textbf{残差之和不再保证为零！} 因为少了 $\dfrac{\partial}{\partial b_0}$ 那条一阶条件，只剩下一条 $\sum_{i=1}^n x_i \tilde u_i = 0$，所以 $\sum_{i=1}^n \tilde u_i \neq 0$，直线也\textbf{不一定再经过 $(\bar x, \bar y)$}（同时普通的 $R^2 = 1 - \SSR/\SST$ 甚至可能变成负数！）。
+
+  \item \textbf{一旦真实截距 $\beta_0 \neq 0$，$\tilde\beta_1$ 就会有偏！}\\
+  在假定 SLR.1--SLR.4（$y_i = \beta_0 + \beta_1 x_i + u_i$）下，把 $y_i$ 代入 $\tilde\beta_1$：
+  \[
+    \E(\tilde\beta_1 \mid X) = \beta_1 + \beta_0 \frac{\sum_{i=1}^{n} x_i}{\sum_{i=1}^{n} x_i^2}
+  \]
+  只有当\textbf{真实截距确实为 $\beta_0 = 0$}，或者\textbf{恰好样本均值 $\bar x = 0$（$\sum x_i = 0$）}时，$\tilde\beta_1$ 才是无偏的；只要 $\beta_0 \neq 0$ 且 $\bar x \neq 0$，哪怕样本容量增加到一百万，偏误也永远存在！
+
+  \item \textbf{但它也有个甜头——方差更小}：因为钉死了一端，木棍晃动的范围更小了，即
+  \[
+    \Var(\tilde\beta_1 \mid X) = \frac{\sigma^2}{\sum x_i^2} \;\le\; \frac{\sigma^2}{\sum (x_i-\bar x)^2} = \Var(\hat\beta_1 \mid X)
+  \]
+  不过在真实应用里，多加一个截距的成本微乎其微，为了避开致命偏误，\textbf{除非有非常强硬的理论保证，否则永远建议保留截距！}
+\end{enumerate}
+
+\subsection{第二把锁：只含常数的回归（把斜率锁死为 $0$）}
+
+第 7 版教材新增了一个虽然极简但非常迷人的特例：如果模型里压根不放解释变量 $x$，只留一个常数项：
+
+\[
+  y = \beta_0 + u
+\]
+
+在几何上，这相当于\textbf{给木棍戴上了水平仪，斜率锁死为 $0$}，木棍只能保持完全水平，上下平移。
+
+最小化 $\min_{b_0} \sum_{i=1}^n (y_i - b_0)^2$，求导令零得 $-2\sum (y_i - b_0) = 0$，立刻解出：
+
+\begin{academicNote}[一个漂亮的小结论]
+\[
+  \hat\beta_0 = \bar y
+\]
+原来，\textbf{算所有人的样本平均数 $\bar y$，本身就是在做“只含常数的最小二乘回归”！}
+\end{academicNote}
+
+\subsection{一张表对比“回归线的三副面孔”}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{标准含截距回归、过原点回归与只含常数回归的三副面孔对比。}
+\label{tab:three-faces}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.35cm} L L @{}}
+\toprule
+\textbf{\color{AcadBlue}回归类型} & \textbf{\color{AcadBlue}模型写法 / 自由度控制} & \textbf{\color{AcadBlue}OLS 估计量与两条正交条件} \\
+\midrule
+\textbf{标准含截距回归} &
+$y = \beta_0 + \beta_1 x + u$\newline 自由平移 + 自由旋转 &
+$\hat\beta_1 = \dfrac{\sum d_i y_i}{\sstx},\ \hat\beta_0 = \bar y - \hat\beta_1 \bar x$\newline
+$\sum \hat u_i = 0$：\textbf{是}（永远成立）\newline
+$\sum x_i \hat u_i = 0$：\textbf{是}（永远成立） \\
+\addlinespace
+\textbf{过原点回归} &
+$y = \beta_1 x + u$\newline 左端钉在 $(0,0)$，只能旋转 &
+$\tilde\beta_1 = \dfrac{\sum x_i y_i}{\sum x_i^2}$\newline
+$\sum \tilde u_i = 0$：\textbf{否}（除非 $\bar x = 0$ 等特殊情况）\newline
+$\sum x_i \tilde u_i = 0$：\textbf{是}（唯二条件退化成唯一条件） \\
+\addlinespace
+\textbf{只含常数回归} &
+$y = \beta_0 + u$\newline 斜率锁平为 $0$，只能平移 &
+$\hat\beta_0 = \bar y$\newline
+$\sum \hat u_i = 0$：\textbf{是}（$\sum (y_i - \bar y) = 0$）\newline
+$\sum x_i \hat u_i = 0$：不适用（无 $x$） \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\linewidth]{FIG-07.pdf}
+\caption{FIG-07\ \ 回归线的两把锁：自由含截距回归 vs 过原点回归 vs 只含常数回归。}
+\label{fig:fig07}
+\end{figure}
+
+\begin{academicNote}[读图要点 // FIG-07]
+\textbf{核心目的}：一图区分标准 OLS、过原点回归和只含常数回归的几何动作及各自损失的约束。三张面板使用同一组偏离原点、有正斜率趋势的散点。
+
+\textbf{左面板（标准回归）}：过重心 $(\bar x, \bar y)$ 的最优贴合斜线，标注“自由平移 + 旋转，上下拉力/力矩全平衡”。
+
+\textbf{中面板（过原点回归）}：一颗醒目的红色图钉钉在 $(0,0)$ 处，射线强行从原点出发穿过点群，明显比点群左高右低更陡（正偏误），标注“牺牲无偏性换更小方差，$\sum \tilde u_i \neq 0$”。
+
+\textbf{右面板（只含常数回归）}：一条水平的 $\hat y = \bar y$ 直线，两侧标注水平锁定标志，标注“斜率锁死为 $0$，停在 $y$ 的样本均值”。
+\end{academicNote}
+
+\clearpage
