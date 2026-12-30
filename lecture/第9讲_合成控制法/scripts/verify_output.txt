@@ -1,0 +1,28 @@
+﻿=== U2 Blueprint Teaching Example (A, B, C) ===
+v=0.00 | w_B=0.250, w_C=0.750 | feat=(3.00, 1.00) | feat_loss=0.000 | pre_syn=[11.0, 13.0, 15.0] | pre_mspe=2.2500
+v=0.25 | w_B=0.375, w_C=0.625 | feat=(2.50, 1.50) | feat_loss=0.750 | pre_syn=[10.5, 12.5, 14.5] | pre_mspe=1.0000
+v=0.50 | w_B=0.500, w_C=0.500 | feat=(2.00, 2.00) | feat_loss=1.000 | pre_syn=[10.0, 12.0, 14.0] | pre_mspe=0.2500
+v=0.75 | w_B=0.625, w_C=0.375 | feat=(1.50, 2.50) | feat_loss=0.750 | pre_syn=[9.5, 11.5, 13.5] | pre_mspe=0.0000
+v=1.00 | w_B=0.750, w_C=0.250 | feat=(1.00, 3.00) | feat_loss=0.000 | pre_syn=[9.0, 11.0, 13.0] | pre_mspe=0.2500
+Optimal syn_all=[9.5, 11.5, 13.5, 15.5, 17.5], gaps=[0.0, 0.0, 0.0, -2.0, -3.0], t=5 pct=-17.14%
+Spillover t=4: syn=16.75, gap=-3.25, bias=-1.25
+Drop B (C only) pre_mspe=6.25
+
+=== Case Studies (Basque & California) Arithmetic Checks ===
+Basque weights sum = 1.0000, Table 3 pre-GDP diff = 14.66
+California 5 positive weights sum = 1.000
+Placebo rank 1/20 = 0.0500
+
+=== Exam Questions Verification ===
+Q1 3-donor affine match for (1,1) with sum=1 requires negative weight: [1.5000000000000007, 1.5000000000000007, -2.000000000000001]
+Q2 v=0.0 | w=(0.0, 1.0) | feat=(6.0, 2.0) | feat_loss= 0.00 | pre_syn=[10.0, 15.0] | pre_mspe= 37.00
+Q2 v=0.2 | w=(0.2, 0.8) | feat=(5.2, 2.8) | feat_loss= 2.56 | pre_syn=[12.0, 17.0] | pre_mspe= 17.00
+Q2 v=0.4 | w=(0.4, 0.6) | feat=(4.4, 3.6) | feat_loss= 3.84 | pre_syn=[14.0, 19.0] | pre_mspe=  5.00
+Q2 v=0.6 | w=(0.6, 0.4) | feat=(3.6, 4.4) | feat_loss= 3.84 | pre_syn=[16.0, 21.0] | pre_mspe=  1.00
+Q2 v=0.8 | w=(0.8, 0.2) | feat=(2.8, 5.2) | feat_loss= 2.56 | pre_syn=[18.0, 23.0] | pre_mspe=  5.00
+Q2 v=1.0 | w=(1.0, 0.0) | feat=(2.0, 6.0) | feat_loss= 0.00 | pre_syn=[20.0, 25.0] | pre_mspe= 17.00
+Q2 optimal syn=[16.0, 21.0, 26.0, 31.0], gaps=[1.0, -1.0, 5.0, 8.0], pct3=19.23%, pct4=25.81%
+Q4 spillover t=3: syn=29.0, gap=2.0, bias=-3.0
+Q5 kept under 2x pre-MSPE (5/6): ['T', 'C1', 'C2', 'C3', 'C5']
+Q5 kept sorted by post_MSPE: [('T', 49.0), ('C3', 20.0), ('C2', 18.0), ('C5', 6.0), ('C1', 4.5)]
+Q5 all sorted by post/pre ratio: [('C5', 60.0), ('T', 49.0), ('C4', 20.0), ('C2', 12.0), ('C3', 10.0), ('C1', 9.0)]

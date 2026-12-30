@@ -1,0 +1,51 @@
+% ==============================================================================
+% 附录：全章视觉资产总索引
+% ==============================================================================
+\section*{附录｜给后续制图与动画制作 Agent 的全章视觉资产总索引}
+\addcontentsline{toc}{section}{附录｜全章视觉资产总索引}
+
+本讲义在正文中已嵌入 \textbf{4 张原课件实证图片}（均取自原课件 \texttt{pics/} 目录，已实测核对坐标与曲线细节）以及 \textbf{8 张新增视觉资产}。全章视觉统一采用课程配色规范：\textcolor{AcadBlue}{\textbf{深蓝}}（真实处理单位 / 特征凸包）、\textcolor{CodeGreen}{\textbf{翡翠绿}}（合成控制曲线 / 最优权重切点）、\textcolor{VibrantMagenta}{\textbf{品红}}（误差缺口 / 外溢偏差 / 警报高亮）、\textbf{琥珀金}（目标特征点 / 基准对照），并尽量共享同一套可复现代码与数值断言。
+
+\begin{table}[H]
+\centering
+\caption{第 9 讲全章视觉资产总索引（新增资产 9-1--9-8 与 4 张原课件实证图）}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}P{1.1cm} P{1.9cm} P{2.2cm} P{1.4cm} P{7.9cm}@{}}
+\toprule[1.1pt]
+\tablab{资产编号} & \tablab{所在章节} & \tablab{资产类型} & \tablab{处理方式} & \tablab{核心视觉元素与关键验收标准} \\
+\midrule[0.6pt]
+\texttt{9-1} & 第 0 节 工具 2 & 静态矢量双栏图 & \textbf{新增} & 凸组合围栏 vs 无限外推：左图 4 供体浅蓝凸包内含合成点；右图线性回归越过边界虚线外推 \\
+\addlinespace[3pt]
+\texttt{9-2} & U1 $\cdot$ 1.2 & 静态双栏对照图 & \textbf{新增} & DID 生硬平行平移失真 vs SCM 加权对齐起跑线与爬坡斜率 \\
+\addlinespace[3pt]
+\texttt{9-3} & U2 $\cdot$ 2.2 & 静态图 + 交互滑块动画（蓝图 F1） & \textbf{新增} & $1:1$ 等尺度 $[0, 4.5]^2$ 平面画 $B(0,4)$--$C(4,0)$ 线段与 $A(1,1)$；标出 $(2,2)$ 与 $(1.5,2.5)$ 及偏差折线 $(-0.5,-1.5)$；动画随 $v \in [0,1]$ 变形椭圆切点 \\
+\addlinespace[3pt]
+\texttt{9-4} & U2 $\cdot$ 2.3 & 双面板对偶图（蓝图 F2） & \textbf{新增} & 左面板 $L(w;v)$ 抛物线对比 $v=0.50$ 谷底 $(0.50,1)$ 与 $v=0.75$ 谷底 $(0.625,0.75)$；右面板 $(2v-1.5)^2$ 五点曲线高亮 $(0.75,0)$，红叉标记 $v=0,1$ 陷阱 \\
+\addlinespace[3pt]
+\texttt{9-5} & U2 $\cdot$ 2.4 & 趋势+差值双联图 + 外溢对照小多图（蓝图 F3 \& F4） & \textbf{新增} & 上主图 A vs 合成 A 在 $t=1$--$3$ 重合、$t=4,5$ 分岔出 $-2,-3$；下小多图并排基准与 B 第 4 期 $14 \to 16$ 外溢（差值 $-2 \to -3.25$），两图前期均为 $0$ \\
+\addlinespace[3pt]
+\textbf{原图 1} & U2 $\cdot$ 2.5 & 原课件实证图 & \textbf{保留}（可选重绘高清矢量化） & \texttt{pics/basque\_gdp\_trend.png}：1955--1997 年实线 vs 虚线，纵轴 1986 年千美元 \texttt{4--11}，展示 1975 年后约 10\% 缺口 \\
+\addlinespace[3pt]
+\texttt{9-6} & U2 $\cdot$ 2.5 & 3D 凸包投影图 & \textbf{新增} & 3D 多面体凸包，巴斯克落于高工业侧棱外上方，投影垂足落于 Catalonia--Madrid 边界棱（$0.8508 / 0.1492$），说明稀疏性几何根源 \\
+\addlinespace[3pt]
+\texttt{9-7} & U3 $\cdot$ 3.2 & 静态双栏示意图 & \textbf{新增} & 只对齐均值导致交叉“X”伪拟合 vs 钉入 \texttt{cigsale(1975)}、\texttt{(1980)}、\texttt{(1988)} 三颗图钉锁死全轨迹 \\
+\addlinespace[3pt]
+\textbf{原图 2--3} & U3 $\cdot$ 3.2 & 原课件实证图 & \textbf{保留}（可选高清配色重绘） & \texttt{pics/california\_cigsale\_trend.png}（1988 竖点虚线，2000 年约 41--42 vs 67--68 包）与 \texttt{pics/treatment\_effect\_gap.png}（1989 竖虚线，末期跌至约 $-26$ 包） \\
+\addlinespace[3pt]
+\textbf{原图 4} & U4 $\cdot$ 4.3 & 原课件实证图 & \textbf{保留} & \texttt{pics/placebo\_test.png}：加州粗黑线与 19 个达标控制州细灰线对比，1988 后加州沉底 \\
+\addlinespace[3pt]
+\texttt{9-8} & U4 $\cdot$ 4.4 & 筛选对比图 + Post/Pre 比值排行图 & \textbf{新增} & 左图演示超 2 倍 $\MSPE_{\text{pre}}$ 噪点曲线被剔除；右图横向条形排行展示 Post/Pre $\MSPE$ 比值及零分母敏感提示 \\
+\bottomrule[1.1pt]
+\end{tabular}
+\end{table}
+
+\begin{academicNote}[30 秒自测：合上讲义前，先回答这 3 个问题]
+\begin{enumerate}
+  \item 为什么 $\MSPE_{\text{pre}}$ 已经等于 $0$ 的 $v$ 未必是好的 $\mathbf{V}^*$？（提示：回到 U2 $\cdot$ 2.3 的“照妖镜”表）
+  \item 干预前拟合得严丝合缝，为什么干预后的差值仍可能严重有偏？请把 $\hat{\alpha}_{1t} - \alpha_{1t}$ 的右端写出来。（提示：U3 $\cdot$ 3.1）
+  \item 如果一个研究中筛选后只剩 10 个达标地区，第 1 名的经验 $p$ 值最低只能是多少？为什么？（提示：U4 $\cdot$ 4.3 前提 C）
+\end{enumerate}
+\end{academicNote}
+
+\clearpage

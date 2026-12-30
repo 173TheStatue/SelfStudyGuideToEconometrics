@@ -1,0 +1,352 @@
+% ==============================================================================
+% 第二单元（U2）：核心算法大解剖
+% ==============================================================================
+\section{第二单元（U2）：核心算法大解剖——两层权重怎么求？怎么算差值？}
+
+% ------------------------------------------------------------------------------
+\subsection{先别急着背公式：认识我们的“A 市、B 市、C 市”手算实验沙盘}
+
+为了让你不用看几万字的程序代码就能亲手算出 SCM 的最优解，我们按照教学蓝图构造了一张\textbf{超级干净的迷你面板数据集}。
+
+故事背景很简单：
+\begin{itemize}
+  \item \textbf{A 市}是处理单位，在第 4 期初受到一项政策冲击；
+  \item 候选供体池里只有两个城市：\textbf{B 市}和\textbf{C 市}；
+  \item 每座城市有两项标准化到同一尺度的经济特征（比如 $x_a$ 代表产业指数，$x_b$ 代表人口指数）；
+  \item 我们先\textbf{只看两项预测特征}，暂时把结果数据遮住！
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{手算沙盘的两项标准化经济特征（A 市为处理单位，B、C 为候选供体）}
+\small
+\begin{tabularx}{\linewidth}{@{}Lrr@{}}
+\toprule[1.1pt]
+\tablab{地区} & \tablab{特征 $x_a$} & \tablab{特征 $x_b$} \\
+\midrule[0.6pt]
+\textbf{A（受干预城市）} & 1 & 1 \\
+B（候选供体 1） & 0 & 4 \\
+C（候选供体 2） & 4 & 0 \\
+\bottomrule[1.1pt]
+\end{tabularx}
+\end{table}
+
+请你停下来想一个问题：\textbf{单挑 B 市或者单挑 C 市，能完美代表 A 市吗？}
+\begin{itemize}
+  \item B 市的特征是 $(0, 4)$，A 市是 $(1, 1)$，差太远；
+  \item C 市的特征是 $(4, 0)$，A 市是 $(1, 1)$，也差太远！
+\end{itemize}
+
+那好，我们把 B 市占权重 $w$、C 市占权重 $1-w$（满足 $0 \le w \le 1$）混在一起，看看能合成出什么特征来。利用第 0 节学过的列向量乘法：
+
+\[
+\mathbf{x}_1 = \begin{pmatrix} 1 \\ 1 \end{pmatrix}, \qquad
+\mathbf{X}_0 = \begin{pmatrix} 0 & 4 \\ 4 & 0 \end{pmatrix}, \qquad
+\mathbf{w} = \begin{pmatrix} w \\ 1 - w \end{pmatrix}
+\]
+
+于是，“合成 A 市”的两项特征就是：
+
+\[
+\mathbf{X}_0 \mathbf{w} = w \begin{pmatrix} 0 \\ 4 \end{pmatrix} + (1-w) \begin{pmatrix} 4 \\ 0 \end{pmatrix} = \begin{pmatrix} 4(1-w) \\ 4w \end{pmatrix}
+\]
+
+\textbf{等等，发现奇妙的事了吗？}
+
+不管你把比例 $w$ 调成 $0$、$0.5$ 还是 $0.75$，合成点 $\big(4(1-w),\; 4w\big)$ 的\textbf{横纵坐标加起来永远等于 $4$}！也就是说，所有合法的“合成 A 市”，全部被锁死在了连接 $B(0, 4)$ 和 $C(4, 0)$ 的这条斜线段 $x_a + x_b = 4$ 上！
+
+而真实的 $A(1, 1)$ 坐标和只有 $2$，\textbf{它落在 $B$--$C$ 线段的外面！}
+
+这意味着：\textbf{在这个案例里，没有任何一组非负权重能把两项特征同时变成 $(1, 1)$——完美匹配做不到，我们必须在“离 $x_a=1$ 近一点”和“离 $x_b=1$ 近一点”之间做权衡！}
+
+% ------------------------------------------------------------------------------
+\subsection{第一层（内层优化）：给定特征权重 $\mathbf{V}$，找最优地区权重 $\mathbf{w}^*(\mathbf{V})$}
+
+既然不可能两全其美，那我们就要问一句：\textbf{特征 $x_a$ 和特征 $x_b$，到底哪一个对结果 $y$ 更重要？}
+
+在计量模型里，这由一个 $K \times K$ 的\textbf{非负对角矩阵 $\mathbf{V}$} 来拍板：
+
+\[
+\mathbf{V} = \begin{pmatrix}
+v_1 & 0 & \cdots & 0 \\
+0 & v_2 & \cdots & 0 \\
+\vdots & \vdots & \ddots & \vdots \\
+0 & 0 & \cdots & v_K
+\end{pmatrix}
+\]
+
+对角线上的数字 $v_k \ge 0$ 就是第 $k$ 项特征的“重要度评分”。一旦我们\textbf{暂时固定了矩阵 $\mathbf{V}$}，内层优化的目标函数就是标准的有约束二次规划问题：
+
+\[
+\min_{\mathbf{w}}\; \underbrace{(\mathbf{x}_1 - \mathbf{X}_0 \mathbf{w})^{\mathrm{T}}}_{\text{特征误差行向量}} \underbrace{\mathbf{V}}_{\text{特征重要度对角阵}} \underbrace{(\mathbf{x}_1 - \mathbf{X}_0 \mathbf{w})}_{\text{特征误差列向量}}
+\]
+\[
+\text{s.t.}\quad w_j \ge 0 \;\; (j = 2, \dots, J+1), \qquad \sum_{j=2}^{J+1} w_j = 1
+\]
+
+\begin{academicNote}[小技巧：为什么教学时可以设对角元之和等于 1？]
+仔细看目标函数：如果你把矩阵 $\mathbf{V}$ 整体乘以 $10$（比如把 $(0.75, 0.25)$ 变成 $(7.5, 2.5)$），总损失只是整体放大了 10 倍，\textbf{但碗底在横轴上的位置 $\mathbf{w}^*(\mathbf{V})$ 一点都不会挪动！}
+
+为了消去这种无意义的缩放自由度，在我们的教学手算例子里，不妨直接把两个特征权重归一化，设 $\mathbf{V} = \diag(v,\; 1-v)$，其中 $0 \le v \le 1$！这样整个外层只剩下一个干干净净的参数 $v$。（在实际软件数值求解大问题时，一般程序还会专门检查 $\mathbf{V}$ 对角元不全为零，以及内层二次规划最优解是否唯一。）
+\end{academicNote}
+
+现在把我们的沙盘数据代进去手算一遍！
+
+先算出特征误差列向量（A 市特征减去合成特征）：
+
+\[
+\mathbf{x}_1 - \mathbf{X}_0 \mathbf{w} = \begin{pmatrix} 1 \\ 1 \end{pmatrix} - \begin{pmatrix} 4 - 4w \\ 4w \end{pmatrix} = \begin{pmatrix} 4w - 3 \\ 1 - 4w \end{pmatrix}
+\]
+
+再代入加权平方和公式（记住 $\mathbf{V} = \diag(v, 1-v)$）：
+
+\[
+L(w; v) = v(4w - 3)^2 + (1 - v)(1 - 4w)^2
+\]
+
+现在把 $v$ 当成一个暂时给定的已知常数，沿着 $B$--$C$ 线段找让 $L(w; v)$ 最小的碗底！我们对 $w$ 求一阶导数：
+
+\begin{align*}
+\frac{\partial L}{\partial w}
+&= 2v(4w - 3) \cdot 4 + 2(1 - v)(1 - 4w) \cdot (-4) \\
+&= 8v(4w - 3) + 8(1 - v)(4w - 1) \\
+&= 8\Big[ 4vw - 3v + 4(1 - v)w - (1 - v) \Big] \\
+&= 8(4w - 1 - 2v)
+\end{align*}
+
+检验二阶导数：$\dfrac{\partial^2 L}{\partial w^2} = 32 > 0$，开口稳稳朝上！令一阶导数等于 $0$：
+
+\[
+4w - 1 - 2v = 0 \quad \Longrightarrow \quad w^*(v) = \frac{1}{4} + \frac{1}{2} v = 0.25 + 0.5 v
+\]
+
+别忘了第 0 节提醒的“检查围栏”步骤！因为 $v \in [0, 1]$，所以 $w^*(v)$ 永远落在 $[0.25,\; 0.75]$ 这段闭区间内，稳稳处于 $[0, 1]$ 的安全围栏里，它就是\textbf{约束下的唯一最优解}！
+
+停下来品一下这个公式里的\textbf{几何美感}：
+\begin{itemize}
+  \item 当 $v = 0.50$（两项特征一样重要）时，等值线是一个正圆形，离 $A(1,1)$ 最近的就是线段正中点 $w^*(0.50) = 0.50$，合成特征为 $(2, 2)$；
+  \item 当 \textbf{$v$ 变大}（比如 $v = 0.75$，代表我们更看重 $x_a$ 的匹配，惩罚 $x_a$ 的系数是 $x_b$ 的 3 倍），等高线变成竖向压扁、横向收紧的椭圆形！为了压低 $x_a$ 的误差，公式会自动增加 $x_a = 0$ 的 \textbf{B 市} 的权重（$w^*(0.75) = 0.625$），把合成点沿着 $B$--$C$ 连线往左上方拉到 $(1.5, 2.5)$，让它的横坐标 $1.5$ 更靠拢 A 市的 $1$！
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\animategraphics[autoplay,loop,controls={play,stop,step,speed},width=0.97\linewidth]{8}{_anim/anim_9-3}{0}{24}
+\caption{特征空间可达线段与特征权重 $v$ 的椭圆切点（对应视觉资产 9-3，PDF 内嵌 25 帧逐帧动画）。在 $1:1$ 等比例特征平面上画出 $B(0,4)$ 与 $C(4,0)$ 连成的可达凸包线段 $x_a + x_b = 4$，并标出线段之外的 $A(1,1)$；当 $v$ 从 $0$ 变到 $1$，围绕 $A$ 的加权等高线由水平扁椭圆平滑变为正圆（$v=0.5$）再变为竖直扁椭圆，其在线段上的唯一切点也由 $(3,1)$ 丝滑滑到 $(1,3)$——改 $v$ 就是在扭动椭圆尺子，拉着切点沿线段跑。图下控制条可播放／暂停／单步，需 Acrobat 等支持 JavaScript 的阅读器。}
+\label{fig:9-3}
+\end{figure}
+
+% ------------------------------------------------------------------------------
+\subsection{第二层（外层优化）：怎样用“干预前的结果走势”选出最佳 $\mathbf{V}^*$？}
+
+前面只看了两项特征，我们已经知道：\textbf{每给一个 $v$，内层就能算出一个 $\mathbf{w}^*(v)$。}
+问题来了：天下那么多组 $v$，到底听哪一个的？
+
+\begin{academicWarn}[致命误区警告：千万别用内层特征损失 $L(w^*; v)$ 来挑 $v$！]
+你自己算算看：如果设 $v = 0$（也就是完全不在乎 $x_a$，只看 $x_b$），那么内层只要让 $w_B = 0.25$，就能把合成点的 $x_b$ 精准凑到 $1.0$，于是内层加权特征损失 $L = 0 \cdot (-2)^2 + 1 \cdot (0)^2 = \mathbf{0}$！
+
+这不是作弊吗？不同 $v$ 改变了“打分规则”，你自己改卷子权重把某一科权重设成 0 分，总扣分当然变 0，但这根本不是真的好！
+\end{academicWarn}
+
+因此，跨过不同的 $v$ 进行大比拼时，必须拉到\textbf{一把全国统一、不偏不倚的共同尺子}下面——\textbf{看看谁合成出来的地区，在政策还没开始之前的真实结果（比如人均 GDP、销量）走势上，和 A 市贴得最紧！}
+
+现在，我们终于可以揭开沙盘数据\textbf{干预前 3 期}（$T_0 = 3$，$t = 1, 2, 3$）结果变量的盖头了！
+
+\begin{table}[H]
+\centering
+\caption{沙盘数据干预前 3 期的结果变量（$T_0 = 3$）}
+\small
+\begin{tabularx}{\linewidth}{@{}Lrrr@{}}
+\toprule[1.1pt]
+\tablab{时期 $t$} & \tablab{A 的真实结果 $y_{At}$} & \tablab{B 的真实结果 $y_{Bt}$} & \tablab{C 的真实结果 $y_{Ct}$} \\
+\midrule[0.6pt]
+$1$（干预前） & 9.5 & 8 & 12 \\
+$2$（干预前） & 11.5 & 10 & 14 \\
+$3$（干预前） & 13.5 & 12 & 16 \\
+\bottomrule[1.1pt]
+\end{tabularx}
+\end{table}
+
+在 Abadie 等人的外层公式里，干预前这 $T_0$ 期的真实结果组成向量 $\mathbf{z}_1$（此处 $\mathbf{z}_1 = (9.5, 11.5, 13.5)^{\mathrm{T}}$）与供体结果矩阵 $\mathbf{Z}_0$（此处为 $3 \times 2$ 矩阵）。外层优化的目标，就是挑出使\textbf{干预前均方预测误差（$\MSPE_{\text{pre}}$）}最小的 $\mathbf{V}$：
+
+\[
+\min_{\mathbf{V}}\; \frac{1}{T_0} \Big(\mathbf{z}_1 - \mathbf{Z}_0 \mathbf{w}^*(\mathbf{V})\Big)^{\mathrm{T}} \Big(\mathbf{z}_1 - \mathbf{Z}_0 \mathbf{w}^*(\mathbf{V})\Big) = \frac{1}{T_0} \sum_{t=1}^{T_0} \Big( y_{1t} - \tilde{y}_{1t}(\mathbf{w}^*(\mathbf{V})) \Big)^2
+\]
+
+我们来亲手代入算一遍！观察表格里前 3 期的 $B$ 和 $C$，正好每一期都相差 $y_{Ct} - y_{Bt} = 4$。所以对于任意权重 $w$：
+\begin{itemize}
+  \item 合成 A 的第 $t$ 期结果是：$\tilde{y}_{At}(w) = w y_{Bt} + (1 - w) y_{Ct} = y_{Ct} - 4w$；
+  \item 真实 A 减去合成 A 的每一期误差刚好都是：
+  \begin{itemize}
+    \item $t=1$: $9.5 - (12 - 4w) = 4w - 2.5$；
+    \item $t=2$: $11.5 - (14 - 4w) = 4w - 2.5$；
+    \item $t=3$: $13.5 - (16 - 4w) = 4w - 2.5$。
+  \end{itemize}
+\end{itemize}
+
+把内层公式 $w^*(v) = 0.25 + 0.5 v$ 塞进去，立马化简出一道清爽到令人感动的外层函数：
+
+\[
+4w^*(v) - 2.5 = 4(0.25 + 0.5 v) - 2.5 = 1 + 2v - 2.5 = 2v - 1.5
+\]
+
+于是外层目标函数就是：
+
+\[
+\MSPE_{\text{pre}}(v) = \frac{1}{3} \sum_{t=1}^{3} (2v - 1.5)^2 = (2v - 1.5)^2
+\]
+
+平方最小只能是 $0$！令 $2v - 1.5 = 0$，一步秒解：
+
+\[
+v^* = 0.75 \quad \Longrightarrow \quad w_B^* = 0.25 + 0.5 \times 0.75 = \mathbf{0.625}, \qquad w_C^* = 1 - 0.625 = \mathbf{0.375}
+\]
+
+为了让你把“两层选拔机制”彻底看透，我们列一张从 $v=0$ 到 $v=1$ 的 5 组候选巡检表（可当作考场手算和程序核对标准表）：
+
+\begin{table}[H]
+\centering
+\caption{从 $v=0$ 到 $v=1$ 的 5 组候选巡检表（双层选拔机制全流程）}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}Q{1.35cm} Q{1.85cm} M{2.25cm} M{3.3cm} M{3.5cm} M{2.6cm}@{}}
+\toprule[1.1pt]
+\tablab{特征权重 $v$} & \tablab{内层最优 $w_B^*(v)$} & \tablab{合成特征 $(x_a, x_b)$} & \tablab{特征加权损失 $L(w^*;v)$} & \tablab{前 3 期合成结果} & \tablab{干预前 $\MSPE_{\text{pre}}$} \\
+\midrule[0.6pt]
+$0.00$ & $0.250$ & $(3.0,\; 1.0)$ & $0.000$（骗局：只看 $x_b$） & $(11.0,\; 13.0,\; 15.0)$ & $2.2500$ \\
+$0.25$ & $0.375$ & $(2.5,\; 1.5)$ & $0.750$ & $(10.5,\; 12.5,\; 14.5)$ & $1.0000$ \\
+$0.50$ & $0.500$ & $(2.0,\; 2.0)$ & $1.000$ & $(10.0,\; 12.0,\; 14.0)$ & $0.2500$ \\
+\textbf{\color{VibrantMagenta}$0.75$} & \textbf{\color{VibrantMagenta}$0.625$} & \textbf{\color{VibrantMagenta}$(1.5,\; 2.5)$} & \textbf{\color{VibrantMagenta}$0.750$} & \textbf{\color{VibrantMagenta}$(9.5,\; 11.5,\; 13.5)$} & \textbf{\color{VibrantMagenta}$0.0000$（胜出！）} \\
+$1.00$ & $0.750$ & $(1.0,\; 3.0)$ & $0.000$（骗局：只看 $x_a$） & $(9.0,\; 11.0,\; 13.0)$ & $0.2500$ \\
+\bottomrule[1.1pt]
+\end{tabular}
+\end{table}
+
+看清楚这面“照妖镜”了吗？
+\begin{itemize}
+  \item 在 $v=0$ 和 $v=1$ 时，内层特征加权损失都是 $0$，看似完美，实则因为各自抛弃了一项特征，导致历史轨迹的 $\MSPE_{\text{pre}}$ 分别高达 $2.25$ 和 $0.25$；
+  \item 只有外层在 $v^* = 0.75$ 处找到了真命天子：\textbf{尽管特征空间因为线段限制没法 0 误差（$x_a$ 差 $-0.5$，$x_b$ 差 $-1.5$），但按照这套最看重 $x_a$ 的配方调出来的 $\mathbf{w}^* = (0.625, 0.375)^{\mathrm{T}}$，精准复刻了 A 市前 3 期的全部历史走势（$\MSPE_{\text{pre}} = 0$）！}
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.97\linewidth]{9-4.pdf}
+\caption{双层嵌套优化的“找碗底”机制：内层曲线 vs 外层抛物线（对应视觉资产 9-4）。左图解决给定特征权重后如何最优配比城市（两条开口朝上的抛物线，谷底分别落在 $(0.50,\,1.00)$ 与 $(0.625,\,0.75)$）；右图用同一把历史误差尺子裁判哪套特征权重最靠谱，唯一外层赢家 $v^*=0.75$ 被高亮为翡翠绿五角星，两端 $v=0,1$ 则以红叉警报标出“内层损失虽为 0，外层历史拟合却很差”。}
+\label{fig:9-4}
+\end{figure}
+
+% ------------------------------------------------------------------------------
+\subsection{第三步：冻结权重！向外延伸画出反事实路径与“处理效应差值”}
+
+配方已经由政策之前的数据一锤定音了：\textbf{$62.5\%$ 的 B 市 + $37.5\%$ 的 C 市。}
+
+从这一刻起，\textbf{请记住一条铁律：这组地区权重 $\mathbf{w}^*$ 在整个样本期间（包括政策实施之后）必须彻底冻结、一分一毫都不能再改！} 为什么？因为政策发生之后，真实 A 市已经被政策改变了，如果你还去用干预后的数据重算权重，等于用“受过伤的模样”去配对替身，反事实就彻底毁了！
+
+现在我们揭开第 4、5 期（政策干预之后）的真实数据，用\textbf{冻结后的 $\mathbf{w}^*$} 算出合成 A 市的后续走向，再按下式计算每一期的\textbf{合成控制估计量（Synthetic Control Estimator）}：
+
+\[
+\hat{\alpha}_{1t} \equiv y_{1t} - \sum_{j=2}^{J+1} w_j^* y_{jt} \qquad (t = T_0+1, \dots, T)
+\]
+
+\begin{table}[H]
+\centering
+\caption{冻结权重后逐期计算合成 A 市与处理效应差值（$t = 4, 5$）}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}c rr L c Q{1.9cm}@{}}
+\toprule[1.1pt]
+\tablab{时期 $t$} & \tablab{B 的观测} & \tablab{C 的观测} & \tablab{合成 A 的手算（$0.625 B + 0.375 C$）} & \tablab{真实 A} & \tablab{估计差值 $\hat{\alpha}_{At}$} \\
+\midrule[0.6pt]
+$4$（干预第 1 期） & 14 & 18 & $0.625 \times 14 + 0.375 \times 18 = 8.75 + 6.75 = \mathbf{15.5}$ & $13.5$ & $13.5 - 15.5 = \mathbf{-2.0}$ \\
+\addlinespace[2pt]
+$5$（干预第 2 期） & 16 & 20 & $0.625 \times 16 + 0.375 \times 20 = 10.0 + 7.5 = \mathbf{17.5}$ & $14.5$ & $14.5 - 17.5 = \mathbf{-3.0}$ \\
+\bottomrule[1.1pt]
+\end{tabularx}
+\end{table}
+
+解读结果（考场答题标准话术）：
+\begin{itemize}
+  \item 如果识别假设成立，我们估计这项政策让 A 市的结果在第 4 期降低了 \textbf{2 个单位}，在第 5 期扩大到降低了 \textbf{3 个单位}；
+  \item 如果题目问“第 5 期\textbf{相对于无政策反事实水平}下降了百分之多少？”，注意\textbf{分母是当期的合成反事实值 $17.5$}（不是政策前的旧基数，也不是已经受损的 $14.5$）：
+  \[
+  \text{相对变化比例} = \frac{-3.0}{17.5} \approx -17.14\% \quad \text{（即较反事实下降约 } 17.14\%\text{）}
+  \]
+\end{itemize}
+
+为了帮你在脑海里把“直觉、数字、公式、代码”四条线拧成一股绳，看一眼下面这张全景对齐表：
+
+\begin{table}[H]
+\centering
+\caption{“直觉—数字—公式—算法”四条线的全景对齐表}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}L L L L@{}}
+\toprule[1.1pt]
+\tablab{直觉与几何含义} & \tablab{本沙盘数值实例} & \tablab{数学公式对应} & \tablab{算法 / 矩阵操作} \\
+\midrule[0.6pt]
+沿供体连线调配混合点 & $B(0,4)$ 与 $C(4,0)$ 的比例混合 & $\mathbf{X}_0 \mathbf{w}$，其中 $\mathbf{w}=(w, 1-w)^{\mathrm{T}}$ & 构造 $K \times J$ 特征矩阵与权重列向量相乘 \\
+\addlinespace[2pt]
+更重视某个特征，就放大它的罚分 & $v=0.75$ 时 $x_a$ 误差系数是 $x_b$ 的 3 倍 & $(\mathbf{x}_1 - \mathbf{X}_0\mathbf{w})^{\mathrm{T}}\mathbf{V}(\mathbf{x}_1 - \mathbf{X}_0\mathbf{w}) = \sum v_k e_k^2$ & 固定 $\mathbf{V}$，求解约束二次规划得 $\mathbf{w}^*(\mathbf{V})$ \\
+\addlinespace[2pt]
+用历史结果评判哪套特征权重有效 & $v=0.50$ 前期差 $-0.5$，$v=0.75$ 差 $0$ & $\frac{1}{T_0}\|\mathbf{z}_1 - \mathbf{Z}_0 \mathbf{w}^*(\mathbf{V})\|_2^2$ & 逐候选计算前 $T_0$ 期误差平方均值，取最小 \\
+\addlinespace[2pt]
+冻结配方把合成地区延伸到未来 & 第 5 期合成 $17.5$，真实 $14.5$，差 $-3$ & $\hat{\mathbf{y}}_1^* = \mathbf{Y}_0 \mathbf{w}^*,\;\; \hat{\alpha}_{1t} = y_{1t} - \hat{y}_{1t}^*$ & 用同一固定 $\mathbf{w}^*$ 乘全期矩阵，按行做差 \\
+\bottomrule[1.1pt]
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{9-5.pdf}
+\caption{真实 A 市 vs 合成 A 市全期路径，与“B 市突然受污染”反例对比（对应视觉资产 9-5）。上子图两条曲线在第 1--3 期完美重叠，第 4 期后迅速张开剪刀口（第 5 期 $17.5$ vs $14.5$）；下子图以品红面积填充差值缺口（$0,0,0,-2,-3$）。右侧反例小多图仅把 B 市第 4 期读数由 $14$ 改成 $16$，经 $0.625$ 权重使合成值从 $15.5$ 抬到 $16.75$，估计差值被伪造成 $-3.25$，而两张图在干预前 1--3 期完全一样——前期拟合完美不能自动保你后期无偏。}
+\label{fig:9-5}
+\end{figure}
+
+% ------------------------------------------------------------------------------
+\subsection{回到真实世界：复盘西班牙巴斯克案例的求解与效果图}
+
+搞懂了上面的迷你沙盘，现在回头看原课件里的\textbf{巴斯克恐怖活动案例（Abadie \& Gardeazabal, 2003）}，你会觉得透明得像一块玻璃：
+
+\begin{enumerate}
+  \item \textbf{变量配置}：
+  \begin{itemize}
+    \item 预测特征 $\mathbf{x}_1$（$12 \times 1$ 维向量）：Table 3 中除了人均 GDP 之外的 12 项 1960 年代特征；$\mathbf{X}_0$（$12 \times 16$ 维矩阵）：其余 16 个西班牙地区的对应特征；
+    \item 外层结果拟合窗口（$T_0 = 10$）：1960--1969 年共 10 年的人均 GDP 序列，分别记为 $\mathbf{z}_1$（$10 \times 1$）与 $\mathbf{Z}_0$（$10 \times 16$）。外层目标是最小化这 10 年的均方预测误差：
+    \[
+    \min_{\mathbf{V}}\; \frac{1}{10} \Big(\mathbf{z}_1 - \mathbf{Z}_0 \mathbf{w}^*(\mathbf{V})\Big)^{\mathrm{T}} \Big(\mathbf{z}_1 - \mathbf{Z}_0 \mathbf{w}^*(\mathbf{V})\Big)
+    \]
+  \end{itemize}
+  \item \textbf{令人拍案叫绝的“稀疏权重（Sparsity）”}：
+  \begin{itemize}
+    \item 供体池里有 16 个西班牙地区，可算出来最优配方 $\mathbf{w}^*$ 后，作者发现：\textbf{竟然只有 2 个地区的权重为正，其余 14 个地区全部恰好等于 $0$！}
+    \begin{itemize}
+      \item \textbf{加泰罗尼亚（Catalonia）}：$0.8508$
+      \item \textbf{马德里（Madrid）}：$0.1492$
+      \item 其余 14 个地区：$0$（加起来正好 $0.8508 + 0.1492 = 1.0000$）。
+    \end{itemize}
+    \item \textbf{为什么会这样？（几何直觉！）} 还记得我们的“凸包”吗？巴斯克是全西班牙工业最发达、最富裕的地区之一，就像刚才的 A 市一样，在很多经济指标上它可能落在全国凸包的边缘甚至外侧！当你从一个外部目标点，向一个高维多面体（16 个顶点撑起的单纯形）做最近投影时，\textbf{投影点几乎必定会撞在凸包外边界的一条棱或一个低维小面上}——而那条棱，只由最靠近巴斯克的那 2 个富裕工业核心区（加泰罗尼亚和马德里）连成！这就是 SCM 天生自带的\textbf{“自动精简、稀疏选伴”}几何特性！
+  \end{itemize}
+  \item \textbf{读懂原图 \texttt{pics/basque\_gdp\_trend.png}}：
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth]{basque_gdp_trend.png}
+\caption{巴斯克地区与合成巴斯克地区的人均 GDP 趋势（原课件实证图）。实线为真实巴斯克（Actual with terrorism），虚线为合成巴斯克（Synthetic without terrorism）。}
+\label{fig:basque}
+\end{figure}
+
+请直接对照这张原图看三个关键点：
+\begin{itemize}
+  \item \textbf{坐标系}：横轴是年份 \texttt{1955--2000}（曲线绘制到 \texttt{1997} 年），纵轴是实际人均 GDP（单位：\textbf{1986 年千美元}，\texttt{4} 到 \texttt{11} 即 4,000 到 11,000 美元）；实线为真实巴斯克（Actual with terrorism），虚线为合成巴斯克（Synthetic without terrorism）。
+  \item \textbf{干预前贴合度}：从 1955 年一直到 1975 年，实线和虚线几乎严丝合缝地缠在一起（1960 年代在 4.2 到 6.1 千美元之间稳步上升，1975 年前后都在 7.2--7.4 千美元附近）。
+  \item \textbf{1975 年后的分岔与经济成本}：1975 年大规模恐怖活动全面爆发后，真实巴斯克（实线）调头一路下探到 1981 年的约 6.5 千美元，而合成巴斯克（虚线）在 7.1 千美元附近企稳后重拾升势。到了 1980 与 1990 年代（例如 1991 年合成约 10.0 vs 真实约 9.0；1997 年合成约 11.0 vs 真实约 10.1），两条曲线始终保持大约 \textbf{1 千美元左右}的缺口，换算下来\textbf{真实巴斯克的人均 GDP 比没有恐怖活动的反事实低了约 10\%}！
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.97\linewidth]{9-6.pdf}
+\caption{合成巴斯克的凸包边界投影：为什么 16 个西班牙地区里只有加泰罗尼亚和马德里拿到正权重（对应视觉资产 9-6）。三维特征空间中，巴斯克悬在“高工业高富裕”棱线稍外前方，最优投影垂足正好卡在连接加泰罗尼亚与马德里的那条棱上（距离加泰罗尼亚 $14.92\%$ 路程、距离马德里 $85.08\%$ 路程），而离后面大片农业地区顶点很远，因此那些顶点权重自然归零。当处理地区处于高维特征凸包的边缘或外侧时，二次规划的最优投影常落在低维边界棱面上，自然产生只有少数供体非零的稀疏权重。}
+\label{fig:9-6}
+\end{figure}
+
+\clearpage

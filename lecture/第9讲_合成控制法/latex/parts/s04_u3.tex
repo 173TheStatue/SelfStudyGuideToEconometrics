@@ -1,0 +1,238 @@
+% ==============================================================================
+% 第三单元（U3）：识别诊断、偏差警告与加州控烟法全真案例
+% ==============================================================================
+\section{第三单元（U3）：识别诊断、偏差警告与加州控烟法全真案例}
+
+上一单元我们学会了“怎么算”，这一单元我们要回答一个更值钱、考场更爱考的问题：\textbf{两条线在政策前紧紧贴在一起、政策后分了岔，就一定能宣布“我发现了因果效应”吗？}
+
+答案是：\textbf{未必！} 必须先过三道审讯关。
+
+% ------------------------------------------------------------------------------
+\subsection{什么时候算出来的差值会骗人？——误差分解与“内插偏差”}
+
+回到我们在第 0 节定下的神圣定义：
+\begin{itemize}
+  \item 真实政策效应是 $\alpha_{1t} = y_{1t}(1) - y_{1t}(0)$；
+  \item 我们在政策后观测到 $y_{1t} = y_{1t}(1)$，而算出来的估计量是 $\hat{\alpha}_{1t} = y_{1t}(1) - \hat{y}_{1t}^*$。
+\end{itemize}
+
+把两式相减，会得出一个极简洁却极其震撼的\textbf{估计误差恒等式}：
+
+\[
+\hat{\alpha}_{1t} - \alpha_{1t} = \Big[y_{1t}(1) - \hat{y}_{1t}^*\Big] - \Big[y_{1t}(1) - y_{1t}(0)\Big] = y_{1t}(0) - \hat{y}_{1t}^*
+\]
+
+看见了吗？实际发生的 $y_{1t}(1)$ 在减法里互相抵消了！\textbf{你估得准不准，百分之百取决于：政策发生之后，你的合成替身 $\hat{y}_{1t}^*$ 到底像不像那个没受干预的反事实 $y_{1t}(0)$！}
+
+由此引出原课件强调的\textbf{渐近性质}与\textbf{两大核心风险}：
+
+\begin{enumerate}
+  \item \textbf{完美复制与渐近无偏（Abadie et al., 2010）}：
+  \begin{itemize}
+    \item 论文证明：在一定的正则条件下（假设结果由包含可观测特征和若干不可观测共同因子的线性因子模型生成），如果合成权重 $\mathbf{w}^*$ 能够\textbf{完美复制}处理地区的经济特征和足够长时期的干预前结果，那么当干预前期数 $T_0 \to \infty$ 时，合成控制估计量是\textbf{渐近无偏（Asymptotically Unbiased）}的——意思就是不仅把显性特征配平了，连藏在水面下的不可观测增长因子也被“顺藤摸瓜”自动对齐了！
+  \end{itemize}
+  \item \textbf{如果没法完美复制：内插偏差（Interpolation Bias）}：
+  \begin{itemize}
+    \item 现实中往往像刚才 A 市的例子那样，处理地区落在凸包外，或者各地区背后变量与结果之间并非严格线性关系，导致合成控制\textbf{不能完全复制}特征或前期走势。此时，不完全匹配\textbf{可能}带来偏差（偏差有多大，取决于失配落在哪些关键因子方向上）。
+    \item 特别警惕一种经典的\textbf{“内插偏差”}：假设某产业效益和城市规模之间是弯曲的抛物线关系（非线性），你却用“年产值 10 亿元的小县城”和“年产值 1,000 亿元的超级都市”各取 50\% 来硬凑“500 亿元城市”的特征，平均值虽然凑齐了，实际经济运行机制却跟真正的中型城市完全不同！\textbf{这就要求供体池里的成员别跟处理地区相差太极端。}
+  \end{itemize}
+  \item \textbf{政策后也会暗藏杀机（回归我们 U2 的 B 市反例与 Abadie et al., 2015）}：
+  \begin{itemize}
+    \item 请回看上一单元末尾“视觉资产 9-5”下半部分算过的那个惊人反例：
+    \begin{itemize}
+      \item 保持前 3 期数据完全不变，第 4 期真实 A 依然是 $13.5$（其未受政策的反事实依然是 $15.5$，真实效应仍为 $-2.0$）。
+      \item 但假设政策外溢到了供体 B 市，害得 B 市第 4 期从本该有的 $14$ 跳涨到了 $16$！
+      \item 因为 B 市手里握着 $0.625$ 的权重，这 $2$ 单位的外溢立马把合成 A 推高了 $0.625 \times 2 = 1.25$（从 $15.5$ 变成 $16.75$）！
+      \item 于是你算出来的差值变成了 $13.5 - 16.75 = \mathbf{-3.25}$，\textbf{凭空把真实的 $-2.0$ 夸大到了 $-3.25$（偏误整整 $-1.25$），而如果第 5 期 B 恢复为 $16$，第 5 期差值仍为 $-3.0$，并且干预前 3 期的完美拟合图连一个像素都没有变化！}
+    \end{itemize}
+    \item 并且万一你事后确认 B 市被污染、不得不把 B 市踢出供体池，只剩下 C 市单打独斗，那么前 3 期 $\MSPE_{\text{pre}}$ 会瞬间飙升到 $\frac{1}{3}\big[(9.5-12)^2 + (11.5-14)^2 + (13.5-16)^2\big] = \mathbf{6.25}$——立刻暴露供体池替代性不足的致命伤！
+  \end{itemize}
+\end{enumerate}
+
+因此，在使用合成控制法前，请拿这\textbf{四条审计清单}敲黑板检查：
+\begin{itemize}
+  \item 干预前时期 $T_0$ \textbf{必须有足够规模}（如果只有两三期，哪怕瞎蒙也容易拟合出好轨迹）；若政策需要时间发酵（滞后效应），干预后期数也要够长；
+  \item 供体池中剔除同样受政策影响、或有自身特异大冲击的地区，并尽量挑选特征接近的地区以降低内插偏差；
+  \item 检验\textbf{干预前平衡表和历史趋势线}：两者是否贴合紧密？
+  \item 检查是否存在\textbf{地区间相互影响（No Interference / 无外溢）}，以及做\textbf{稳健性检验}（多加控制变量、逐一剔除高权重供体的留一法等）。
+\end{itemize}
+
+% ------------------------------------------------------------------------------
+\subsection{案例二全真解剖：美国加州第 99 号控烟法到底管不管用？}
+
+现在来看计量经济学界最著名的合成控制实证标杆：\textbf{Abadie, Diamond, and Hainmueller (2010)} 研究加州控烟法的效果。这一块不仅有完整的 Stata 代码、表格和图，还是考研/期末实证读表题的高频模板！
+
+% ------------------------------------------------------------------------------
+\subsubsection{历史背景与数据构造}
+
+\begin{itemize}
+  \item \textbf{政策事件}：1988 年 11 月，加州选民通过了美国当代最大规模的控烟法案——\textbf{第 99 号提案（Proposition 99）}，并于 \textbf{1989 年 1 月}正式生效。核心措施是每包香烟消费税提高 25 美分，税收专项用于反烟教育与媒体宣传，同时带动了各地在餐厅和密闭职场禁烟的地方立法。
+  \item \textbf{面板范围}：美国 \textbf{1970--2000 年}州际年度面板数据（共 31 年）。以 \textbf{1989 年为首个干预期}，干预前窗口为 1970--1988 年（整整 \textbf{19 年}，$T_0$ 非常充分！）。
+  \item \textbf{供体池（38 个州）}：把加州作为处理单位，其余州中剔除了部分特殊州（例如同时期也采取过类似大规模提高烟草税或控烟行动的州，如 Alaska、Delaware、District of Columbia、Georgia 等），保留 \textbf{38 个州}作为潜在控制组。
+  \item \textbf{核心变量}：
+  \begin{itemize}
+    \item 结果变量 $y$：\texttt{cigsale}（人均香烟销量，单位：包/年）。
+    \item 预测变量 $\mathbf{x}$：\texttt{retprice}（香烟平均零售价，美分）、\texttt{lnincome}（人均收入对数；原论文表 1 中标记为 \texttt{Ln(GDP per capita)}，在分析时注意与数据字典变量口径对照）、\texttt{age15to24}（15--24 岁青年人口占比——吸烟主力军）、\texttt{beer}（人均啤酒消费量，加仑）。
+    \item \textbf{点睛之笔}：除了上述 4 个特征变量外，研究者还把 \textbf{1975、1980 和 1988 年这 3 个干预前代表年份的人均香烟销量} \texttt{cigsale(1975)}、\texttt{cigsale(1980)}、\texttt{cigsale(1988)} 也放进了预测变量列表里！
+  \end{itemize}
+\end{itemize}
+
+\begin{academicNote}[为什么要在特征里再塞进 3 个历史年份的 $y$ 值？（高频简答题考点！）]
+想象一下你在给两条曲线对表：如果只放 1980--1988 年的平均值，两条一高一低的交叉线，平均值也可能一样！
+
+但是当你把早期的 \texttt{1975}、中期的 \texttt{1980}、临近干预前一年的 \texttt{1988} 这\textbf{三颗钉子}一起钉进预测变量里，就相当于用三点一线强迫“合成加州”不仅要和真实加州的平均水平一样，还要\textbf{从 70 年代中期爬坡、到 80 年代初期拐弯、再到 1988 年临门一脚落点的整条历史轨迹}全部对准！这样一来，就把那些会共同决定吸烟变化趋势的“未观测习惯/文化因子”也顺便锁死了。
+\end{academicNote}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.97\linewidth]{9-7.pdf}
+\caption{只对齐“均值” vs 钉入三颗历史结果钉子：为什么塞入 \texttt{cigsale(1975)}、\texttt{(1980)}、\texttt{(1988)} 这么灵（对应视觉资产 9-7）。左图两条线在 1980--1988 年平均值居然完全相同，却在中间交叉成“X”型，临近 1988 年前夕一个向下、一个向上，干预后必然彻底背离；右图把 1975、1980、1988 三个年份画成三颗醒目的翡翠绿图钉，把合成虚线牢牢钉死在真实曲线的起跑、拐点与冲刺位置上。放入多个不同时期的干预前结果变量作为预测特征，可以同时锁住水平高度与动态走势。}
+\label{fig:9-7}
+\end{figure}
+
+% ------------------------------------------------------------------------------
+\subsubsection{Stata \texttt{synth} 核心命令逐词拆解}
+
+看懂下面这段原课件给出的 Stata 命令，考场遇到代码填空或读程序题就能拿满分：
+
+\begin{lstlisting}[caption={加州控烟法案例的 synth 核心命令}, label={lst:synth}]
+use smoking          // 1. 打开香烟消费面板数据集
+xtset state year     // 2. 声明面板结构：个体变量为 state(州)，时间变量为 year(年)
+synth cigsale retprice lnincome age15to24 beer cigsale(1975) ///
+      cigsale(1980) cigsale(1988), ///
+      trunit(3) trperiod(1989) xperiod(1980(1)1988) ///
+      figure nested keep(smoking_synth)
+\end{lstlisting}
+
+逐一翻译括号与选项（考场必会！）：
+\begin{itemize}
+  \item \texttt{synth <结果变量> <预测变量列表>}：把 \texttt{cigsale} 写在最前面作为被解释结果变量，后面紧跟 4 个社会经济预测变量 + 3 个特定年份的结果变量。
+  \item \texttt{trunit(3)}：\textbf{处理单位编号}（Treated Unit）。在 \texttt{smoking} 数据集里，加州被编码为第 3 号州。
+  \item \texttt{trperiod(1989)}：\textbf{政策开始生效的干预起始年}（Treatment Period）。虽然提案在 1988 年 11 月公投通过，但法律于 1989 年 1 月生效，故这里将 1989 设为首个干预年。（小贴士：如果担心民众在 1988 年底听到风声提前囤烟产生“预期效应”，实务中还会把 \texttt{trperiod} 往前调一年做敏感性核对。）
+  \item \texttt{xperiod(1980(1)1988)}：表示前面那几个连续预测变量（\texttt{retprice}、\texttt{lnincome}、\texttt{age15to24}）默认从 \textbf{1980 到 1988 年（步长 1 年）取平均值}。（注：由于数据中 \texttt{beer} 只完整覆盖 1984--1988 年，原论文表注专门说明啤酒消费是 1984--1988 年平均，即 \texttt{synth} 会对各年份段内非缺失数据求均值；而带括号的 \texttt{cigsale(1975)} 等则只按指定单年提取。）
+  \item \texttt{figure}：命令运行完后，顺手自动画出真实加州 vs 合成加州的趋势对比图。
+  \item \texttt{nested}：启动\textbf{嵌套最优化}搜索更优的特征权重 $\mathbf{V}^*$（相比默认快速算法更耗时间，但通常寻找得更精确）。
+  \item \texttt{keep(smoking\_synth)}：把合成结果（包括 \texttt{\_Y\_treated}、\texttt{\_Y\_synthetic}、\texttt{\_time} 等序列）保存成一个新的 \texttt{.dta} 文件，方便后续自己画差值图和算安慰剂检验。
+\end{itemize}
+
+% ------------------------------------------------------------------------------
+\subsubsection{读懂两张黄金结果表：Table 2（权重表）与 Table 1（平衡表）}
+
+跑完 \texttt{synth}，Stata 首先给你吐出“合成加州的秘方”（Table 2）：
+
+\begin{table}[H]
+\centering
+\caption{Table 2：合成加州的州权重（State weights in the synthetic California）}
+\small
+\setlength{\tabcolsep}{8pt}
+\begin{tabularx}{\linewidth}{@{}LrLr@{}}
+\toprule[1.1pt]
+\tablab{州名（State）} & \tablab{权重（Weight）} & \tablab{州名（State）} & \tablab{权重（Weight）} \\
+\midrule[0.6pt]
+Colorado（科罗拉多） & 0.164 & Montana（蒙大拿） & 0.199 \\
+Connecticut（康涅狄格） & 0.069 & Nevada（内华达） & 0.234 \\
+其余候选各州 / 被剔除各州 & 0 或 -- & Utah（犹他） & 0.334 \\
+\bottomrule[1.1pt]
+\end{tabularx}
+\end{table}
+
+这里藏着一个\textbf{极其关键的读表细节}：原表格最后一行合写成了“0 或 --”。考试或读论文时你必须把这两类“没有拿权重”的州严格掰开：
+\begin{itemize}
+  \item \textbf{权重为 \texttt{0}}：说明它\textbf{有资格进入供体池参与竞争}，但二次规划算完后发现不需要它（配方里分给它 $0$ 份）；
+  \item \textbf{标记为 \texttt{--}}：说明它在研究设计阶段就\textbf{压根没被允许进供体池}（被研究者以受同类政策干扰等理由事先踢掉了）。
+\end{itemize}
+
+至于留下来拿正权重的，又是\textbf{极度稀疏的 5 个州}：Utah ($0.334$) + Nevada ($0.234$) + Montana ($0.199$) + Colorado ($0.164$) + Connecticut ($0.069$) $= \mathbf{1.000}$。
+
+接着看最检验功底的“体检报告”（Table 1）：
+
+\begin{table}[H]
+\centering
+\caption{Table 1：干预前香烟销量预测变量均值平衡表（Cigarette sales predictor means）}
+\small
+\setlength{\tabcolsep}{8pt}
+\begin{tabularx}{\linewidth}{@{}Lrrr@{}}
+\toprule[1.1pt]
+\tablab{变量} & \tablab{加州（真实）} & \tablab{加州（合成）} & \tablab{38 个控制州简单平均} \\
+\midrule[0.6pt]
+人均收入/GDP 对数（\texttt{Ln(GDP per capita)}） & 10.08 & 9.86 & 9.86 \\
+15--24 岁人口比重（\%） & 17.40 & 17.40 & 17.29 \\
+平均香烟零售价（美分） & 89.42 & 89.41 & 87.27 \\
+人均啤酒消费量（加仑） & 24.28 & 24.20 & 23.75 \\
+1988 年人均香烟销量（包） & 90.10 & 91.62 & 114.20 \\
+1980 年人均香烟销量（包） & 120.20 & 120.43 & 136.58 \\
+1975 年人均香烟销量（包） & 127.10 & 126.99 & 132.81 \\
+\bottomrule[1.1pt]
+\end{tabularx}
+\end{table}
+
+\noindent{\footnotesize\textcolor{SubTextGray}{（注：除指定年份的香烟销量外，其余变量一般为 1980--1988 年均值，啤酒消费为 1984--1988 年均值。）}}
+
+这张表把为什么不能直接用全美 38 州平均当对照，写得明明白白：
+\begin{itemize}
+  \item 看最后三行香烟销量：1975 年加州 127.10 包 vs 合成 126.99 包（仅差 0.11 包），38 州平均是 132.81 包；到了 \textbf{1988 年，加州已经降到了 90.10 包，合成加州紧咬在 91.62 包，可全美 38 州平均依然高达 114.20 包！} 差了整整 24 包，降烟趋势完全不在一个频道上；
+  \item 看零售价和青年人口：真实加州 $89.42$ 美分 vs 合成 $89.41$ 美分，青年占比 $17.40\%$ vs $17.40\%$，简直像复印机印出来的一样精准！
+  \item 顺带观察一个诚实的小缺口：加州的人均收入对数（$10.08$）比其他州都高，合成加州（$9.86$）没能完全追上加州的富裕程度——这也再次印证了我们第二单元的几何原理：\textbf{加州在收入维度上处于全美 38 州的凸包外面，非负凸组合只能尽量往它靠拢，不可能编造出超越所有供体的数值。}
+\end{itemize}
+
+% ------------------------------------------------------------------------------
+\subsubsection{读懂两张效果图与 Stata 差值作图命令}
+
+把合成配方冻结并延伸到 2000 年，得到下面这张经典趋势图：
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth]{california_cigsale_trend.png}
+\caption{加州与合成加州的人均香烟消费趋势（原课件实证图）。竖直点虚线标在 1988 年，箭头注为 \texttt{Passage of Proposition 99}。}
+\label{fig:ca_trend}
+\end{figure}
+
+我们来实测核对图上的信息：
+\begin{itemize}
+  \item 图中竖直点虚线标在 \texttt{1988} 年，箭头注为 \texttt{Passage of Proposition 99}（法案通过年）。
+  \item 从 1970 年代初一直到 1988 年，加州实线和合成加州虚线\textbf{几乎严丝合缝地重合在一起}（1975 年峰值都在 127--128 包附近，之后缓缓下行至 1988 年的约 90--92 包）。
+  \item 法案通过并生效后，虽然全美都在慢慢控烟（合成虚线也在往下降），但加州（实线）像坐了滑梯一样猛降！到 \textbf{2000 年}，合成加州还停留在约 \textbf{67--68 包}，而真实加州已经跌到了大约 \textbf{41--42 包}！
+\end{itemize}
+
+为了把两条线之间的“垂直缝隙”看得更清楚，在 Stata 中只需调出刚刚保存的 \texttt{smoking\_synth.dta}，敲四行命令就能直接画出差值（gap）曲线：
+
+\begin{lstlisting}[caption={Stata 中画处理效应差值（gap）曲线}, label={lst:gap}]
+gen effect = _Y_treated - _Y_synthetic
+// 计算差值（处理效应）：_Y_treated 为真实加州销量，_Y_synthetic 为合成加州销量
+label variable _time "year"
+label variable effect "gap in per-capita cigarette sales (in packs)"
+line effect _time, xline(1989, lp(dash)) yline(0, lp(dash))
+// 画时间趋势图，在 1989 年(政策生效年)画竖虚线，在 0 水平线画横虚线
+\end{lstlisting}
+
+运行出来的效果图正是原课件里的这张图：
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth]{treatment_effect_gap.png}
+\caption{加州控烟法的处理效应（gap）时间趋势（原课件实证图）。红色竖虚线精确标在 1989 年，红色横虚线标在 0 处。}
+\label{fig:ca_gap}
+\end{figure}
+
+看这张图怎么读：
+\begin{itemize}
+  \item \textbf{横轴 \texttt{year}}：1970 到 2000，红色竖虚线精确标在 \texttt{1989} 年；\textbf{纵轴 \texttt{gap}}：\texttt{+10} 到 \texttt{-30} 包，红色横虚线标在 \texttt{0} 处；
+  \item \textbf{1989 年之前}：除了最开头 1970 年有一点小抬头（约 $+6$ 包）外，从 1972 到 1988 年整整 17 年里，差值线始终紧紧围绕着 $0$ 轴上下微幅抖动（大致在 $-2$ 到 $+1.5$ 包之间）；
+  \item \textbf{1989 年之后}：差值线应声下坠，1989 年就跌到约 \texttt{-7.5} 包，随后一路加深，1994 年后长期维持在 \texttt{-22} 到 \texttt{-26} 包之间。
+  \item \textbf{如何汇报结果？（兼顾原课件与精确口径）}：原课件总结道，在 1989--2000 年期间，加州人均年香烟销量减少了 \textbf{20 多包}，大约下降了 \textbf{25\%}，经济意义非常显著。（做题或写论文时请养成好习惯：\textbf{报告相对百分比变化时，必须明确写出你的计算口径，即用“当期差值 $\div$ 当期合成反事实值”}；例如 1990 年代末期缺口约 20--26 包，相对当时 68--80 包的反事实销量，下降幅度在 25\%--38\% 区间，具体以所取年份或平均时期口径为准。）
+\end{itemize}
+
+% ------------------------------------------------------------------------------
+\subsubsection{稳健性检验与对“外溢嫌疑”的排查}
+
+审稿人看到这里一定会挑两个刺，Abadie et al. (2010) 早就把它们挡了回去：
+\begin{enumerate}
+  \item \textbf{换一批控制变量结果会塌吗？}：作者又额外塞进去了失业率、收入不平等、贫困率、福利转移、犯罪率、毒品逮捕率、香烟税和人口密度等一大串变量重新估算，结论\textbf{依然稳健}。
+  \item \textbf{有没有可能破坏“地区间无相互影响（SUTVA）”？}：
+  \begin{itemize}
+    \item 有人担心：加州搞大张旗鼓的反烟宣传，可能顺便把内华达、犹他的人也教育少抽烟了（正外溢）；或者烟草商一看加州广告难做，把广告费全砸去邻州拉高了邻州销量（负外溢）；甚至有人从邻州走私低税香烟进加州。
+    \item 作者结合史实与地理距离逐项排查（比如如果邻州走私严重，实际看到的加州合法售烟量下降会被夸大；如果广告转投推高了供体州销量，也会高估降幅），论证这些外溢规模都很微弱，远不足以制造出高达 20 多包的巨大缺口。
+  \end{itemize}
+\end{enumerate}
+
+\clearpage

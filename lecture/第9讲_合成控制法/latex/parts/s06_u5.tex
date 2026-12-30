@@ -1,0 +1,373 @@
+% ==============================================================================
+% 第五单元（做题实战营）
+% ==============================================================================
+\section{第五单元（做题实战营）：文献阅读法、全真压轴大题与考前速查卡}
+
+% ------------------------------------------------------------------------------
+\subsection{本讲配套材料澄清与课后文献精读指南}
+
+在正式刷题前，先把本讲文件夹里的材料情况向你说明清楚：
+
+\begin{enumerate}
+  \item \textbf{关于 \texttt{课后习题.txt} 的客观核对}：
+  \begin{itemize}
+    \item 与第 2、3、7 讲（对应 Wooldridge 教材基础章节）不同，当前 \texttt{9/} 文件夹中\textbf{没有} \texttt{课后习题.txt} 文件（经全盘检索，本讲也未附带额外的 Stata 原始 \texttt{.dta} 数据集，原课件在末尾安排的是科研论文精读训练）。
+  \end{itemize}
+  \item \textbf{本讲原课件布置的“课后文献精读（中文至少任选 1 篇）”}：
+  \begin{itemize}
+    \item 英文经典必读：Abadie, A., Diamond, A., and J. Hainmueller. 2010. \textit{Synthetic Control Methods for Comparative Case Studies: Estimating the Effect of California's Tobacco Control Program.} \textbf{Journal of the American Statistical Association} 105(490): 493--505.
+    \item 中文顶刊精选（任选至少 1 篇）：
+    \begin{enumerate}
+      \item 王贤彬, 聂海峰, 2010. 《行政区划调整与经济增长》, 《管理世界》, (4): 42--53.
+      \item 苏治, 胡迪, 2015. 《通货膨胀目标制是否有效?——来自合成控制法的新证据》, 《经济研究》, (6): 74--88.
+      \item 刘友金, 曾小明, 2018. 《房产税对产业转移的影响: 来自重庆和上海的经验证据》, 《中国工业经济》, (11): 98--116.
+      \item 刘甲炎, 范子英, 2013. 《中国房产税试点的效果评估: 基于合成控制法的研究》, 《世界经济》, 36(11): 117--135.
+    \end{enumerate}
+  \end{itemize}
+  \item \textbf{精读一篇 SCM 实证论文的“四步体检清单”}（照着这四条去拆论文，一拆一个准）：
+  \begin{itemize}
+    \item \textbf{一查供体池}：作者踢掉了哪些地区？有没有把受到同期相近政策、外溢影响或自身剧烈冲击的地区误放进供体池？
+    \item \textbf{二查时点与特征窗}：政策颁布年和生效年是否一致？有没有在特征里纳入足够分布广泛的滞后结果变量？
+    \item \textbf{三查拟合与稀疏性}：合成表里的各特征水平和政策前轨迹贴不贴合？正权重集中在几个地区，有没有单靠某一个供体扛全场的风险？
+    \item \textbf{四查安慰剂规则}：用了地区安慰剂还是时间安慰剂？$\MSPE$ 筛选门槛是多少？有没有同时报 Post/Pre 比值或留一法检验？
+  \end{itemize}
+\end{enumerate}
+
+% ------------------------------------------------------------------------------
+\subsection{考场全真压轴大题 5 连练（全手工验算，覆盖 U1--U4 全部考点）}
+
+下面这 5 道大题覆盖了选择、简答、手算、读代码和统计推断的全部考试题型。\textbf{请拿出草稿纸遮住折叠答案，先自己动手算一遍！}
+
+% ------------------------------------------------------------------------------
+\subsubsection*{考题 1（基础与几何核心：凸包可达性、负权重外推与“为什么不能完美匹配”）}
+
+\begin{examQ}[题目]
+某研究者想用合成控制法评估城市 $T$ 的某项环保新政。政策实施前，城市 $T$ 与供体池中三座候选城市 $D_1, D_2, D_3$ 的两项标准化经济特征 $(x_a, x_b)$ 如下：
+\begin{itemize}
+  \item 城市 $T$：$(1,\; 1)$
+  \item 供体 $D_1$：$(0,\; 6)$
+  \item 供体 $D_2$：$(6,\; 0)$
+  \item 供体 $D_3$：$(4,\; 4)$
+\end{itemize}
+回答以下问题：
+\begin{enumerate}
+  \item 若严格遵守合成控制法的权重约束（$w_j \ge 0,\; \sum_{j=1}^3 w_j = 1$），能否找出一组权重使“合成 $T$ 市”同时完美复制城市 $T$ 的两项特征 $(1, 1)$？请从坐标数值或几何图形给出简洁理由。
+  \item 假如某同学把条件放宽，只要求权重之和等于 $1$（$\sum w_j = 1$），但\textbf{取消非负限制}（允许 $w_j < 0$），求解能否恰好凑出 $(1, 1)$？为什么合成控制法坚决不允许这么做？
+\end{enumerate}
+\end{examQ}
+
+\begin{examA}[点击核对考题 1 满分过程]
+\begin{enumerate}
+  \item \textbf{不能！} 观察三座供体城市的坐标和 $x_a + x_b$：
+  \begin{itemize}
+    \item $D_1$ 的坐标和为 $0 + 6 = 6$；
+    \item $D_2$ 的坐标和为 $6 + 0 = 6$；
+    \item $D_3$ 的坐标和为 $4 + 4 = 8$。
+  \end{itemize}
+  当权重全部非负且和为 $1$ 时，合成城市坐标的加权和必然介于最小值 $6$ 与最大值 $8$ 之间（即 $6 \le \tilde{x}_a + \tilde{x}_b \le 8$）。几何上，所有合法合成点都被限制在以 $D_1, D_2, D_3$ 为顶点的三角形\textbf{凸包}内部，而城市 $T(1, 1)$ 的坐标和仅为 $2 < 6$，远远落在该三角形凸包之外，因此无法同时精确匹配两项特征！
+  \item \textbf{如果允许负权重，数学上可以凑出，但经济学上极为荒谬且危险：}
+  解线性方程组：
+  \[
+  6w_2 + 4w_3 = 1, \qquad 6w_1 + 4w_3 = 1, \qquad w_1 + w_2 + w_3 = 1
+  \]
+  由前两式得 $w_1 = w_2$；代入第三式得 $w_3 = 1 - 2w_1$；代回第一式得 $6w_1 + 4(1 - 2w_1) = 1 \implies 4 - 2w_1 = 1 \implies w_1 = 1.5,\; w_2 = 1.5,\; w_3 = -2.0$。
+
+  虽然 $1.5 D_1 + 1.5 D_2 - 2.0 D_3 = (1, 1)$，但这意味着用“$1.5$ 个 $D_1$ 加上 $1.5$ 个 $D_2$，再倒扣掉 $2$ 个 $D_3$”。这属于\textbf{无约束的样本外推（Extrapolation）}，不仅缺乏现实经济体含义，而且当真实数据生成过程存在轻微非线性或扰动时，巨大的正负杠杆（$\pm 2$ 倍）会把随机噪声和内插偏差成倍放大！
+\end{enumerate}
+\end{examA}
+
+% ------------------------------------------------------------------------------
+\subsubsection*{考题 2（核心手算压轴题：两阶段嵌套最优化与干预后效应全流程）}
+
+\begin{examQ}[题目]
+某沿海城市 $T$ 在第 3 期初开始实施国家级产业补贴政策（因此 $T_0 = 2$，$t=1, 2$ 为干预前时期；$t=3, 4$ 为干预后时期）。供体池仅有两个相似城市 $D_1$ 和 $D_2$。两项标准化经济特征与 4 期结果指标 $y$ 如下表所示：
+
+\begin{center}
+\begin{minipage}[t]{0.46\linewidth}
+\centering\small
+\begin{tabularx}{\linewidth}{@{}Lrr@{}}
+\toprule[1pt]
+\tablab{城市} & $x_a$ & $x_b$ \\
+\midrule[0.5pt]
+$T$（处理城市） & 2 & 2 \\
+$D_1$（供体 1） & 2 & 6 \\
+$D_2$（供体 2） & 6 & 2 \\
+\bottomrule[1pt]
+\end{tabularx}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.50\linewidth}
+\centering\small
+\begin{tabularx}{\linewidth}{@{}Lrrr@{}}
+\toprule[1pt]
+\tablab{时期 $t$} & $T$ & $D_1$ & $D_2$ \\
+\midrule[0.5pt]
+$1$（干预前） & 17 & 20 & 10 \\
+$2$（干预前） & 20 & 25 & 15 \\
+$3$（干预后） & 31 & 30 & 20 \\
+$4$（干预后） & 39 & 35 & 25 \\
+\bottomrule[1pt]
+\end{tabularx}
+\end{minipage}
+\end{center}
+
+记给 $D_1$ 的权重为 $w$，给 $D_2$ 的权重为 $1-w$（$0 \le w \le 1$）；记对角特征权重矩阵 $\mathbf{V} = \diag(v,\; 1-v)$（$0 \le v \le 1$）。请完成下列计算：
+\begin{enumerate}
+  \item \textbf{内层求解}：写出特征向量 $\mathbf{x}_1$、特征矩阵 $\mathbf{X}_0$ 与内层目标函数 $L(w; v) = (\mathbf{x}_1 - \mathbf{X}_0 \mathbf{w})^{\mathrm{T}} \mathbf{V} (\mathbf{x}_1 - \mathbf{X}_0 \mathbf{w})$，并求出给定 $v$ 时的最优供体权重 $w^*(v)$。
+  \item \textbf{外层求解}：利用干预前两期（$t=1, 2$）结果计算 $\MSPE_{\text{pre}}(v)$ 的表达式，求出使之最小的最优特征权重 $v^*$、最终供体权重 $\mathbf{w}^*$ 以及对应的最小 $\MSPE_{\text{pre}}$。（同时回答：为什么不能直接取 $v=0$ 或 $v=1$ 来让特征损失变成 $0$？）
+  \item \textbf{政策效应计算}：冻结最终权重，计算第 3 期和第 4 期的“合成 $T$ 市”结果、带符号的处理效应估计 $\hat{\alpha}_{T,t}$，以及第 4 期\textbf{相对于无政策反事实水平的百分比变化}。
+\end{enumerate}
+\end{examQ}
+
+\begin{examA}[点击核对考题 2 满分过程（每一步均已由验证脚本核对）]
+\begin{enumerate}
+  \item \textbf{内层求解}：
+  \[
+  \mathbf{x}_1 = \begin{pmatrix} 2 \\ 2 \end{pmatrix}, \qquad
+  \mathbf{X}_0 = \begin{pmatrix} 2 & 6 \\ 6 & 2 \end{pmatrix}, \qquad
+  \mathbf{w} = \begin{pmatrix} w \\ 1 - w \end{pmatrix}
+  \]
+  合成特征为：
+  \[
+  \mathbf{X}_0 \mathbf{w} = \begin{pmatrix} 2w + 6(1-w) \\ 6w + 2(1-w) \end{pmatrix} = \begin{pmatrix} 6 - 4w \\ 2 + 4w \end{pmatrix}
+  \]
+  误差向量 $\mathbf{x}_1 - \mathbf{X}_0 \mathbf{w} = \begin{pmatrix} 4w - 4 \\ -4w \end{pmatrix}$，代入加权平方和：
+  \[
+  L(w; v) = v(4w - 4)^2 + (1 - v)(-4w)^2 = 16\big[v(w - 1)^2 + (1 - v)w^2\big]
+  \]
+  对 $w$ 求一阶导数：
+  \[
+  \frac{\partial L}{\partial w} = 32\big[v(w - 1) + (1 - v)w\big] = 32(w - v)
+  \]
+  二阶导数 $= 32 > 0$，令一阶导数为 $0$ 得驻点 $w^*(v) = v$。因为 $v \in [0, 1]$，驻点天然落在 $[0, 1]$ 区间内，故唯一内层最优解为：
+  \[
+  w^*(v) = v
+  \]
+  \item \textbf{外层求解}：
+  在前两期，记合成结果为 $\tilde{y}_{T,t}(w) = w y_{D_1, t} + (1 - w) y_{D_2, t}$：
+  \begin{itemize}
+    \item 第 1 期：$20w + 10(1 - w) = 10 + 10w$，真实减合成误差为 $17 - (10 + 10w) = 7 - 10w$；
+    \item 第 2 期：$25w + 15(1 - w) = 15 + 10w$，真实减合成误差为 $20 - (15 + 10w) = 5 - 10w$。
+  \end{itemize}
+  代入 $w^*(v) = v$，外层 $\MSPE_{\text{pre}}(v)$ 为：
+  \[
+  \begin{aligned}
+  \MSPE_{\text{pre}}(v) &= \frac{1}{2}\Big[(7 - 10v)^2 + (5 - 10v)^2\Big] = \frac{1}{2}\big(200v^2 - 240v + 74\big) \\
+  &= 100v^2 - 120v + 37 = (10v - 6)^2 + 1
+  \end{aligned}
+  \]
+  令一阶导数 $200v - 120 = 0$（或直接观察配方平方项 $(10v - 6)^2 = 0$），得唯一最优解：
+  \[
+  v^* = \mathbf{0.60}, \qquad \mathbf{w}^* = \begin{pmatrix} 0.60 \\ 0.40 \end{pmatrix} \text{（即 } D_1 \text{ 占 } 60\%\text{，} D_2 \text{ 占 } 40\%\text{）}
+  \]
+  此时最小干预前 $\MSPE_{\text{pre}} = 1.00$（第 1 期合成 $16$，误差 $+1$；第 2 期合成 $21$，误差 $-1$，平方平均恰好为 $1$）。
+
+  \textbf{为什么不能取 $v=0$ 或 $v=1$？} 当 $v=0$ 时，特征损失 $L=0$ 是因为故意给 $x_a$ 赋了零权；此时 $\mathbf{w}=(0, 1)^{\mathrm{T}}$ 导致历史预测为 $(10, 15)$，$\MSPE_{\text{pre}} = \frac{1}{2}(7^2 + 5^2) = 37$ 惨不忍睹！（同理 $v=1$ 时 $\MSPE_{\text{pre}} = \frac{1}{2}((-3)^2 + (-5)^2) = 17$。）不同 $v$ 改变了内层计分尺子，必须由统一口径的历史结果 $\MSPE_{\text{pre}}$ 来裁决！
+  \item \textbf{政策效应计算}：
+  冻结权重 $w_{D_1}^* = 0.60,\; w_{D_2}^* = 0.40$：
+  \begin{itemize}
+    \item \textbf{第 3 期}：合成值 $\tilde{y}_{T,3} = 0.6 \times 30 + 0.4 \times 20 = 18 + 8 = \mathbf{26}$；处理效应 $\hat{\alpha}_{T,3} = 31 - 26 = \mathbf{+5}$。
+    \item \textbf{第 4 期}：合成值 $\tilde{y}_{T,4} = 0.6 \times 35 + 0.4 \times 25 = 21 + 10 = \mathbf{31}$；处理效应 $\hat{\alpha}_{T,4} = 39 - 31 = \mathbf{+8}$。
+    \item \textbf{第 4 期相对反事实百分比变化}：
+    \[
+    \frac{\hat{\alpha}_{T,4}}{\tilde{y}_{T,4}} = \frac{+8}{31} \approx \mathbf{+25.81\%}
+    \]
+    （在识别假设成立下，政策使该城市第 4 期结果相对无政策反事实上升了约 $25.81\%$。）
+  \end{itemize}
+\end{enumerate}
+\end{examA}
+
+% ------------------------------------------------------------------------------
+\subsubsection*{考题 3（Stata 实证读表与研究设计辨析：模仿加州控烟例题）}
+
+\begin{examQ}[题目]
+某研究生研究 H 省（地区编码为 \texttt{5}）在 2015 年 1 月正式实施的一项环保限排政策，拥有 2005--2020 年全国 26 个省份面板数据，编写了如下 Stata 代码并得到局部输出：
+
+\begin{lstlisting}[numbers=none]
+xtset prov year
+synth pollution gdp_pc ind_share coal_use pollution(2007) pollution(2011) pollution(2014), ///
+      trunit(5) trperiod(2015) xperiod(2008(1)2014) nested keep(env_synth)
+\end{lstlisting}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}LrLr@{}}
+\toprule[1pt]
+\tablab{省份} & \tablab{权重} & \tablab{省份} & \tablab{权重} \\
+\midrule[0.5pt]
+A 省 & 0.420 & D 省 & -- \\
+B 省 & 0.350 & E 省 & 0 \\
+C 省 & 0.230 & 其余各省 & 0 或 -- \\
+\bottomrule[1pt]
+\end{tabularx}
+\end{center}
+
+回答以下问题：
+\begin{enumerate}
+  \item 解释命令中 \texttt{trunit(5)}、\texttt{trperiod(2015)}、\texttt{xperiod(2008(1)2014)} 与 \texttt{nested} 的具体作用。
+  \item 为什么要把 \texttt{pollution(2007)}、\texttt{pollution(2011)}、\texttt{pollution(2014)} 三个历史结果放进预测变量列表？
+  \item 权重表中 D 省标注为 \texttt{--}，E 省标注为 \texttt{0}，二者在研究设计与估计含义上有何本质区别？
+  \item 若表 1 显示 H 省的工业占比高达 $58\%$，而供体池里所有省份工业占比都在 $25\%$ 到 $45\%$ 之间，导致“合成 H 省”最高也只能拟合出 $43\%$ 的工业占比，这会带来什么方法论隐忧？
+\end{enumerate}
+\end{examQ}
+
+\begin{examA}[点击核对考题 3 满分过程]
+\begin{enumerate}
+  \item \begin{itemize}
+    \item \texttt{trunit(5)}：指定个体编号为 \texttt{5} 的 H 省为受到政策冲击的处理单位；
+    \item \texttt{trperiod(2015)}：指定 \texttt{2015} 年为政策开始生效的首个干预年份；
+    \item \texttt{xperiod(2008(1)2014)}：指定将连续协变量（\texttt{gdp\_pc}、\texttt{ind\_share}、\texttt{coal\_use}）在 2008--2014 年（步长为 1 年）上的均值作为预测特征值；
+    \item \texttt{nested}：要求软件使用嵌套数值优化算法搜索更优的对角特征权重矩阵 $\mathbf{V}$。
+  \end{itemize}
+  \item 将政策前不同时点（早期 2007、中期 2011、政策前一年的 2014）的结果变量纳入预测变量，能够强迫合成省在政策前的\textbf{水平高度}与\textbf{动态演变轨迹}两方面都与 H 省保持一致（避免单纯特征均值相同但历史趋势交叉背离的伪拟合），同时有助于对齐影响污染的未观测共同因子。
+  \item \begin{itemize}
+    \item \textbf{\texttt{--}（D 省）属于研究设计阶段的事前剔除}：D 省未进入供体池（例如 D 省自己也搞了类似环保政策或遭受特大突发冲击，按规定丧失候选资格）；
+    \item \textbf{\texttt{0}（E 省）属于数据驱动优化阶段的事后结果}：E 省具备合法候选资格并参与了最优化求解，只是计算后发现它在合成 H 省时分摊的最优权重恰好为 $0$。
+  \end{itemize}
+  \item 说明 H 省在“工业占比”这一维度上\textbf{远远落在供体池撑起的凸包之外}！因为非负且和为 1 的凸组合无法制造出超过所有供体的数值，合成 H 省在这一特征上会出现严重的系统性失配（$43\%$ vs $58\%$）。这会引发明显的\textbf{内插/外推失配偏差风险}——如果工业化结构决定污染增速，那么政策前的轨迹拟合就可能失真或靠偶然因素凑出，导致政策后的反事实替身不可靠，应考虑寻找更接近的重工业省份或坦诚报告该样本不适合直接用标准 SCM。
+\end{enumerate}
+\end{examA}
+
+% ------------------------------------------------------------------------------
+\subsubsection*{考题 4（识别理论与政策外溢偏差的精确计算）}
+
+\begin{examQ}[题目]
+沿用\textbf{考题 2} 的全部数据与背景。设 $y_{Tt}(0)$ 和 $y_{Tt}(1)$ 分别为 $T$ 市第 $t$ 期未受政策与受政策时的潜在结果。
+\begin{enumerate}
+  \item 请从定义出发，严格推导出合成控制估计误差的分解式：$\hat{\alpha}_{Tt} - \alpha_{Tt} = y_{Tt}(0) - \tilde{y}_{Tt}$。
+  \item 假设前两期数据与第 3 期 $T$ 市实际观测值 $y_{T,3} = 31$ 保持不变，且在“没有政策且无外溢”的理想世界里，$T$ 市第 3 期的真实反事实确实等于基准合成值 $26$（即真实政策效应为 $+5$）。但现实中，政策外溢导致高权重供体 $D_1$ 在第 3 期被迫也多涨了 $5$ 个单位，实际观测变为 $y_{D_1,3}^{\text{spill}} = 35$（$D_2$ 仍为 $20$）。请问沿用原权重估计出来的第 3 期合成值与政策效应各变为多少？政策外溢把估计效应拉偏了多少？
+  \item 如果研究者在分析前已经查明 $D_1$ 受到外溢污染，应该如何调整研究设计？
+\end{enumerate}
+\end{examQ}
+
+\begin{examA}[点击核对考题 4 满分过程]
+\begin{enumerate}
+  \item 第 $t$ 期真实处理效应定义为 $\alpha_{Tt} = y_{Tt}(1) - y_{Tt}(0)$；干预后观测到 $y_{Tt} = y_{Tt}(1)$，故合成控制估计量为 $\hat{\alpha}_{Tt} = y_{Tt}(1) - \tilde{y}_{Tt}$。两式相减：
+  \[
+  \hat{\alpha}_{Tt} - \alpha_{Tt} = \big[y_{Tt}(1) - \tilde{y}_{Tt}\big] - \big[y_{Tt}(1) - y_{Tt}(0)\big] = y_{Tt}(0) - \tilde{y}_{Tt}
+  \]
+  这证明即便干预前拟合完美，只要干预后合成值 $\tilde{y}_{Tt}$ 偏离真实的未受干预轨迹 $y_{Tt}(0)$，估计就会产生等额偏差。
+  \item 因为权重由干预前数据锁定为 $(w_{D_1}^*, w_{D_2}^*) = (0.60, 0.40)$，第 3 期合成值变为：
+  \[
+  \tilde{y}_{T,3}^{\text{spill}} = 0.60 \times 35 + 0.40 \times 20 = 21 + 8 = \mathbf{29}
+  \]
+  此时估计出来的政策效应变成：
+  \[
+  \hat{\alpha}_{T,3}^{\text{spill}} = 31 - 29 = \mathbf{+2}
+  \]
+  与真实效应 $+5$ 相比，\textbf{估计偏误为 $2 - 5 = -3$}（正好等于 $-0.60 \times 5 = -3$，即正外溢把合成替身人为抬高，从而严重\textbf{低估}了正向政策效应 $3$ 个单位！），而且干预前两期的拟合图完全看不出任何破绽。
+  \item \textbf{设计调整}：应该把受到外溢污染的 $D_1$ 从供体池中\textbf{剔除}。但如果踢掉 $D_1$ 后供体池只剩下 $D_2$ 一座城市（此时只能给 $D_2$ 赋权重 $1$），前两期的 $\MSPE_{\text{pre}} = \frac{1}{2}\big[(17-10)^2 + (20-15)^2\big] = \frac{49 + 25}{2} = 37$ 会彻底崩溃，此时应转向寻找其他未受外溢的相似城市来重建供体池，或承认无法可靠构造合成控制而避免强行下因果结论。
+\end{enumerate}
+\end{examA}
+
+% ------------------------------------------------------------------------------
+\subsubsection*{考题 5（安慰剂检验筛选、排序 $p$ 值与 Post/Pre MSPE 比值比较）}
+
+\begin{examQ}[题目]
+在一项地区政策研究中，共有 1 个处理地区 $T$ 和 5 个供体地区 $C_1$--$C_5$（全样本共 6 个地区）。研究者对所有 6 个地区逐一执行安慰剂检验，得到各自干预前与干预后的均方预测误差如下表：
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}Lrr@{}}
+\toprule[1pt]
+\tablab{地区} & \tablab{干预前 $\MSPE_{\text{pre}}$} & \tablab{干预后 $\MSPE_{\text{post}}$} \\
+\midrule[0.5pt]
+$T$（真实处理地区） & $1.0$ & $49.0$ \\
+$C_1$ & $0.5$ & $4.5$ \\
+$C_2$ & $1.5$ & $18.0$ \\
+$C_3$ & $2.0$ & $20.0$ \\
+$C_4$ & $3.0$ & $60.0$ \\
+$C_5$ & $0.1$ & $6.0$ \\
+\bottomrule[1pt]
+\end{tabularx}
+\end{center}
+
+回答以下问题：
+\begin{enumerate}
+  \item 若严格采用加州控烟案例（Abadie et al., 2010, Fig. 7）的筛选口径——\textbf{剔除干预前 $\MSPE$ 超过处理地区 $T$ 两倍的地区}，哪些地区会被淘汰，最终留下几个地区？按照 $\MSPE_{\text{post}}$ 大小排序，$T$ 在留下的地区中排第几名？如果不筛选直接比 $\MSPE_{\text{post}}$，结果会怎么反转？
+  \item 请计算所有 6 个地区的\textbf{干预后与干预前 $\MSPE$ 比值}（$R_j = \MSPE_{\text{post}, j} / \MSPE_{\text{pre}, j}$），并按比值从大到小排出全部 6 个地区的名次。观察 $C_4$ 和 $C_5$ 的排名变化，说明比值统计量的优点与隐患各是什么？
+  \item 假定另一项研究中筛选后一共有 $10$ 个达标地区，处理地区稳居第 1 名，请问研究者能宣称“依据随机化安慰剂排名检验在 $5\%$ 显著性水平（$p < 0.05$）下显著”吗？为什么？
+\end{enumerate}
+\end{examQ}
+
+\begin{examA}[点击核对考题 5 满分过程（每一步均已由验证脚本核对）]
+\begin{enumerate}
+  \item \textbf{2 倍门槛筛选与排名}：
+  \begin{itemize}
+    \item 处理地区 $\MSPE_{\text{pre}, T} = 1.0$，两倍红线为 $2 \times 1.0 = \mathbf{2.0}$；
+    \item $C_4$ 的 $\MSPE_{\text{pre}} = 3.0 > 2.0$，\textbf{被淘汰}；$C_3$ 的 $2.0 \le 2.0$ 恰好压线保留！其余 $T, C_1, C_2, C_3, C_5$ 共 \textbf{5 个地区}留存；
+    \item 在留下的 5 个地区中按 $\MSPE_{\text{post}}$ 从大到小排列：$T(49.0) > C_3(20.0) > C_2(18.0) > C_5(6.0) > C_1(4.5)$，因此 \textbf{$T$ 稳居第 1 名（$1/5 = 0.20$）}；
+    \item 如果不先做拟合筛选直接对比，$C_4$ 因为干预前拟合就很烂（$3.0$），干预后波动高达 $60.0 > 49.0$，反而把 $T$ 挤到了第 2 名，这就是“不剔除糟糕拟合对照会淹没真实信号”的典型原因。
+  \end{itemize}
+  \item \textbf{Post / Pre $\MSPE$ 比值排序}：
+  \begin{itemize}
+    \item $T$：$49.0 / 1.0 = \mathbf{49.0}$
+    \item $C_1$：$4.5 / 0.5 = \mathbf{9.0}$
+    \item $C_2$：$18.0 / 1.5 = \mathbf{12.0}$
+    \item $C_3$：$20.0 / 2.0 = \mathbf{10.0}$
+    \item $C_4$：$60.0 / 3.0 = \mathbf{20.0}$
+    \item $C_5$：$6.0 / 0.1 = \mathbf{60.0}$
+  \end{itemize}
+  全部 6 个地区按比值从大到小排名为：\textbf{$C_5(60.0) > T(49.0) > C_4(20.0) > C_2(12.0) > C_3(10.0) > C_1(9.0)$}，$T$ 排到第 2 名（排名比例 $2/6 \approx 0.333$）。
+  \begin{itemize}
+    \item \textbf{比值统计量的优点（看 $C_4$）}：不需要主观拍脑袋设定“2 倍”还是“5 倍”删州门槛，$C_4$ 哪怕后期数字大，除以很大的分母后比值只有 $20.0$，自动掉到 $T$ 后面去；
+    \item \textbf{比值统计量的隐患（看 $C_5$）}：\textbf{分母近零极度敏感！} $C_5$ 干预前拟合意外极小（$0.1$），即便干预后误差平方均值只有很小的 $6.0$，一除之下却飙升到 $60.0$ 反超 $T$，导致不同评价指标下排名发生微妙翻转。
+  \end{itemize}
+  \item \textbf{不能！} 检验的排名分辨率受制于有效地区总数。在总共只有 $10$ 个达标地区时，即便处理地区高居第 1 名，对应所能达到的\textbf{理论最小排名比例（经验 $p$ 值）也只能是 $1 / 10 = 0.10$}。它在数学上永远不可能小于 $0.05$，因此无法满足传统 $5\%$ 显著性水平拒绝零假设的要求！（注：如果希望提高分辨能力，需要有足够规模的干净供体池，如加州案中留存 19 个供体州加加州共 20 州才恰好达到 $1/20 = 0.05$。）
+\end{enumerate}
+\end{examA}
+
+% ------------------------------------------------------------------------------
+\subsection{考场四步决策流程 \& 高频判断题“绝对词陷阱” Top 8}
+
+\subsubsection{考场做题四步决策流}
+
+拿到任何一道第 9 讲考题，按这个顺序走一遍，稳得像泰山：
+
+\solveroute{先定结构, 两层算准, 冻结外推, 审讯排雷}
+
+\begin{enumerate}
+  \item \textbf{先定结构}：标出谁是处理地区 $1$、谁在供体池 $j=2,\dots,J+1$、干预前截止期 $T_0$ 和首个干预生效期 $T_0+1$，弄清 $\mathbf{X}_0$（行是特征）与 $\mathbf{Z}_0/\mathbf{Y}_0$（行是时期）的对齐关系；
+  \item \textbf{两层算准}：内层固定 $\mathbf{V}$ 求 $\mathbf{w}^*(\mathbf{V})$，检验 $w_j \ge 0$ 与和为 $1$；外层必须用统一口径的干预前结果 $\MSPE_{\text{pre}}$ 选 $\mathbf{V}^*$（绝不用特征损失 $L$ 选 $\mathbf{V}$！）；
+  \item \textbf{冻结外推}：算干预后合成值时\textbf{严禁改变 $\mathbf{w}^*$}；算差值坚持\textbf{“真实观测 $-$ 合成反事实”}；算相对变化分母用\textbf{当期合成值}；
+  \item \textbf{审讯排雷}：看到两条线分岔先问四件事——特征/前轨迹贴合了吗？有外溢（SUTVA 违背）或供体特异冲击吗？安慰剂对比前筛选了烂拟合供体吗？样本量够达到目标 $p$ 值分辨率吗？
+\end{enumerate}
+
+\subsubsection{高频判断题“绝对词陷阱” Top 8（考前 1 分钟速扫！）}
+
+\begin{enumerate}
+  \item \textbf{“合成控制法把若干控制地区做‘线性组合’，所以单个地区权重既可以为正也可以为负，只要加起来等于 1 就行。”} $\;\to\;$ \textbf{错！}（为了杜绝样本外推，SCM 严格要求\textbf{凸组合}：所有权重\textbf{非负 $w_j \ge 0$} 且和为 $1$。）
+  \item \textbf{“用双重差分法（DID）需要很多假设，换成合成控制法之后就不再需要任何识别前提假设了。”} $\;\to\;$ \textbf{错！}（SCM 虽不直接依赖传统平行趋势，但依然严格依赖无外溢干扰、无同期特异冲击、无内插偏差及足够长的干预前窗口等识别条件。）
+  \item \textbf{“在嵌套优化里，如果某组特征权重 $\mathbf{V}$ 让内层特征加权距离 $L(\mathbf{w}^*; \mathbf{V})$ 刚好等于 $0$，它就一定是最佳的 $\mathbf{V}^*$。”} $\;\to\;$ \textbf{错！}（把重要特征的 $v_k$ 设为 $0$ 就能投机把内层损失压到 $0$；必须由共同尺子——干预前结果 $\MSPE_{\text{pre}}$ 来选出最佳 $\mathbf{V}^*$。）
+  \item \textbf{“如果干预前合成曲线与真实曲线完美贴合，那么干预后算出来的差值就绝对百分之百无偏。”} $\;\to\;$ \textbf{错！}（$\hat{\alpha}_{1t} - \alpha_{1t} = y_{1t}(0) - \hat{y}_{1t}^*$；干预后高权重供体若突发特异冲击或遭政策外溢，照样产生严重偏差，哪怕前期拟合完美！）
+  \item \textbf{“把政策前 10 年的平均值作为预测变量放进矩阵，就等同于把这 10 年每一年都控制住了。”} $\;\to\;$ \textbf{错！}（两条走势截然相反交叉的曲线也能有完全相同的平均值；因此常需将多个代表年份的滞后结果变量单独纳入预测特征，或直接放进 $\mathbf{z}_1$ 拟合逐年轨迹。）
+  \item \textbf{“加州控烟案例的权重表里，未获得正权重的州全部属于被作者主观剔除出供体池的州。”} $\;\to\;$ \textbf{错！}（要分清 \textbf{\texttt{0}（进入供体池竞争但最优化结果取零权重）} 与 \textbf{\texttt{--}（研究设计事前就被排除出供体池）}。）
+  \item \textbf{“做地区安慰剂检验时，为了保持客观，绝对不能删掉任何州，必须把所有供体州都画上去排名。”} $\;\to\;$ \textbf{错！}（干预前拟合极差、$\MSPE_{\text{pre}}$ 很大的州在干预后会盲目剧烈波动，混入图中会掩盖真实信号；因此或者按 $\MSPE_{\text{pre}}$ 门槛筛选如 2 倍线，或者改用 Post/Pre $\MSPE$ 比值。）
+  \item \textbf{“安慰剂检验里加州排在 20 个州第 1 名算出 $1/20 = 0.05$，这和大样本 $t$ 检验的渐近正态 $p$ 值毫无区别，哪怕只有 10 个达标州也能做出 $p < 0.05$。”} $\;\to\;$ \textbf{错！}（这是基于全池逐一重估的排列式排名比例，依赖预先设定单/双侧统计量与可交换性等条件，且最小分辨率受限于总数 $1/N$；$N=10$ 时最小比例只能到 $0.10$。）
+\end{enumerate}
+
+% ------------------------------------------------------------------------------
+\subsection{全章核心公式与几何直觉总览表（考前速查卡）}
+
+\begin{table}[H]
+\centering
+\caption{全章核心公式与几何直觉总览表（考前速查卡）}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}P{2.55cm} P{4.15cm} P{4.25cm} P{4.35cm}@{}}
+\toprule[1.1pt]
+\tablab{核心概念 / 模型步骤} & \tablab{核心数学公式} & \tablab{一句话几何 / 物理直觉} & \tablab{必备前提与考场提醒} \\
+\midrule[0.6pt]
+\textbf{反事实与处理效应} & $\alpha_{1t} \equiv y_{1t}(1) - y_{1t}(0)$ & 现实世界减去“平行宇宙里没搞政策的样子” & 永远牢记\textbf{实际值 $-$ 反事实值}的符号顺序 \\
+\addlinespace[3pt]
+\textbf{凸组合与供体权重} & $\mathbf{w}=(w_2,\dots,w_{J+1})^{\mathrm{T}}$ \newline $w_j \ge 0,\; \sum_{j=2}^{J+1} w_j = 1$ & 把混合替身死死关在真实城市撑起的\textbf{凸包围栏}里 & 拒绝负权重和外推；典型求解常呈高度稀疏（仅少数正权重） \\
+\addlinespace[3pt]
+\textbf{内层优化（定 $\mathbf{V}$ 求 $\mathbf{w}$）} & $\min_{\mathbf{w}} (\mathbf{x}_1 - \mathbf{X}_0\mathbf{w})^{\mathrm{T}}\mathbf{V}(\mathbf{x}_1 - \mathbf{X}_0\mathbf{w})$ & 给定椭圆尺子的长短轴拉伸比例，在凸包上找离 $\mathbf{x}_1$ 最近的切点 & 二次规划问题；教学计算中可设 $\sum v_k = 1$ 消去缩放自由度 \\
+\addlinespace[3pt]
+\textbf{外层优化（用历史结果选 $\mathbf{V}$）} & $\min_{\mathbf{V}} \frac{1}{T_0}(\mathbf{z}_1 - \mathbf{Z}_0\mathbf{w}^*(\mathbf{V}))^{\mathrm{T}}(\mathbf{z}_1 - \mathbf{Z}_0\mathbf{w}^*(\mathbf{V}))$ & 用同一把“历史走势误差尺子”，裁判哪套特征权重最准 & 绝不能用内层特征损失来挑选 $\mathbf{V}$ \\
+\addlinespace[3pt]
+\textbf{SCM 估计量与偏差拆解} & $\hat{\alpha}_{1t} = y_{1t} - \sum_{j=2}^{J+1} w_j^* y_{jt}$ \newline $\hat{\alpha}_{1t} - \alpha_{1t} = y_{1t}(0) - \hat{y}_{1t}^*$ & 冻结配方往前跑，现实与合成两条线的垂直剪刀口 & 需查 $T_0$ 够长、无外溢、无供体特异冲击、特征匹配防内插偏差 \\
+\addlinespace[3pt]
+\textbf{安慰剂筛选与比值检验} & $\MSPE_{\text{pre}} = \frac{1}{T_0}\sum_{t=1}^{T_0}(y_{1t} - \hat{y}_{1t}^*)^2$ \newline $R_j = \MSPE_{\text{post},j} / \MSPE_{\text{pre},j}$ & 把没吃药的州逐一假装吃药，看真吃药的是否沉到毛线团最底 & 筛选须基于干预前拟合；排名分辨率受限；比值法留意零分母敏感 \\
+\bottomrule[1.1pt]
+\end{tabular}
+\end{table}
+
+\clearpage
